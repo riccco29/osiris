@@ -189,7 +189,7 @@ export default function MarketChart({ symbol, name, onClose, large = false }: Ma
             </div>
           )}
         </div>
-        <button onClick={onClose} className="text-[var(--text-muted)] hover:text-white transition-colors shrink-0" title="Close chart">
+        <button onClick={onClose} className="text-[var(--text-muted)] hover:text-white transition-colors shrink-0" title="Fermer le graphique">
           <X className="w-3.5 h-3.5" />
         </button>
       </div>
@@ -215,8 +215,8 @@ export default function MarketChart({ symbol, name, onClose, large = false }: Ma
         {status !== 'ready' && (
           <div className="absolute inset-0 flex items-center justify-center gap-1.5 bg-black/40 text-[10px] font-mono text-[var(--text-muted)]">
             {status === 'loading'
-              ? <><Loader2 className="w-3 h-3 animate-spin" /> LOADING {range}</>
-              : <><AlertTriangle className="w-3 h-3" /> NO {range} DATA FOR {symbol}</>}
+              ? <><Loader2 className="w-3 h-3 animate-spin" /> CHARGEMENT {range}</>
+              : <><AlertTriangle className="w-3 h-3" /> AUCUNE DONNÉE {range} POUR {symbol}</>}
           </div>
         )}
       </div>

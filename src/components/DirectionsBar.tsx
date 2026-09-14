@@ -84,9 +84,9 @@ interface DirectionsBarProps {
 }
 
 const MODES = [
-  { id: 'auto', label: 'Drive', Icon: Car },
-  { id: 'pedestrian', label: 'Walk', Icon: Footprints },
-  { id: 'bicycle', label: 'Bike', Icon: Bike },
+  { id: 'auto', label: 'Voiture', Icon: Car },
+  { id: 'pedestrian', label: 'À pied', Icon: Footprints },
+  { id: 'bicycle', label: 'Vélo', Icon: Bike },
 ] as const;
 
 export function formatDistance(m: number): string {
@@ -199,7 +199,7 @@ export function formatDuration(s: number): string {
   if (total < 60) return `${total} min`;
   const h = Math.floor(total / 60);
   const m = total % 60;
-  return m ? `${h} hr ${m} min` : `${h} hr`;
+  return m ? `${h} h ${m} min` : `${h} h`;
 }
 
 /** The road the route spends most of its distance on — the "via" line. */
@@ -284,7 +284,7 @@ function PlaceInput({
       const lat = parseFloat(coord[1]);
       const lng = parseFloat(coord[2]);
       if (lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
-        setResults([{ label: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lng, kind: 'coordinate', context: 'Coordinates' }]);
+        setResults([{ label: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lng, kind: 'coordinate', context: 'Coordonnées' }]);
         setOpen(true);
         return;
       }
@@ -362,8 +362,8 @@ function PlaceInput({
           type="button"
           onClick={onLocate}
           disabled={locating}
-          title="Use my location"
-          aria-label="Use my location"
+          title="Utiliser ma position"
+          aria-label="Utiliser ma position"
           className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded text-[var(--text-muted)]
                      hover:text-[var(--alert-green)] hover:bg-[rgba(0,230,118,0.08)] transition-colors disabled:opacity-50"
         >
@@ -379,14 +379,14 @@ function PlaceInput({
         >
           {liveFix && (
             <button
-              onClick={() => choose({ label: 'Your location', lat: liveFix.lat, lng: liveFix.lng, kind: 'current', context: 'Live position' })}
+              onClick={() => choose({ label: 'Votre position', lat: liveFix.lat, lng: liveFix.lng, kind: 'current', context: 'Position en direct' })}
               className="w-full text-left px-2.5 py-2 flex items-start gap-2 transition-colors
                          border-b border-[var(--border-secondary)] hover:bg-[rgba(0,230,118,0.08)]"
             >
               <KindIcon kind="current" />
               <span className="min-w-0">
-                <span className="block text-[11px] text-[var(--alert-green)]">Your location</span>
-                <span className="block text-[10px] text-[var(--text-muted)]">Live position</span>
+                <span className="block text-[11px] text-[var(--alert-green)]">Votre position</span>
+                <span className="block text-[10px] text-[var(--text-muted)]">Position en direct</span>
               </span>
             </button>
           )}
@@ -461,7 +461,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         setRoute(null);
         setRoutes([]);
         onRoute(null);
-        setError(data.error || 'No route found');
+        setError(data.error || 'Aucun itinéraire trouvé');
       } else {
         const all: RouteResult[] = data.routes?.length ? data.routes : [data];
         setRoutes(all);
@@ -473,7 +473,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
       setRoute(null);
       setRoutes([]);
       onRoute(null);
-      setError('Routing service unreachable');
+      setError('Service d’itinéraire injoignable');
     }
     setLoading(false);
   }, [onRoute]);
@@ -498,7 +498,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
     }
 
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocateError('This browser has no geolocation');
+      setLocateError('Ce navigateur n’a pas de géolocalisation');
       return;
     }
 
@@ -516,7 +516,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         setTracking(true);
       },
       () => {
-        setLocateError('Location permission denied — needs HTTPS or localhost');
+        setLocateError('Autorisation de localisation refusée — nécessite HTTPS ou localhost');
         setTracking(false);
       },
       { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 },
@@ -558,7 +558,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
 
     if (browser) {
       const { latitude, longitude } = browser.coords;
-      apply(latitude, longitude, 'My location');
+      apply(latitude, longitude, 'Ma position');
       setLocating(false);
       return;
     }
@@ -567,13 +567,13 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
       const res = await fetch('/api/geo');
       const d = await res.json();
       if (d?.lat && d?.lon) {
-        apply(d.lat, d.lon, d.city ? `Near ${d.city}` : 'Approximate location');
-        setLocateError('Approximate — from network location');
+        apply(d.lat, d.lon, d.city ? `Près de ${d.city}` : 'Position approximative');
+        setLocateError('Approximative — via la position réseau');
       } else {
-        setLocateError('Could not determine your location');
+        setLocateError('Impossible de déterminer votre position');
       }
     } catch {
-      setLocateError('Could not determine your location');
+      setLocateError('Impossible de déterminer votre position');
     }
     setLocating(false);
   }, [to, mode, runRoute, onLocate, stops, avoid]);
@@ -636,20 +636,20 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
           style={{ background: 'var(--gold-primary)', boxShadow: '0 0 8px rgba(var(--gold-rgb),0.6)' }}
         />
         <Route className="w-3.5 h-3.5 text-[var(--gold-primary)]" />
-        <h2 className="instrument-title flex-1">Route</h2>
+        <h2 className="instrument-title flex-1">Itinéraire</h2>
 
         {/* State at a glance: standby until both ends are set, then the leg. */}
         <span
           className="instrument-chip"
           style={{ color: route ? 'var(--alert-green)' : 'var(--text-muted)' }}
         >
-          {route ? `${route.steps.length} STEPS` : ready ? 'PLOTTING' : 'STANDBY'}
+          {route ? `${route.steps.length} ÉTAPES` : ready ? 'TRACÉ' : 'EN ATTENTE'}
         </span>
 
         <button
           onClick={toggleTracking}
           aria-pressed={tracking}
-          title={tracking ? 'Stop live tracking' : 'Track my location live'}
+          title={tracking ? 'Arrêter le suivi en direct' : 'Suivre ma position en direct'}
           className={`p-1.5 rounded transition-colors ${
             tracking
               ? 'text-[#4285F4] bg-[rgba(66,133,244,0.14)]'
@@ -663,7 +663,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
           <button
             onClick={() => { const n = !follow; setFollow(n); onFollowChange?.(n); }}
             aria-pressed={follow}
-            title={follow ? 'Stop following' : 'Keep the map centred on me'}
+            title={follow ? 'Arrêter de suivre' : 'Garder la carte centrée sur moi'}
             className={`p-1.5 rounded transition-colors ${
               follow
                 ? 'text-[var(--gold-primary)] bg-[rgba(var(--gold-rgb),0.14)]'
@@ -676,7 +676,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         {onClose && (
           <button
             onClick={onClose}
-            aria-label="Close directions"
+            aria-label="Fermer l’itinéraire"
             className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors -mr-1 p-1.5"
           >
             <X className="w-3.5 h-3.5" />
@@ -706,7 +706,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         <div className="flex-1 min-w-0 flex flex-col divide-y divide-[var(--border-secondary)]">
           <PlaceInput
             value={fromText} onChange={setFromText} onPick={pickFrom}
-            placeholder="Choose starting point" autoFocus
+            placeholder="Choisir un point de départ" autoFocus
             biasLat={center?.lat} biasLng={center?.lng}
             onLocate={useMyLocation} locating={locating} liveFix={live}
           />
@@ -716,12 +716,12 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
                 value={v.text}
                 onChange={(t) => setVias((prev) => prev.map((x, j) => (j === i ? { ...x, text: t } : x)))}
                 onPick={(p) => pickVia(i, p)}
-                placeholder={`Stop ${i + 1}`}
+                placeholder={`Arrêt ${i + 1}`}
                 biasLat={center?.lat} biasLng={center?.lng} liveFix={live}
               />
               <button
                 onClick={() => removeVia(i)}
-                aria-label={`Remove stop ${i + 1}`}
+                aria-label={`Supprimer l’arrêt ${i + 1}`}
                 className="p-1 text-[var(--text-muted)] hover:text-[var(--alert-red)] transition-colors flex-shrink-0"
               >
                 <Trash2 className="w-3 h-3" />
@@ -730,14 +730,14 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
           ))}
           <PlaceInput
             value={toText} onChange={setToText} onPick={pickTo}
-            placeholder="Choose destination"
+            placeholder="Choisir une destination"
             biasLat={center?.lat} biasLng={center?.lng} liveFix={live}
           />
         </div>
 
         <button
           onClick={swap}
-          aria-label="Swap origin and destination"
+          aria-label="Inverser départ et destination"
           className="self-center p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--gold-primary)]
                      hover:bg-[rgba(var(--gold-rgb),0.08)] transition-colors flex-shrink-0"
         >
@@ -749,7 +749,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
       <div className="px-3 pb-2.5 flex items-center gap-1.5">
         <div
           role="tablist"
-          aria-label="Travel mode"
+          aria-label="Mode de déplacement"
           className="flex-1 flex p-0.5 rounded-lg border border-[var(--border-secondary)] bg-[rgba(0,0,0,0.35)]"
         >
           {MODES.map(({ id, label, Icon }) => {
@@ -785,8 +785,8 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
 
         <button
           onClick={() => setVias((v) => [...v, { place: null, text: '' }])}
-          title="Add a stop"
-          aria-label="Add a stop"
+          title="Ajouter un arrêt"
+          aria-label="Ajouter un arrêt"
           className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--cyan-primary)]
                      hover:bg-[rgba(var(--cyan-rgb),0.08)] transition-colors flex-shrink-0"
         >
@@ -795,8 +795,8 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         <button
           onClick={() => setShowOptions((o) => !o)}
           aria-pressed={showOptions}
-          title="Route options"
-          aria-label="Route options"
+          title="Options d’itinéraire"
+          aria-label="Options d’itinéraire"
           className={`p-1.5 rounded-md transition-colors flex-shrink-0 ${
             showOptions || avoid.tolls || avoid.highways || avoid.ferries
               ? 'text-[var(--gold-primary)] bg-[rgba(var(--gold-rgb),0.1)]'
@@ -851,7 +851,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
           <div className="px-3 py-4 text-center">
             <p className="text-[11px] text-[var(--alert-red)]">{error}</p>
             <p className="text-[10px] text-[var(--text-muted)] mt-1">
-              Try a different point, or switch travel mode.
+              Essayez un autre point ou changez de mode de déplacement.
             </p>
           </div>
         )}
@@ -859,10 +859,10 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
         {!loading && !error && !route && (
           <div className="px-3 py-4">
             {ready ? (
-              <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">Calculating…</p>
+              <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">Calcul en cours…</p>
             ) : (
               <>
-                <p className="hud-label mb-2">Accepted input</p>
+                <p className="hud-label mb-2">Formats acceptés</p>
                 {/* Showing the formats beats describing them: the sample is the
                     documentation, and it is scannable at a glance. */}
                 <div className="flex flex-wrap gap-1.5">
@@ -871,7 +871,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
                   <span className="instrument-sample">51.5074,-0.1278</span>
                 </div>
                 <p className="mt-2.5 text-[11px] text-[var(--text-muted)] leading-relaxed">
-                  Set a start and a destination to plot a route.
+                  Indiquez un départ et une destination pour tracer un itinéraire.
                 </p>
               </>
             )}
@@ -884,7 +884,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
               <div className="px-3 py-2.5 border-b border-[var(--border-secondary)] bg-[rgba(66,133,244,0.07)]">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <Navigation className="w-2.5 h-2.5 text-[#4285F4]" />
-                  <span className="text-[9px] uppercase tracking-[0.15em] text-[#4285F4]">Next turn</span>
+                  <span className="text-[9px] uppercase tracking-[0.15em] text-[#4285F4]">Prochain virage</span>
                 </div>
                 <div className="flex items-start gap-2.5">
                   <span className="mt-0.5 flex-shrink-0"><StepIcon type={guidance.step.type} /></span>
@@ -923,8 +923,8 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
 
               {(route.hasToll || route.hasHighway || route.hasFerry) && (
                 <div className="flex gap-1.5 mt-2">
-                  {route.hasToll && <span className="px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider border border-[var(--border-secondary)] text-[var(--alert-orange)]">Toll</span>}
-                  {route.hasHighway && <span className="px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider border border-[var(--border-secondary)] text-[var(--text-muted)]">Motorway</span>}
+                  {route.hasToll && <span className="px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider border border-[var(--border-secondary)] text-[var(--alert-orange)]">Péage</span>}
+                  {route.hasHighway && <span className="px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider border border-[var(--border-secondary)] text-[var(--text-muted)]">Autoroute</span>}
                   {route.hasFerry && <span className="px-1.5 py-0.5 rounded text-[9px] uppercase tracking-wider border border-[var(--border-secondary)] text-[var(--cyan-primary)]">Ferry</span>}
                 </div>
               )}
@@ -955,19 +955,19 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
 
               {onStartNavigation && (
                 <button
-                  onClick={() => onStartNavigation(route, to?.label || 'your destination')}
+                  onClick={() => onStartNavigation(route, to?.label || 'votre destination')}
                   className="w-full mt-2.5 flex items-center justify-center gap-2 py-2 rounded-lg
                              bg-[rgba(66,133,244,0.16)] border border-[rgba(66,133,244,0.45)]
                              text-[#7BAAF7] text-[12px] tracking-wide
                              hover:bg-[rgba(66,133,244,0.24)] transition-colors"
                 >
                   <Play className="w-3.5 h-3.5" />
-                  Start navigation
+                  Démarrer la navigation
                 </button>
               )}
 
               {routes.length > 1 && (
-                <div className="flex gap-1 mt-2.5" role="tablist" aria-label="Route options">
+                <div className="flex gap-1 mt-2.5" role="tablist" aria-label="Options d’itinéraire">
                   {routes.map((r, i) => {
                     const on = i === chosen;
                     const slower = Math.round((r.duration - routes[0].duration) / 60);
@@ -996,7 +996,7 @@ export default function DirectionsBar({ onRoute, onLocate, onClose, center = nul
                       >
                         <span className="block tabular-nums">{formatDuration(r.duration)}</span>
                         <span className="block text-[9px] opacity-70 tabular-nums">
-                          {i === 0 ? 'Fastest' : slower > 0 ? `+${slower} min` : formatDistance(r.distance)}
+                          {i === 0 ? 'Le plus rapide' : slower > 0 ? `+${slower} min` : formatDistance(r.distance)}
                         </span>
                       </button>
                     );

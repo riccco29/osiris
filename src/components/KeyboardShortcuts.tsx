@@ -5,14 +5,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Keyboard, X } from 'lucide-react';
 
 const SHORTCUTS = [
-  { key: 'F', desc: 'Toggle fullscreen' },
-  { key: 'S', desc: 'Share current view' },
-  { key: 'L', desc: 'Toggle layer panel' },
-  { key: 'M', desc: 'Toggle markets panel' },
-  { key: 'I', desc: 'Toggle intel feed' },
-  { key: 'R', desc: 'Reset to global view' },
-  { key: '?', desc: 'Show this help' },
-  { key: 'ESC', desc: 'Close panels / popups' },
+  { key: 'F', desc: 'Basculer le plein écran' },
+  { key: 'S', desc: 'Partager la vue actuelle' },
+  { key: 'L', desc: 'Afficher/masquer les couches' },
+  { key: 'M', desc: 'Afficher/masquer les marchés' },
+  { key: 'I', desc: 'Afficher/masquer le flux intel' },
+  { key: 'R', desc: 'Revenir à la vue globale' },
+  { key: '?', desc: 'Afficher cette aide' },
+  { key: 'ESC', desc: 'Fermer les panneaux / fenêtres' },
 ];
 
 export default function KeyboardShortcuts() {
@@ -46,7 +46,7 @@ export default function KeyboardShortcuts() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <Keyboard className="w-4 h-4 text-[var(--gold-primary)]" />
-                <span className="text-sm font-mono font-bold text-[var(--text-heading)] tracking-wider">SHORTCUTS</span>
+                <span className="text-sm font-mono font-bold text-[var(--text-heading)] tracking-wider">RACCOURCIS</span>
               </div>
               <button onClick={() => setIsOpen(false)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)]">
                 <X className="w-4 h-4" />
@@ -63,7 +63,7 @@ export default function KeyboardShortcuts() {
               ))}
             </div>
             <div className="mt-4 text-center text-[9px] font-mono text-[var(--text-muted)] tracking-widest">
-              PRESS [?] OR [ESC] TO CLOSE
+              APPUYEZ SUR [?] OU [ÉCHAP] POUR FERMER
             </div>
           </motion.div>
         </motion.div>

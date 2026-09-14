@@ -106,7 +106,7 @@ export default function EndpointCard({ ep, origin }: { ep: ApiEndpoint; origin: 
         status: 0,
         ms: Math.round(performance.now() - started),
         ok: false,
-        body: `Request failed: ${e instanceof Error ? e.message : String(e)}`,
+        body: `Échec de la requête : ${e instanceof Error ? e.message : String(e)}`,
       });
     } finally {
       setRunning(false);
@@ -166,7 +166,7 @@ export default function EndpointCard({ ep, origin }: { ep: ApiEndpoint; origin: 
           {ep.params && ep.params.length > 0 && (
             <div className="mb-4">
               <div className="text-[10px] font-mono tracking-[0.2em] uppercase text-[var(--text-muted)] mb-2">
-                Query parameters
+                Paramètres de requête
               </div>
               <div className="space-y-2">
                 {ep.params.map(p => (
@@ -188,7 +188,7 @@ export default function EndpointCard({ ep, origin }: { ep: ApiEndpoint; origin: 
                         value={values[p.name] ?? ''}
                         onChange={e => setValues(v => ({ ...v, [p.name]: e.target.value }))}
                         placeholder={p.example || p.name}
-                        aria-label={`${p.name} value`}
+                        aria-label={`Valeur de ${p.name}`}
                         className="w-full px-2.5 py-1.5 rounded-md text-[11.5px] font-mono bg-black/40 border border-white/[0.08] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--gold-primary)]/40"
                       />
                       <p className="text-[11.5px] leading-relaxed text-[var(--text-secondary)] mt-1">{p.desc}</p>
@@ -199,11 +199,11 @@ export default function EndpointCard({ ep, origin }: { ep: ApiEndpoint; origin: 
             </div>
           )}
 
-          {/* Request body */}
+          {/* Corps de la requête */}
           {ep.bodyExample && (
             <>
               <div className="text-[10px] font-mono tracking-[0.2em] uppercase text-[var(--text-muted)] mb-1">
-                Request body
+                Corps de la requête
               </div>
               <CodeBlock dense tabs={[{ label: 'JSON', lang: 'json', code: ep.bodyExample }]} />
             </>
@@ -231,7 +231,7 @@ export default function EndpointCard({ ep, origin }: { ep: ApiEndpoint; origin: 
                       <path d="M8 5v14l11-7z" />
                     </svg>
                   )}
-                  {running ? 'Running' : 'Send request'}
+                  {running ? 'En cours' : 'Envoyer la requête'}
                 </button>
                 {missingRequired.length > 0 && (
                   <span className="text-[11px] font-mono text-[var(--text-muted)]">
@@ -243,8 +243,8 @@ export default function EndpointCard({ ep, origin }: { ep: ApiEndpoint; origin: 
             ) : (
               <span className="text-[11px] font-mono text-[var(--text-muted)]">
                 {ep.requiresAuth
-                  ? 'Requires a credential — run this from your own client.'
-                  : 'POST endpoint — run this from your own client.'}
+                  ? 'Nécessite une identifiant — à lancer depuis votre propre client.'
+                  : 'Point de terminaison POST — à lancer depuis votre propre client.'}
               </span>
             )}
           </div>
@@ -274,7 +274,7 @@ export default function EndpointCard({ ep, origin }: { ep: ApiEndpoint; origin: 
           {/* Returns */}
           <div className="mt-4">
             <div className="text-[10px] font-mono tracking-[0.2em] uppercase text-[var(--text-muted)] mb-1.5">
-              Response keys
+              Clés de la réponse
             </div>
             <div className="flex flex-wrap gap-1.5">
               {ep.returns.map(r => (

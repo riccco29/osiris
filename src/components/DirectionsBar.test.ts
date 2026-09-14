@@ -34,8 +34,8 @@ describe('formatDuration', () => {
   });
 
   it('renders hours with and without a minute remainder', () => {
-    expect(formatDuration(3600)).toBe('1 hr');
-    expect(formatDuration(32760)).toBe('9 hr 6 min');
+    expect(formatDuration(3600)).toBe('1 h');
+    expect(formatDuration(32760)).toBe('9 h 6 min');
   });
 });
 

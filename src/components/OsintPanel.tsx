@@ -20,11 +20,11 @@ import ChainBrief from '@/components/ChainBrief';
  * the toolkit scannable by what you are investigating.
  */
 const GROUPS = [
-  { id: 'network', label: 'NETWORK & HOST', hint: 'IPs, ports, routing, hardware' },
-  { id: 'domain', label: 'DOMAIN & WEB', hint: 'DNS, certificates, site fingerprinting' },
-  { id: 'identity', label: 'IDENTITY', hint: 'People, handles, accounts' },
-  { id: 'threat', label: 'THREAT & EXPOSURE', hint: 'Reputation and breach data' },
-  { id: 'chain', label: 'BLOCKCHAIN', hint: 'Wallets and on-chain incidents' },
+  { id: 'network', label: 'RÉSEAU ET HÔTE', hint: 'IP, ports, routage, matériel' },
+  { id: 'domain', label: 'DOMAINE ET WEB', hint: 'DNS, certificats, empreinte de site' },
+  { id: 'identity', label: 'IDENTITÉ', hint: 'Personnes, pseudos, comptes' },
+  { id: 'threat', label: 'MENACE ET EXPOSITION', hint: 'Réputation et données de fuites' },
+  { id: 'chain', label: 'BLOCKCHAIN', hint: 'Portefeuilles et incidents on-chain' },
 ] as const;
 
 type GroupId = (typeof GROUPS)[number]['id'];
@@ -41,30 +41,30 @@ interface ToolDef {
 }
 
 const TABS: ToolDef[] = [
-  { id: 'scanner', label: 'PORT SCAN', icon: Radar, placeholder: 'IP or hostname', color: '#00E5FF', group: 'network', blurb: 'Open ports and running services' },
-  { id: 'vuln', label: 'VULN SWEEP', icon: Bug, placeholder: 'IP or hostname', color: '#FF3D3D', group: 'network', blurb: 'Known CVEs affecting the host' },
-  { id: 'shodan', label: 'SHODAN IOT', icon: Network, placeholder: 'IP address', color: '#FF3D3D', group: 'network', blurb: 'Internet-exposed device record' },
-  { id: 'bgp', label: 'BGP ROUTE', icon: Globe, placeholder: 'IP or ASN', color: '#00E5FF', group: 'network', blurb: 'Autonomous system and prefixes' },
-  { id: 'mac', label: 'MAC ADDR', icon: Fingerprint, placeholder: 'MAC address', color: '#FFD700', group: 'network', blurb: 'Hardware vendor lookup' },
-  { id: 'sweep', label: 'IP SWEEP', icon: Crosshair, placeholder: 'Enter IP address (e.g. 8.8.8.8)', color: '#FF3D3D', group: 'network', blurb: 'Scan an entire subnet' },
+  { id: 'scanner', label: 'SCAN DE PORTS', icon: Radar, placeholder: 'IP ou nom d’hôte', color: '#00E5FF', group: 'network', blurb: 'Ports ouverts et services actifs' },
+  { id: 'vuln', label: 'BALAYAGE VULN', icon: Bug, placeholder: 'IP ou nom d’hôte', color: '#FF3D3D', group: 'network', blurb: 'CVE connues affectant l’hôte' },
+  { id: 'shodan', label: 'SHODAN IOT', icon: Network, placeholder: 'Adresse IP', color: '#FF3D3D', group: 'network', blurb: 'Fiche d’appareil exposé sur Internet' },
+  { id: 'bgp', label: 'ROUTE BGP', icon: Globe, placeholder: 'IP ou ASN', color: '#00E5FF', group: 'network', blurb: 'Système autonome et préfixes' },
+  { id: 'mac', label: 'ADRESSE MAC', icon: Fingerprint, placeholder: 'Adresse MAC', color: '#FFD700', group: 'network', blurb: 'Recherche du fabricant' },
+  { id: 'sweep', label: 'BALAYAGE IP', icon: Crosshair, placeholder: 'Adresse IP (ex. 8.8.8.8)', color: '#FF3D3D', group: 'network', blurb: 'Balayer un sous-réseau entier' },
 
-  { id: 'dns', label: 'DNS', icon: Server, placeholder: 'Domain name', color: '#448AFF', group: 'domain', blurb: 'All record types' },
-  { id: 'whois', label: 'WHOIS', icon: FileText, placeholder: 'Domain name', color: '#FFD700', group: 'domain', blurb: 'Registrar and ownership' },
-  { id: 'certs', label: 'CERTS', icon: Lock, placeholder: 'Domain name', color: '#E040FB', group: 'domain', blurb: 'Certificate transparency log' },
-  { id: 'ssl', label: 'SSL/TLS', icon: Shield, placeholder: 'Domain name', color: '#76FF03', group: 'domain', blurb: 'Cipher and certificate health' },
-  { id: 'subdomains', label: 'SUBDOMAINS', icon: Layers, placeholder: 'Domain to enumerate', color: '#00BCD4', group: 'domain', blurb: 'Enumerate attack surface' },
-  { id: 'headers', label: 'HEADERS', icon: Code, placeholder: 'URL to inspect', color: '#87CEEB', group: 'domain', blurb: 'Security headers audit' },
-  { id: 'tech', label: 'TECH DETECT', icon: Code, placeholder: 'URL to fingerprint', color: '#9C27B0', group: 'domain', blurb: 'Frameworks and stack' },
+  { id: 'dns', label: 'DNS', icon: Server, placeholder: 'Nom de domaine', color: '#448AFF', group: 'domain', blurb: 'Tous les types d’enregistrement' },
+  { id: 'whois', label: 'WHOIS', icon: FileText, placeholder: 'Nom de domaine', color: '#FFD700', group: 'domain', blurb: 'Bureau d’enregistrement et propriété' },
+  { id: 'certs', label: 'CERTS', icon: Lock, placeholder: 'Nom de domaine', color: '#E040FB', group: 'domain', blurb: 'Journal de transparence des certificats' },
+  { id: 'ssl', label: 'SSL/TLS', icon: Shield, placeholder: 'Nom de domaine', color: '#76FF03', group: 'domain', blurb: 'Chiffrement et santé du certificat' },
+  { id: 'subdomains', label: 'SOUS-DOMAINES', icon: Layers, placeholder: 'Domaine à énumérer', color: '#00BCD4', group: 'domain', blurb: 'Énumérer la surface d’attaque' },
+  { id: 'headers', label: 'EN-TÊTES', icon: Code, placeholder: 'URL à inspecter', color: '#87CEEB', group: 'domain', blurb: 'Audit des en-têtes de sécurité' },
+  { id: 'tech', label: 'DÉTECT. TECH', icon: Code, placeholder: 'URL à identifier', color: '#9C27B0', group: 'domain', blurb: 'Frameworks et pile technique' },
 
-  { id: 'username', label: 'USERNAME', icon: User, placeholder: 'Username / handle to hunt', color: '#00E676', group: 'identity', blurb: 'Hunt a handle across platforms' },
-  { id: 'github', label: 'GITHUB RECON', icon: Terminal, placeholder: 'GitHub username', color: '#87CEEB', group: 'identity', blurb: 'Profile, repos and contacts' },
-  { id: 'phone', label: 'PHONE INTEL', icon: Phone, placeholder: 'Phone number (e.g. +1...)', color: '#FF9500', group: 'identity', blurb: 'Carrier, region and line type' },
+  { id: 'username', label: 'PSEUDO', icon: User, placeholder: 'Pseudo / identifiant à chercher', color: '#00E676', group: 'identity', blurb: 'Traquer un pseudo sur les plateformes' },
+  { id: 'github', label: 'RECON GITHUB', icon: Terminal, placeholder: 'Nom d’utilisateur GitHub', color: '#87CEEB', group: 'identity', blurb: 'Profil, dépôts et contacts' },
+  { id: 'phone', label: 'INTEL TÉL.', icon: Phone, placeholder: 'Numéro de téléphone (ex. +33…)', color: '#FF9500', group: 'identity', blurb: 'Opérateur, région et type de ligne' },
 
-  { id: 'threats', label: 'THREATS', icon: AlertTriangle, placeholder: 'IP, domain, or hash', color: '#FF9500', group: 'threat', blurb: 'Reputation across feeds' },
-  { id: 'leaks', label: 'DATA LEAKS', icon: ShieldAlert, placeholder: 'Email address', color: '#E040FB', group: 'threat', blurb: 'Breach exposure for an address' },
-  { id: 'infostealer', label: 'INFOSTEALER', icon: Skull, placeholder: 'Email, domain, username or phone', color: '#FF1744', group: 'threat', blurb: 'Hudson Rock malware-compromised assets' },
+  { id: 'threats', label: 'MENACES', icon: AlertTriangle, placeholder: 'IP, domaine ou hash', color: '#FF9500', group: 'threat', blurb: 'Réputation sur plusieurs flux' },
+  { id: 'leaks', label: 'FUITES', icon: ShieldAlert, placeholder: 'Adresse e-mail', color: '#E040FB', group: 'threat', blurb: 'Exposition d’une adresse aux fuites' },
+  { id: 'infostealer', label: 'INFOSTEALER', icon: Skull, placeholder: 'E-mail, domaine, pseudo ou téléphone', color: '#FF1744', group: 'threat', blurb: 'Actifs compromis par maliciel (Hudson Rock)' },
 
-  { id: 'crypto', label: 'CHAIN INTEL', icon: Bitcoin, placeholder: 'BTC, ETH or SOL wallet address', color: '#F7931A', group: 'chain', blurb: 'Wallet forensics and daily brief' },
+  { id: 'crypto', label: 'CHAIN INTEL', icon: Bitcoin, placeholder: 'Adresse de portefeuille BTC, ETH ou SOL', color: '#F7931A', group: 'chain', blurb: 'Analyse de portefeuille et synthèse du jour' },
 ];
 
 interface OsintPanelProps { isOpen?: boolean; onClose?: () => void; isMobile?: boolean; onSweepVisualize?: (data: any) => void; onScanGeolocate?: (target: string, data: any) => void; }
@@ -147,7 +147,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       setError('');
       fetch('/api/geo')
         .then(r => {
-          if (!r.ok) throw new Error(`Server returned ${r.status}`);
+          if (!r.ok) throw new Error(`Le serveur a renvoyé ${r.status}`);
           return r.json();
         })
         .then(geo => {
@@ -164,12 +164,12 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               type: 'self_track'
             });
           } else {
-            setError("Could not retrieve your IP location.");
+            setError("Impossible de récupérer votre position IP.");
           }
         })
         .catch(err => {
           setLoading(false);
-          setError("Network error: " + err.message);
+          setError("Erreur réseau : " + err.message);
         });
     };
 
@@ -186,7 +186,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       try {
         const t0 = Date.now();
         const res = await fetch(`/api/osint/sweep?ip=${encodeURIComponent(query)}&cidr=${cidr}`);
-        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || `Sweep failed (${res.status})`); }
+        if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.error || `Échec du balayage (${res.status})`); }
         const initData = await res.json();
 
         const ipParts = initData.target_ip.split('.').map(Number) as [number, number, number, number];
@@ -273,7 +273,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       }
       const res = await fetch(url, activeTab === 'shodan' ? { cache: 'no-store' } : undefined);
       if (activeTab === 'shodan' && res.status === 404) {
-        setResults({ ip: query, status: 'No Shodan InternetDB records found', ports: [], cpes: [], hostnames: [], tags: [], vulns: [] });
+        setResults({ ip: query, status: 'Aucun enregistrement Shodan InternetDB trouvé', ports: [], cpes: [], hostnames: [], tags: [], vulns: [] });
         setLoading(false);
         return;
       }
@@ -327,9 +327,9 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
             .catch(() => {});
         }
       } else {
-        setError(data.error || 'Lookup failed');
+        setError(data.error || 'Échec de la recherche');
       }
-    } catch { setError('Network error'); }
+    } catch { setError('Erreur réseau'); }
     finally { setLoading(false); }
   }, [query, activeTab, scanType, loading, sweepCidr]);
 
@@ -365,7 +365,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
         <div className="flex items-center gap-2 mb-1.5">
           <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
           <span className="text-[11px] font-mono font-bold text-red-400 tracking-wider">
-            SANCTIONED — {match.source || 'OFAC SDN'}
+            SANCTIONNÉ — {match.source || 'OFAC SDN'}
           </span>
         </div>
         {match.hits.slice(0, 5).map((h: any, i: number) => (
@@ -387,7 +387,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       className="mt-2 flex items-center justify-between px-2 py-1.5 rounded bg-[#1A1A18] border border-[var(--border-secondary)]/30 hover:border-[#FF1744]/40 transition-colors"
     >
       <span className="text-[9px] font-mono text-[var(--text-muted)]">
-        Data by Hudson Rock Cavalier · free infostealer intelligence
+        Données de Hudson Rock Cavalier · renseignement infostealer gratuit
       </span>
       <ExternalLink className="w-2.5 h-2.5 text-[var(--text-muted)]" />
     </a>
@@ -416,7 +416,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'crypto' && chainView === 'brief') {
       return (
         <div>
-          <SectionHeader title="CHAIN INTEL — DAILY BRIEF" icon={Bitcoin} color="#F7931A" />
+          <SectionHeader title="CHAIN INTEL — SYNTHÈSE DU JOUR" icon={Bitcoin} color="#F7931A" />
           <ChainBrief />
         </div>
       );
@@ -430,13 +430,13 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       const host = r.host || r.target || query;
       return (
         <div>
-          <SectionHeader title="HOST INFO" icon={Server} color="#00E5FF" />
-          <ResultRow label="Target" value={host} color="#00E5FF" />
-          <ResultRow label="Scan Type" value={r.scan_type || scanType} />
-          <ResultRow label="Duration" value={r.duration || r.scan_time} />
+          <SectionHeader title="INFOS HÔTE" icon={Server} color="#00E5FF" />
+          <ResultRow label="Cible" value={host} color="#00E5FF" />
+          <ResultRow label="Type de scan" value={r.scan_type || scanType} />
+          <ResultRow label="Durée" value={r.duration || r.scan_time} />
           {Array.isArray(ports) && ports.length > 0 && (
             <>
-              <SectionHeader title={`OPEN PORTS (${ports.length})`} icon={Wifi} color="#00E676" />
+              <SectionHeader title={`PORTS OUVERTS (${ports.length})`} icon={Wifi} color="#00E676" />
               <div className="space-y-0.5">
                 {ports.map((p: any, i: number) => (
                   <PortRow key={i} port={p.port || p} state={p.state || 'open'} service={p.service || p.name} version={p.version} />
@@ -457,10 +457,10 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       
       return (
         <div>
-          <SectionHeader title="VULNERABILITY ASSESSMENT" icon={Bug} color="#FF3D3D" />
-          <ResultRow label="Target" value={r.target || query} color="#FF3D3D" />
-          <ResultRow label="Total CVEs" value={Array.isArray(vulns) ? vulns.length : 0} color={Array.isArray(vulns) && vulns.length > 0 ? '#FF3D3D' : '#00E676'} />
-          <ResultRow label="Risk Level" value={r.risk_level || r.severity} />
+          <SectionHeader title="ÉVALUATION DES VULNÉRABILITÉS" icon={Bug} color="#FF3D3D" />
+          <ResultRow label="Cible" value={r.target || query} color="#FF3D3D" />
+          <ResultRow label="Total CVE" value={Array.isArray(vulns) ? vulns.length : 0} color={Array.isArray(vulns) && vulns.length > 0 ? '#FF3D3D' : '#00E676'} />
+          <ResultRow label="Niveau de risque" value={r.risk_level || r.severity} />
           {Array.isArray(regularVulns) && regularVulns.length > 0 && (
             <div className="mt-2 space-y-1">
               {regularVulns.slice(0, 20).map((v: any, i: number) => (
@@ -478,7 +478,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
           
           {exploits.length > 0 && (
             <div className="mt-4">
-              <SectionHeader title={`POSSIBLE EXPLOITS (${exploits.length})`} icon={AlertTriangle} color="#FF9500" />
+              <SectionHeader title={`EXPLOITS POSSIBLES (${exploits.length})`} icon={AlertTriangle} color="#FF9500" />
               <div className="mt-2 space-y-1">
                 {exploits.slice(0, 10).map((e: any, i: number) => (
                   <div key={i} className="p-2 rounded-lg border border-orange-500/30 bg-orange-500/10 flex flex-col">
@@ -507,9 +507,9 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'dns') {
       return (
         <div>
-          <SectionHeader title="DNS RECORDS" icon={Server} color="#448AFF" />
-          <ResultRow label="Domain" value={r.domain || query} color="#448AFF" />
-          {r.A && <ResultRow label="A Records" value={Array.isArray(r.A) ? r.A.join(', ') : r.A} />}
+          <SectionHeader title="ENREGISTREMENTS DNS" icon={Server} color="#448AFF" />
+          <ResultRow label="Domaine" value={r.domain || query} color="#448AFF" />
+          {r.A && <ResultRow label="Enreg. A" value={Array.isArray(r.A) ? r.A.join(', ') : r.A} />}
           {r.AAAA && <ResultRow label="AAAA" value={Array.isArray(r.AAAA) ? r.AAAA.join(', ') : r.AAAA} />}
           {r.MX && <ResultRow label="MX" value={Array.isArray(r.MX) ? r.MX.map((m:any) => m.exchange || m).join(', ') : r.MX} />}
           {r.NS && <ResultRow label="NS" value={Array.isArray(r.NS) ? r.NS.join(', ') : r.NS} />}
@@ -525,15 +525,15 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'whois') {
       return (
         <div>
-          <SectionHeader title="WHOIS INTELLIGENCE" icon={FileText} color="#FFD700" />
+          <SectionHeader title="RENSEIGNEMENT WHOIS" icon={FileText} color="#FFD700" />
           <SanctionsBadge match={r.sanctions_match} />
-          <ResultRow label="Domain" value={r.domain_name || r.domainName || query} color="#FFD700" />
-          <ResultRow label="Registrar" value={r.registrar} />
-          <ResultRow label="Created" value={r.creation_date || r.createdDate} />
-          <ResultRow label="Expires" value={r.expiration_date || r.expiresDate} />
-          <ResultRow label="Updated" value={r.updated_date || r.updatedDate} />
-          <ResultRow label="Status" value={Array.isArray(r.status) ? r.status.join(', ') : r.status} />
-          <ResultRow label="Nameservers" value={Array.isArray(r.name_servers || r.nameServers) ? (r.name_servers || r.nameServers).join(', ') : r.name_servers} />
+          <ResultRow label="Domaine" value={r.domain_name || r.domainName || query} color="#FFD700" />
+          <ResultRow label="Bureau d’enregistrement" value={r.registrar} />
+          <ResultRow label="Créé" value={r.creation_date || r.createdDate} />
+          <ResultRow label="Expire" value={r.expiration_date || r.expiresDate} />
+          <ResultRow label="Mis à jour" value={r.updated_date || r.updatedDate} />
+          <ResultRow label="État" value={Array.isArray(r.status) ? r.status.join(', ') : r.status} />
+          <ResultRow label="Serveurs de noms" value={Array.isArray(r.name_servers || r.nameServers) ? (r.name_servers || r.nameServers).join(', ') : r.name_servers} />
           {renderFallbackExcluding(['domain_name','domainName','registrar','creation_date','createdDate','expiration_date','expiresDate','updated_date','updatedDate','status','name_servers','nameServers','timestamp','cached','raw','sanctions_match'])}
         </div>
       );
@@ -543,11 +543,11 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'shodan') {
       return (
         <div>
-          <SectionHeader title="SHODAN IOT INTELLIGENCE" icon={Network} color="#FF3D3D" />
-          <ResultRow label="Target IP" value={r.ip || query} color="#FF3D3D" />
-          {r.hostnames?.length > 0 && <ResultRow label="Hostnames" value={r.hostnames.join(', ')} />}
-          {r.ports?.length > 0 && <ResultRow label="Open Ports" value={r.ports.join(', ')} color="#00E5FF" />}
-          {r.tags?.length > 0 && <ResultRow label="Tags" value={r.tags.join(', ')} color="#FF9500" />}
+          <SectionHeader title="RENSEIGNEMENT SHODAN IOT" icon={Network} color="#FF3D3D" />
+          <ResultRow label="IP cible" value={r.ip || query} color="#FF3D3D" />
+          {r.hostnames?.length > 0 && <ResultRow label="Noms d’hôte" value={r.hostnames.join(', ')} />}
+          {r.ports?.length > 0 && <ResultRow label="Ports ouverts" value={r.ports.join(', ')} color="#00E5FF" />}
+          {r.tags?.length > 0 && <ResultRow label="Étiquettes" value={r.tags.join(', ')} color="#FF9500" />}
           {r.vulns?.length > 0 && (
             <div className="mt-2 p-2 border border-red-500/30 bg-red-500/10 rounded">
               <span className="text-[11px] font-mono text-red-400 font-bold mb-1 block">VULNERABILITIES ({r.vulns.length})</span>
@@ -568,15 +568,15 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'bgp') {
       return (
         <div>
-          <SectionHeader title="BGP ROUTING INTELLIGENCE" icon={Globe} color="#00E5FF" />
-          <ResultRow label="Query" value={r.query} color="#00E5FF" />
+          <SectionHeader title="RENSEIGNEMENT ROUTAGE BGP" icon={Globe} color="#00E5FF" />
+          <ResultRow label="Requête" value={r.query} color="#00E5FF" />
           {r.type === 'ip' && r.ip && (
             <>
               {r.ip.prefixes?.map((p: any, i: number) => (
                 <div key={i} className="mt-2 p-2 border border-[#00E5FF]/20 bg-[#00E5FF]/5 rounded">
                   <ResultRow label="ASN" value={`AS${p.asn.asn} - ${p.asn.name}`} color="#00E5FF" />
-                  <ResultRow label="Prefix" value={p.prefix} />
-                  <ResultRow label="Country" value={p.asn.country_code} />
+                  <ResultRow label="Préfixe" value={p.prefix} />
+                  <ResultRow label="Pays" value={p.asn.country_code} />
                   <ResultRow label="Description" value={p.asn.description} />
                 </div>
               ))}
@@ -585,11 +585,11 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
           {r.type === 'asn' && r.asn && (
             <div className="mt-2 p-2 border border-[#00E5FF]/20 bg-[#00E5FF]/5 rounded">
               <ResultRow label="ASN" value={`AS${r.asn.asn}`} color="#00E5FF" />
-              <ResultRow label="Name" value={r.asn.name} />
+              <ResultRow label="Nom" value={r.asn.name} />
               <ResultRow label="Description" value={r.asn.description} />
-              <ResultRow label="Country" value={r.asn.country_code} />
-              {r.prefixes && <ResultRow label="Prefixes" value={`IPv4: ${r.prefixes.total_v4} | IPv6: ${r.prefixes.total_v6}`} />}
-              {r.peers && <ResultRow label="Peers" value={r.peers.total} />}
+              <ResultRow label="Pays" value={r.asn.country_code} />
+              {r.prefixes && <ResultRow label="Préfixes" value={`IPv4: ${r.prefixes.total_v4} | IPv6: ${r.prefixes.total_v6}`} />}
+              {r.peers && <ResultRow label="Pairs" value={r.peers.total} />}
             </div>
           )}
           {renderFallbackExcluding(['query', 'type', 'ip', 'asn', 'prefixes', 'peers', 'timestamp'])}
@@ -601,9 +601,9 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'mac') {
       return (
         <div>
-          <SectionHeader title="MAC VENDOR LOOKUP" icon={Fingerprint} color="#FFD700" />
-          <ResultRow label="MAC Address" value={r.mac} color="#FFD700" />
-          <ResultRow label="Vendor" value={r.vendor} color={r.vendor === 'Not Found' ? '#FF3D3D' : '#00E676'} />
+          <SectionHeader title="RECHERCHE FABRICANT MAC" icon={Fingerprint} color="#FFD700" />
+          <ResultRow label="Adresse MAC" value={r.mac} color="#FFD700" />
+          <ResultRow label="Fabricant" value={r.vendor} color={r.vendor === 'Introuvable' ? '#FF3D3D' : '#00E676'} />
         </div>
       );
     }
@@ -612,16 +612,16 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'phone') {
       return (
         <div>
-          <SectionHeader title="PHONE INTELLIGENCE" icon={Phone} color="#FF9500" />
-          <ResultRow label="Query" value={r.query} color="#FF9500" />
-          <ResultRow label="Valid" value={r.valid ? 'YES' : 'NO'} color={r.valid ? '#00E676' : '#FF3D3D'} />
+          <SectionHeader title="RENSEIGNEMENT TÉLÉPHONE" icon={Phone} color="#FF9500" />
+          <ResultRow label="Requête" value={r.query} color="#FF9500" />
+          <ResultRow label="Valid" value={r.valid ? 'OUI' : 'NON'} color={r.valid ? '#00E676' : '#FF3D3D'} />
           {r.valid && (
             <>
-              <ResultRow label="E.164 Format" value={r.number} />
-              <ResultRow label="Intl Format" value={r.international} />
-              <ResultRow label="Nat Format" value={r.national} />
-              <ResultRow label="Country" value={`${r.region} (${r.country_code})`} />
-              <ResultRow label="Line Type" value={r.line_type} color={r.line_type === 'MOBILE' ? '#00E5FF' : r.line_type === 'VOIP' ? '#FF9500' : undefined} />
+              <ResultRow label="Format E.164" value={r.number} />
+              <ResultRow label="Format international" value={r.international} />
+              <ResultRow label="Format national" value={r.national} />
+              <ResultRow label="Pays" value={`${r.region} (${r.country_code})`} />
+              <ResultRow label="Type de ligne" value={r.line_type} color={r.line_type === 'MOBILE' ? '#00E5FF' : r.line_type === 'VOIP' ? '#FF9500' : undefined} />
             </>
           )}
         </div>
@@ -632,7 +632,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'github') {
       return (
         <div>
-          <SectionHeader title="GITHUB RECON" icon={Terminal} color="#87CEEB" />
+          <SectionHeader title="RECON GITHUB" icon={Terminal} color="#87CEEB" />
           <div className="flex items-center gap-3 mb-2">
             {r.avatar_url && <img src={r.avatar_url} alt="avatar" className="w-10 h-10 rounded-full border border-[#87CEEB]/30" />}
             <div>
@@ -640,15 +640,15 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               <div className="text-[10px] font-mono text-[var(--text-muted)]">@{r.username} • {r.followers} followers</div>
             </div>
           </div>
-          <ResultRow label="Company" value={r.company} />
-          <ResultRow label="Location" value={r.location} />
-          <ResultRow label="Email" value={r.email} color="#00E676" />
+          <ResultRow label="Entreprise" value={r.company} />
+          <ResultRow label="Lieu" value={r.location} />
+          <ResultRow label="E-mail" value={r.email} color="#00E676" />
           <ResultRow label="Twitter" value={r.twitter} color="#448AFF" />
-          <ResultRow label="Website" value={r.blog} />
+          <ResultRow label="Site web" value={r.blog} />
           <ResultRow label="Bio" value={r.bio} />
           {r.recent_repos?.length > 0 && (
             <div className="mt-2 p-2 border border-[#87CEEB]/20 bg-[#87CEEB]/5 rounded">
-              <span className="text-[10px] font-mono text-[#87CEEB] block mb-1">RECENT REPOS</span>
+              <span className="text-[10px] font-mono text-[#87CEEB] block mb-1">DÉPÔTS RÉCENTS</span>
               {r.recent_repos.map((repo: any, i: number) => (
                 <div key={i} className="flex justify-between text-[10px] font-mono mb-0.5">
                   <span className="text-[#E8E6E0]">{repo.name}</span>
@@ -668,14 +668,14 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
       return (
         <div>
-          <SectionHeader title="USERNAME HUNT" icon={User} color={ACCENT} />
+          <SectionHeader title="CHASSE AU PSEUDO" icon={User} color={ACCENT} />
 
           <div className="grid grid-cols-4 gap-1.5 mb-2">
             {[
-              { label: 'FOUND', value: r.found?.length ?? 0, color: ACCENT },
-              { label: 'UNSURE', value: r.inconclusive?.length ?? 0, color: '#FF9500' },
-              { label: 'BLOCKED', value: r.blocked?.length ?? 0, color: '#E040FB' },
-              { label: 'CHECKED', value: r.checked ?? 0, color: '#87CEEB' },
+              { label: 'TROUVÉS', value: r.found?.length ?? 0, color: ACCENT },
+              { label: 'INCERTAINS', value: r.inconclusive?.length ?? 0, color: '#FF9500' },
+              { label: 'BLOQUÉS', value: r.blocked?.length ?? 0, color: '#E040FB' },
+              { label: 'VÉRIFIÉS', value: r.checked ?? 0, color: '#87CEEB' },
             ].map((c: any) => (
               <div key={c.label} className="rounded border px-2 py-1.5" style={{ borderColor: `${c.color}33`, background: `${c.color}0d` }}>
                 <div className="text-[9px] font-mono text-[var(--text-muted)]">{c.label}</div>
@@ -683,16 +683,16 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               </div>
             ))}
           </div>
-          <ResultRow label="Handle" value={r.username} color={ACCENT} />
+          <ResultRow label="Pseudo" value={r.username} color={ACCENT} />
           <ResultRow
-            label="Coverage"
-            value={`${r.checked} of ${r.total_available} sites · ${r.not_found_count ?? 0} ruled out`}
+            label="Couverture"
+            value={`${r.checked} sites sur ${r.total_available} · ${r.not_found_count ?? 0} écartés`}
           />
-          <ResultRow label="Elapsed" value={r.elapsed_ms ? `${(r.elapsed_ms / 1000).toFixed(1)}s` : null} />
+          <ResultRow label="Durée écoulée" value={r.elapsed_ms ? `${(r.elapsed_ms / 1000).toFixed(1)}s` : null} />
 
           {r.found?.length > 0 && (
             <>
-              <SectionHeader title={`CONFIRMED ACCOUNTS (${r.found.length})`} icon={CheckCircle} color={ACCENT} />
+              <SectionHeader title={`COMPTES CONFIRMÉS (${r.found.length})`} icon={CheckCircle} color={ACCENT} />
               {r.found.map((f: any, i: number) => (
                 <div key={i} className="flex items-center gap-2 py-1 text-[11px] font-mono">
                   <span className="w-1.5 h-1.5 rounded-full flex-shrink-0" style={{ background: ACCENT }} />
@@ -711,7 +711,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               they are never mistaken for real accounts. */}
           {r.inconclusive?.length > 0 && (
             <>
-              <SectionHeader title={`UNVERIFIABLE (${r.inconclusive.length})`} icon={AlertTriangle} color="#FF9500" />
+              <SectionHeader title={`INVÉRIFIABLES (${r.inconclusive.length})`} icon={AlertTriangle} color="#FF9500" />
               <div className="text-[10px] font-mono text-[var(--text-secondary)] leading-snug mb-1">
                 These sites answered &quot;exists&quot; for a random control handle too, so a hit here is not evidence of an account.
               </div>
@@ -732,9 +732,9 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               must not be silently folded into "not found". */}
           {r.blocked?.length > 0 && (
             <>
-              <SectionHeader title={`BLOCKED — NOT CHECKED (${r.blocked.length})`} icon={ShieldAlert} color="#E040FB" />
+              <SectionHeader title={`BLOQUÉS — NON VÉRIFIÉS (${r.blocked.length})`} icon={ShieldAlert} color="#E040FB" />
               <div className="text-[10px] font-mono text-[var(--text-secondary)] leading-snug mb-1">
-                These sites refused the lookup, so nothing was learned either way — an account here is neither confirmed nor ruled out.
+                Ces sites ont refusé la requête : rien n’a pu être établi — un compte ici n’est ni confirmé ni écarté.
               </div>
               {r.blocked.map((f: any, i: number) => (
                 <div key={i} className="flex items-center gap-2 py-0.5 text-[10px] font-mono">
@@ -751,7 +751,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           {r.errors?.length > 0 && (
             <>
-              <SectionHeader title={`UNREACHABLE (${r.errors.length})`} icon={XCircle} color="#FF3D3D" />
+              <SectionHeader title={`INJOIGNABLES (${r.errors.length})`} icon={XCircle} color="#FF3D3D" />
               {r.errors.slice(0, 10).map((f: any, i: number) => (
                 <div key={i} className="flex items-center gap-2 py-0.5 text-[10px] font-mono">
                   <span className="w-[110px] flex-shrink-0 text-[#FF3D3D]">{f.site}</span>
@@ -763,7 +763,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           {r.skipped?.length > 0 && (
             <>
-              <SectionHeader title={`NOT APPLICABLE (${r.skipped.length})`} icon={XCircle} color="#5C5A54" />
+              <SectionHeader title={`NON APPLICABLE (${r.skipped.length})`} icon={XCircle} color="#5C5A54" />
               <div className="text-[10px] font-mono text-[var(--text-muted)] leading-snug">
                 {r.skipped.map((s: any) => s.site).join(', ')} — the handle does not meet these sites&apos; username rules.
               </div>
@@ -772,8 +772,8 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           <div className="mt-3 text-[9px] font-mono text-[var(--text-muted)] leading-relaxed">
             {r.verified
-              ? 'Every positive re-tested against a random control handle; sites that accepted it are listed as unverifiable. Calibration catches most soft 404s but is not exhaustive — confirm before acting.'
-              : 'Calibration disabled — positives are unfiltered and include soft 404s.'}
+              ? 'Chaque résultat positif est retesté avec un pseudo témoin aléatoire ; les sites qui l’acceptent sont classés invérifiables. Le calibrage détecte la plupart des faux 404 sans être exhaustif — vérifiez avant d’agir.'
+              : 'Calibrage désactivé — les résultats positifs sont bruts et incluent des faux 404.'}
             <br />Source: {r.source}
           </div>
         </div>
@@ -805,7 +805,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               <div className="flex items-center gap-2 mb-1.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
                 <span className="text-[11px] font-mono font-bold text-red-400 tracking-wider">
-                  OFAC SANCTIONED WALLET
+                  PORTEFEUILLE SANCTIONNÉ OFAC
                 </span>
               </div>
               {(r.sanctions.entries || []).map((e: any, i: number) => (
@@ -827,23 +827,23 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
             </span>
           </div>
 
-          <ResultRow label="Address" value={r.address} color={ACCENT} />
-          <ResultRow label="Balance" value={`${fmt(r.balance?.native, 8)} ${r.symbol}`} color="#00E676" />
+          <ResultRow label="Adresse" value={r.address} color={ACCENT} />
+          <ResultRow label="Solde" value={`${fmt(r.balance?.native, 8)} ${r.symbol}`} color="#00E676" />
           <ResultRow
-            label="Value (USD)"
-            value={r.balance?.usd != null ? `$${fmt(r.balance.usd, 2)}` : 'price unavailable'}
+            label="Valeur (USD)"
+            value={r.balance?.usd != null ? `$${fmt(r.balance.usd, 2)}` : 'cours indisponible'}
           />
-          <ResultRow label="Spot price" value={r.balance?.price_usd != null ? `$${fmt(r.balance.price_usd, 2)}` : null} />
+          <ResultRow label="Cours spot" value={r.balance?.price_usd != null ? `$${fmt(r.balance.price_usd, 2)}` : null} />
           <ResultRow label="Transactions" value={r.activity?.tx_count?.toLocaleString()} />
-          <ResultRow label="Last active" value={r.activity?.last_seen ? `${String(r.activity.last_seen).slice(0, 10)} (${r.activity.dormant_days}d ago)` : null} />
+          <ResultRow label="Dernière activité" value={r.activity?.last_seen ? `${String(r.activity.last_seen).slice(0, 10)} (il y a ${r.activity.dormant_days} j)` : null} />
           {/* age_days is withheld by the API whenever the sample cannot prove it. */}
           <ResultRow
-            label="Age"
-            value={r.activity?.age_days != null ? `${r.activity.age_days} days` : 'unknown — history exceeds sample'}
+            label="Âge"
+            value={r.activity?.age_days != null ? `${r.activity.age_days} jours` : 'inconnu — l’historique dépasse l’échantillon'}
             color={r.activity?.age_days != null ? undefined : 'var(--text-muted)'}
           />
           {r.ambiguous_chain && (
-            <ResultRow label="Note" value="Address format is valid on both Bitcoin and Solana; assumed Bitcoin." color="#FFD700" />
+            <ResultRow label="Note" value="Format valide sur Bitcoin comme sur Solana ; Bitcoin supposé." color="#FFD700" />
           )}
 
           {r.labels?.length > 0 && (
@@ -858,16 +858,16 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           {r.flow && (
             <>
-              <SectionHeader title="FLOW" icon={Layers} color={ACCENT} />
-              <ResultRow label="Total in" value={`${fmt(r.flow.total_in)} ${r.symbol}`} color="#00E676" />
-              <ResultRow label="Total out" value={`${fmt(r.flow.total_out)} ${r.symbol}`} color="#FF9500" />
+              <SectionHeader title="FLUX" icon={Layers} color={ACCENT} />
+              <ResultRow label="Total entrant" value={`${fmt(r.flow.total_in)} ${r.symbol}`} color="#00E676" />
+              <ResultRow label="Total sortant" value={`${fmt(r.flow.total_out)} ${r.symbol}`} color="#FF9500" />
               <ResultRow label="Net" value={`${fmt(r.flow.net)} ${r.symbol}`} />
             </>
           )}
 
           {r.risk?.factors?.length > 0 && (
             <>
-              <SectionHeader title="RISK FACTORS" icon={AlertTriangle} color={riskColor} />
+              <SectionHeader title="FACTEURS DE RISQUE" icon={AlertTriangle} color={riskColor} />
               {r.risk.factors.map((f: any, i: number) => (
                 <div key={i} className="py-1.5 border-b border-[var(--border-secondary)]/20 last:border-0">
                   <div className="flex items-center gap-2">
@@ -886,11 +886,11 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           {r.counterparties?.length > 0 && (
             <>
-              <SectionHeader title={`TOP COUNTERPARTIES (${r.counterparties.length})`} icon={Network} color={ACCENT} />
+              <SectionHeader title={`PRINCIPALES CONTREPARTIES (${r.counterparties.length})`} icon={Network} color={ACCENT} />
               {r.counterparties.slice(0, 10).map((c: any, i: number) => (
                 <div key={i} className="flex items-center gap-2 py-1 text-[10px] font-mono">
                   <span className={`w-[34px] flex-shrink-0 font-bold ${c.direction === 'out' ? 'text-[#FF9500]' : c.direction === 'in' ? 'text-[#00E676]' : 'text-[var(--text-muted)]'}`}>
-                    {c.direction === 'out' ? 'OUT' : c.direction === 'in' ? 'IN' : 'BOTH'}
+                    {c.direction === 'out' ? 'SORT' : c.direction === 'in' ? 'ENTRE' : 'MIXTE'}
                   </span>
                   <span className="flex-1 break-all text-[var(--text-primary)]">{short(c.address)}</span>
                   <span className="text-[var(--text-muted)]">{c.txs}×</span>
@@ -902,7 +902,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           {r.tokens?.length > 0 && (
             <>
-              <SectionHeader title={`TOKENS (${r.tokens.length})`} icon={Layers} color={ACCENT} />
+              <SectionHeader title={`JETONS (${r.tokens.length})`} icon={Layers} color={ACCENT} />
               <div className="flex flex-wrap gap-1">
                 {r.tokens.slice(0, 20).map((t: any, i: number) => (
                   <span key={i} className="px-1.5 py-0.5 rounded text-[10px] font-mono border border-white/15 bg-white/5 text-[var(--text-secondary)]">
@@ -915,7 +915,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           {r.transactions?.length > 0 && (
             <>
-              <SectionHeader title={`RECENT TRANSACTIONS (${r.transactions.length})`} icon={Clock} color={ACCENT} />
+              <SectionHeader title={`TRANSACTIONS RÉCENTES (${r.transactions.length})`} icon={Clock} color={ACCENT} />
               {r.transactions.slice(0, 12).map((t: any, i: number) => (
                 <div key={i} className="flex items-center gap-2 py-1 text-[10px] font-mono">
                   <span className={`w-[34px] flex-shrink-0 font-bold ${t.direction === 'out' ? 'text-[#FF9500]' : t.direction === 'in' ? 'text-[#00E676]' : 'text-[var(--text-muted)]'}`}>
@@ -923,7 +923,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                   </span>
                   <span className="text-[var(--text-muted)] w-[64px] flex-shrink-0">{t.time ? String(t.time).slice(0, 10) : 'pending'}</span>
                   <span className="flex-1 break-all text-[var(--text-primary)]">{short(t.hash)}</span>
-                  {t.failed && <span className="text-[#FF3D3D]">FAIL</span>}
+                  {t.failed && <span className="text-[#FF3D3D]">ÉCHEC</span>}
                   {t.value > 0 && <span className="text-[var(--text-secondary)]">{fmt(t.value)}</span>}
                 </div>
               ))}
@@ -933,7 +933,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
           {/* Honesty rail: what this report could not establish. */}
           {r.partial?.length > 0 && (
             <div className="mt-3 px-2 py-1.5 rounded border border-white/10 bg-white/[0.03]">
-              <span className="text-[10px] font-mono text-[var(--text-muted)] block mb-0.5">COVERAGE LIMITS</span>
+              <span className="text-[10px] font-mono text-[var(--text-muted)] block mb-0.5">LIMITES DE COUVERTURE</span>
               {r.partial.map((p: string, i: number) => (
                 <div key={i} className="text-[10px] font-mono text-[var(--text-secondary)] leading-snug">↳ {p}</div>
               ))}
@@ -942,7 +942,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           <div className="mt-2 text-[9px] font-mono text-[var(--text-muted)]">
             Sources: {(r.sources || []).join(' · ')}
-            {r.activity && ` · sampled ${r.activity.sample_size} tx${r.activity.history_complete ? ' (full history)' : ' of a longer history'}`}
+            {r.activity && ` · sampled ${r.activity.sample_size} tx${r.activity.history_complete ? ' (historique complet)' : ' d’un historique plus long'}`}
           </div>
         </div>
       );
@@ -952,13 +952,13 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'leaks') {
       return (
         <div>
-          <SectionHeader title="DATA LEAK SWEEP" icon={ShieldAlert} color="#E040FB" />
-          <ResultRow label="Email Target" value={r.email} color="#E040FB" />
-          <ResultRow label="Status" value={r.breached ? 'COMPROMISED' : 'SECURE'} color={r.breached ? '#FF1744' : '#00E676'} />
+          <SectionHeader title="BALAYAGE DES FUITES" icon={ShieldAlert} color="#E040FB" />
+          <ResultRow label="E-mail cible" value={r.email} color="#E040FB" />
+          <ResultRow label="État" value={r.breached ? 'COMPROMIS' : 'SÉCURISÉ'} color={r.breached ? '#FF1744' : '#00E676'} />
           
           {r.breached && r.data_exposed?.length > 0 && (
             <div className="mt-2 p-2 border border-[#E040FB]/30 bg-[#E040FB]/10 rounded">
-              <span className="text-[11px] font-mono text-[#E040FB] font-bold mb-1 block">EXPOSED DATA POINTS</span>
+              <span className="text-[11px] font-mono text-[#E040FB] font-bold mb-1 block">DONNÉES EXPOSÉES</span>
               <div className="flex flex-wrap gap-1">
                 {r.data_exposed.map((dc: string) => (
                   <span key={dc} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1A1A18] text-[#E8E6E0] border border-[#E040FB]/20">{dc}</span>
@@ -969,7 +969,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
           {r.breached && r.breaches?.length > 0 && (
             <div className="mt-2 p-2 border border-red-500/30 bg-red-500/10 rounded">
-              <span className="text-[11px] font-mono text-red-400 font-bold mb-1 block">KNOWN BREACHES ({r.breaches.length})</span>
+              <span className="text-[11px] font-mono text-red-400 font-bold mb-1 block">FUITES CONNUES ({r.breaches.length})</span>
               <div className="flex flex-col gap-1">
                 {r.breaches.map((b: string) => (
                   <a key={b} href={`https://haveibeenpwned.com/PwnedWebsites#${b}`} target="_blank" rel="noreferrer" className="text-[10px] font-mono px-2 py-1 rounded bg-[#1A1A18] text-red-300 hover:text-white hover:bg-red-500/30 flex items-center justify-between transition-colors">
@@ -989,7 +989,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       const hit = r.compromised;
       const accent = hit ? '#FF1744' : '#00E676';
       const TYPE_LABEL: Record<string, string> = {
-        email: 'EMAIL ADDRESS', domain: 'DOMAIN', username: 'USERNAME', phone: 'PHONE NUMBER',
+        email: 'ADRESSE E-MAIL', domain: 'DOMAINE', username: 'PSEUDO', phone: 'NUMÉRO DE TÉLÉPHONE',
       };
 
       // Domain lookups answer a different question — how much of an
@@ -1004,17 +1004,17 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
         return (
           <div>
-            <SectionHeader title="INFOSTEALER EXPOSURE" icon={Skull} color={accent} />
-            <ResultRow label="Domain" value={r.query} color={accent} />
-            <ResultRow label="Status" value={hit ? 'COMPROMISED MACHINES FOUND' : 'NO RECORDS'} color={accent} />
+            <SectionHeader title="EXPOSITION INFOSTEALER" icon={Skull} color={accent} />
+            <ResultRow label="Domaine" value={r.query} color={accent} />
+            <ResultRow label="État" value={hit ? 'MACHINES COMPROMISES TROUVÉES' : 'AUCUN ENREGISTREMENT'} color={accent} />
             {hit && (
               <>
                 <div className="grid grid-cols-2 gap-1.5 mt-2">
                   {[
-                    ['Employees', r.employees, '#FF1744'],
-                    ['Users', r.users, '#FF9500'],
-                    ['Third parties', r.third_parties, '#FFD500'],
-                    ['Total machines', r.totalStealers, '#E040FB'],
+                    ['Employés', r.employees, '#FF1744'],
+                    ['Utilisateurs', r.users, '#FF9500'],
+                    ['Tiers', r.third_parties, '#FFD500'],
+                    ['Machines totales', r.totalStealers, '#E040FB'],
                   ].map(([label, value, color]: any) => (
                     <div key={label} className="p-2 rounded border border-[var(--border-secondary)]/30 bg-[var(--bg-tertiary)]/30">
                       <div className="text-[10px] font-mono text-[var(--text-muted)] uppercase tracking-wider">{label}</div>
@@ -1023,14 +1023,14 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                   ))}
                 </div>
 
-                <ResultRow label="Last employee" value={r.last_employee_compromised?.slice(0, 10)} />
-                <ResultRow label="Last user" value={r.last_user_compromised?.slice(0, 10)} />
-                <ResultRow label="Exposed URLs" value={Number(r.totalUrls || 0).toLocaleString()} />
+                <ResultRow label="Dernier employé" value={r.last_employee_compromised?.slice(0, 10)} />
+                <ResultRow label="Dernier utilisateur" value={r.last_user_compromised?.slice(0, 10)} />
+                <ResultRow label="URL exposées" value={Number(r.totalUrls || 0).toLocaleString()} />
 
                 {pw.has_stats && (
                   <div className="mt-2 p-2 border border-[#FF9500]/30 bg-[#FF9500]/10 rounded">
                     <span className="text-[11px] font-mono text-[#FF9500] font-bold mb-1 block">
-                      EMPLOYEE PASSWORD STRENGTH ({Number(pw.totalPass || 0).toLocaleString()})
+                      ROBUSTESSE DES MOTS DE PASSE EMPLOYÉS ({Number(pw.totalPass || 0).toLocaleString()})
                     </span>
                     <div className="flex h-2 rounded overflow-hidden mb-1">
                       {[['too_weak', '#FF1744'], ['weak', '#FF9500'], ['medium', '#FFD500'], ['strong', '#00E676']].map(([k, c]) => (
@@ -1038,14 +1038,14 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                       ))}
                     </div>
                     <div className="text-[10px] font-mono text-[var(--text-muted)]">
-                      {weakPct.toFixed(0)}% weak or worse · {(Number(pw.strong?.perc) || 0).toFixed(0)}% strong
+                      {weakPct.toFixed(0)}% faibles ou pires · {(Number(pw.strong?.perc) || 0).toFixed(0)}% robustes
                     </div>
                   </div>
                 )}
 
                 {families.length > 0 && (
                   <div className="mt-2 p-2 border border-[#FF1744]/30 bg-[#FF1744]/10 rounded">
-                    <span className="text-[11px] font-mono text-[#FF1744] font-bold mb-1 block">STEALER FAMILIES</span>
+                    <span className="text-[11px] font-mono text-[#FF1744] font-bold mb-1 block">FAMILLES DE VOLEURS</span>
                     <div className="flex flex-wrap gap-1">
                       {families.slice(0, 14).map(([name, count]) => (
                         <span key={name} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#1A1A18] text-[#E8E6E0] border border-[#FF1744]/20">
@@ -1059,7 +1059,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                 {Array.isArray(r.thirdPartyDomains) && r.thirdPartyDomains.length > 0 && (
                   <div className="mt-2 p-2 border border-[var(--border-secondary)]/30 rounded">
                     <span className="text-[11px] font-mono text-[var(--text-secondary)] font-bold mb-1 block">
-                      TOP THIRD-PARTY DOMAINS ({r.thirdPartyDomains.length})
+                      PRINCIPAUX DOMAINES TIERS ({r.thirdPartyDomains.length})
                     </span>
                     {r.thirdPartyDomains.slice(0, 8).map((d: any) => (
                       <div key={d.domain} className="flex items-center justify-between py-0.5">
@@ -1080,29 +1080,29 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       const stealers: any[] = Array.isArray(r.stealers) ? r.stealers : [];
       return (
         <div>
-          <SectionHeader title="INFOSTEALER EXPOSURE" icon={Skull} color={accent} />
+          <SectionHeader title="EXPOSITION INFOSTEALER" icon={Skull} color={accent} />
           <ResultRow label={TYPE_LABEL[r.type] || 'TARGET'} value={r.query} color={accent} />
-          <ResultRow label="Status" value={hit ? 'COMPROMISED' : 'NOT FOUND IN CORPUS'} color={accent} />
+          <ResultRow label="État" value={hit ? 'COMPROMIS' : 'ABSENT DU CORPUS'} color={accent} />
           {hit && (
             <>
               <ResultRow label="Machines" value={stealers.length} color="#FF1744" />
-              <ResultRow label="Corporate svcs" value={r.total_corporate_services} />
-              <ResultRow label="User svcs" value={r.total_user_services} />
+              <ResultRow label="Services pro" value={r.total_corporate_services} />
+              <ResultRow label="Services perso" value={r.total_user_services} />
 
               {stealers.map((s: any, i: number) => (
                 <div key={i} className="mt-2 p-2 rounded border border-[#FF1744]/30 bg-[#FF1744]/5">
                   <div className="flex items-center gap-2 mb-1.5">
                     <Monitor className="w-3 h-3 text-[#FF1744]" />
                     <span className="text-[11px] font-mono font-bold text-[#FF1744] break-all">
-                      {s.computer_name || 'UNKNOWN MACHINE'}
+                      {s.computer_name || 'MACHINE INCONNUE'}
                     </span>
                   </div>
-                  <ResultRow label="Compromised" value={s.date_compromised?.slice(0, 10)} color="#FF9500" />
-                  <ResultRow label="Stealer" value={s.stealer_family} color="#FF9500" />
+                  <ResultRow label="Compromis" value={s.date_compromised?.slice(0, 10)} color="#FF9500" />
+                  <ResultRow label="Voleur" value={s.stealer_family} color="#FF9500" />
                   <ResultRow label="OS" value={s.operating_system} />
                   <ResultRow label="IP" value={s.ip} />
                   <ResultRow label="Antivirus" value={(s.antiviruses || []).join(', ')} />
-                  <ResultRow label="Malware path" value={s.malware_path} />
+                  <ResultRow label="Chemin du maliciel" value={s.malware_path} />
 
                   {(s.top_logins?.length > 0 || s.top_passwords?.length > 0) && (
                     <div className="mt-1.5 pt-1.5 border-t border-[#FF1744]/20">
@@ -1141,15 +1141,15 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       const certs = r.certificates || r.certs || (Array.isArray(r) ? r : []);
       return (
         <div>
-          <SectionHeader title="CERTIFICATE TRANSPARENCY" icon={Lock} color="#E040FB" />
-          <ResultRow label="Domain" value={query} color="#E040FB" />
-          <ResultRow label="Certificates" value={Array.isArray(certs) ? certs.length : 0} />
+          <SectionHeader title="TRANSPARENCE DES CERTIFICATS" icon={Lock} color="#E040FB" />
+          <ResultRow label="Domaine" value={query} color="#E040FB" />
+          <ResultRow label="Certificats" value={Array.isArray(certs) ? certs.length : 0} />
           {Array.isArray(certs) && certs.slice(0, 15).map((c: any, i: number) => (
             <div key={i} className="mt-1.5 p-2 rounded border border-[var(--border-secondary)]/30 bg-[var(--bg-tertiary)]/30">
-              <ResultRow label="Issuer" value={c.issuer_name || c.issuer} />
-              <ResultRow label="Common Name" value={c.common_name || c.name_value} />
-              <ResultRow label="Not Before" value={c.not_before} />
-              <ResultRow label="Not After" value={c.not_after} />
+              <ResultRow label="Émetteur" value={c.issuer_name || c.issuer} />
+              <ResultRow label="Nom commun" value={c.common_name || c.name_value} />
+              <ResultRow label="Valide à partir du" value={c.not_before} />
+              <ResultRow label="Valide jusqu’au" value={c.not_after} />
             </div>
           ))}
           {(!Array.isArray(certs) || certs.length === 0) && renderFallback()}
@@ -1161,16 +1161,16 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'threats') {
       return (
         <div>
-          <SectionHeader title="THREAT INTELLIGENCE" icon={AlertTriangle} color="#FF9500" />
-          <ResultRow label="Query" value={query} color="#FF9500" />
-          <ResultRow label="Risk Score" value={r.risk_score || r.score} color={
+          <SectionHeader title="RENSEIGNEMENT SUR LES MENACES" icon={AlertTriangle} color="#FF9500" />
+          <ResultRow label="Requête" value={query} color="#FF9500" />
+          <ResultRow label="Score de risque" value={r.risk_score || r.score} color={
             (r.risk_score || r.score || 0) > 70 ? '#FF3D3D' : (r.risk_score || r.score || 0) > 40 ? '#FF9500' : '#00E676'
           } />
-          <ResultRow label="Malicious" value={r.malicious !== undefined ? (r.malicious ? 'YES' : 'NO') : undefined} color={r.malicious ? '#FF3D3D' : '#00E676'} />
-          <ResultRow label="Category" value={r.category || r.type} />
-          <ResultRow label="Reports" value={r.total_reports || r.reports} />
-          <ResultRow label="Last Seen" value={r.last_seen || r.last_analysis} />
-          {r.tags && <ResultRow label="Tags" value={Array.isArray(r.tags) ? r.tags.join(', ') : r.tags} />}
+          <ResultRow label="Malveillant" value={r.malicious !== undefined ? (r.malicious ? 'OUI' : 'NON') : undefined} color={r.malicious ? '#FF3D3D' : '#00E676'} />
+          <ResultRow label="Catégorie" value={r.category || r.type} />
+          <ResultRow label="Signalements" value={r.total_reports || r.reports} />
+          <ResultRow label="Dernière observation" value={r.last_seen || r.last_analysis} />
+          {r.tags && <ResultRow label="Étiquettes" value={Array.isArray(r.tags) ? r.tags.join(', ') : r.tags} />}
           {renderFallbackExcluding(['risk_score','score','malicious','category','type','total_reports','reports','last_seen','last_analysis','tags','timestamp','cached','query'])}
         </div>
       );
@@ -1180,14 +1180,14 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
     if (activeTab === 'ssl') {
       return (
         <div>
-          <SectionHeader title="SSL/TLS ANALYSIS" icon={Shield} color="#76FF03" />
-          <ResultRow label="Target" value={query} color="#76FF03" />
-          <ResultRow label="Protocol" value={r.protocol || r.tls_version} />
-          <ResultRow label="Cipher" value={r.cipher || r.cipher_suite} />
-          <ResultRow label="Valid" value={r.valid !== undefined ? (r.valid ? 'YES' : 'NO') : undefined} color={r.valid ? '#00E676' : '#FF3D3D'} />
-          <ResultRow label="Issuer" value={r.issuer} />
-          <ResultRow label="Subject" value={r.subject} />
-          <ResultRow label="Expires" value={r.expires || r.not_after} />
+          <SectionHeader title="ANALYSE SSL/TLS" icon={Shield} color="#76FF03" />
+          <ResultRow label="Cible" value={query} color="#76FF03" />
+          <ResultRow label="Protocole" value={r.protocol || r.tls_version} />
+          <ResultRow label="Chiffrement" value={r.cipher || r.cipher_suite} />
+          <ResultRow label="Valid" value={r.valid !== undefined ? (r.valid ? 'OUI' : 'NON') : undefined} color={r.valid ? '#00E676' : '#FF3D3D'} />
+          <ResultRow label="Émetteur" value={r.issuer} />
+          <ResultRow label="Sujet" value={r.subject} />
+          <ResultRow label="Expire" value={r.expires || r.not_after} />
           <ResultRow label="SANs" value={Array.isArray(r.sans) ? r.sans.join(', ') : r.sans} />
           {renderFallback()}
         </div>
@@ -1234,7 +1234,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
         <input
           value={toolFilter}
           onChange={e => setToolFilter(e.target.value)}
-          placeholder="Filter tools…"
+          placeholder="Filtrer les outils…"
           className="w-full bg-[var(--bg-primary)]/60 border border-[var(--border-primary)] rounded-lg pl-8 pr-7 py-2 text-[10px] font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/40 focus:outline-none"
         />
         {toolFilter && (
@@ -1304,7 +1304,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
         >
           <LocateFixed className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} style={{ color: '#00E676' }} />
           <span className="font-mono font-bold tracking-[0.1em] text-[11px]" style={{ color: '#00E676' }}>
-            {loading ? 'TRACKING…' : 'SELF TRACK'}
+            {loading ? 'LOCALISATION…' : 'ME LOCALISER'}
           </span>
         </button>
       </div>
@@ -1331,7 +1331,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               >
                 <div className="flex items-center gap-3">
                   <tab.icon className="w-5 h-5" style={{ color: tab.color }} />
-                  <span className="font-mono font-bold tracking-[0.1em] text-[10px]" style={{ color: tab.color }}>GLOBAL SWEEP</span>
+                  <span className="font-mono font-bold tracking-[0.1em] text-[10px]" style={{ color: tab.color }}>BALAYAGE GLOBAL</span>
                 </div>
             </button>
           ))}
@@ -1342,7 +1342,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
           >
             <div className="flex items-center gap-3">
               <LocateFixed className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} style={{ color: '#00E676' }} />
-              <span className="font-mono font-bold tracking-[0.1em] text-[10px]" style={{ color: '#00E676' }}>{loading ? 'TRACKING...' : 'SELF TRACK'}</span>
+              <span className="font-mono font-bold tracking-[0.1em] text-[10px]" style={{ color: '#00E676' }}>{loading ? 'LOCALISATION…' : 'ME LOCALISER'}</span>
             </div>
           </button>
         </div>
@@ -1354,7 +1354,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
             <input
               value={toolFilter}
               onChange={e => setToolFilter(e.target.value)}
-              placeholder="Filter tools…"
+              placeholder="Filtrer les outils…"
               className="w-full bg-[var(--bg-primary)]/60 border border-[var(--border-primary)] rounded-lg pl-7 pr-6 py-1.5 text-[10px] font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/40 focus:outline-none"
             />
             {toolFilter && (
@@ -1399,7 +1399,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
         {/* CHAIN INTEL view switch — the brief takes no target. */}
         {activeTab === 'crypto' && (
           <div className="flex gap-1">
-            {([['brief', 'DAILY BRIEF'], ['wallet', 'WALLET FORENSICS']] as const).map(([id, label]) => (
+            {([['brief', 'SYNTHÈSE DU JOUR'], ['wallet', 'ANALYSE PORTEFEUILLE']] as const).map(([id, label]) => (
               <button
                 key={id}
                 onClick={() => setChainView(id)}
@@ -1428,7 +1428,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
           <button onClick={runLookup} disabled={loading || !query.trim()}
             className="px-4 py-2 rounded-lg text-[11px] font-mono font-bold tracking-wider disabled:opacity-30 transition-all flex items-center justify-center min-w-[70px]"
             style={{ backgroundColor: `${currentTab?.color}20`, border: `1px solid ${currentTab?.color}40`, color: currentTab?.color }}>
-            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'SCAN'}
+            {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'ANALYSER'}
           </button>
         </div>
         )}
@@ -1437,12 +1437,12 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
         {activeTab === 'scanner' && (
           <select value={scanType} onChange={e => setScanType(e.target.value)}
             className="bg-[var(--bg-primary)]/60 border border-[var(--border-primary)] rounded-lg px-2 py-1.5 text-[11px] font-mono text-[var(--text-muted)] outline-none w-full">
-            <option value="quick">QUICK SCAN</option><option value="deep">DEEP SCAN</option><option value="ports">TOP 1000 PORTS</option>
+            <option value="quick">SCAN RAPIDE</option><option value="deep">SCAN APPROFONDI</option><option value="ports">TOP 1000 PORTS</option>
           </select>
         )}
         {activeTab === 'sweep' && (
           <div className="flex items-center justify-between bg-[var(--bg-primary)]/60 border border-[var(--border-primary)] rounded-lg p-1">
-            <span className="text-[10px] font-mono text-[var(--text-muted)] pl-2">SUBNET MASK:</span>
+            <span className="text-[10px] font-mono text-[var(--text-muted)] pl-2">MASQUE DE SOUS-RÉSEAU :</span>
             <div className="flex items-center gap-0.5">
               {[24, 25, 26, 27, 28].map(c => (
                 <button key={c} onClick={() => setSweepCidr(c)}
@@ -1466,7 +1466,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       {sweepProgress && loading && (
         <div className="p-3 rounded-lg border border-[#FF3D3D]/30 bg-[#FF3D3D]/5">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-mono tracking-wider text-[#FF3D3D]">SWEEPING SUBNET...</span>
+            <span className="text-[11px] font-mono tracking-wider text-[#FF3D3D]">BALAYAGE DU SOUS-RÉSEAU…</span>
             <span className="text-[11px] font-mono text-[#E8E6E0]">{sweepProgress.total} hosts</span>
           </div>
           <div className="w-full h-1.5 bg-[#1A1A18] rounded-full overflow-hidden">
@@ -1487,7 +1487,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               </div>
               <div className="text-right">
                 <div className="text-[18px] font-mono font-bold text-[#FF3D3D]">{sweepResult.summary.total_responsive}</div>
-                <div className="text-[9px] font-mono text-[#5C5A54] tracking-wider">DEVICES FOUND</div>
+                <div className="text-[9px] font-mono text-[#5C5A54] tracking-wider">APPAREILS TROUVÉS</div>
               </div>
             </div>
             {/* Breakdown Bar */}
@@ -1516,7 +1516,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
               className="w-full py-2.5 rounded-lg font-mono text-[10px] tracking-wider font-bold transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
               style={{ background: 'linear-gradient(135deg, rgba(255,61,61,0.2), rgba(255,107,0,0.2))', border: '1px solid rgba(255,61,61,0.5)', color: '#FF3D3D', textShadow: '0 0 10px rgba(255,61,61,0.5)' }}
             >
-              <Globe className="w-4 h-4" /> VISUALIZE ON GLOBE
+              <Globe className="w-4 h-4" /> VISUALISER SUR LE GLOBE
             </button>
           </div>
           {/* Device List */}
@@ -1572,7 +1572,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                             <AlertTriangle className="w-2.5 h-2.5" /> {device.vulns.length} CVEs
                           </span>
                           <div className="absolute bottom-full left-0 mb-1 hidden group-hover:block z-50 p-2 bg-[#1A1A18] border border-[#FF3D3D50] rounded-md shadow-xl min-w-[140px] max-w-[220px] max-h-[150px] overflow-y-auto styled-scrollbar">
-                            <div className="text-[9px] font-mono text-[#FF3D3D] mb-1 tracking-wider uppercase border-b border-[#FF3D3D30] pb-1">Identified Vulnerabilities</div>
+                            <div className="text-[9px] font-mono text-[#FF3D3D] mb-1 tracking-wider uppercase border-b border-[#FF3D3D30] pb-1">Vulnérabilités identifiées</div>
                             <div className="flex flex-col gap-0.5">
                               {device.vulns.map((cve: string) => (
                                 <a key={cve} href={`https://nvd.nist.gov/vuln/detail/${cve}`} target="_blank" rel="noreferrer" className="text-[10px] font-mono text-[#E8E6E0] hover:text-[#FF3D3D] transition-colors truncate">
@@ -1594,7 +1594,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                     {/* Ports + Hostnames Row */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-[#2A2A28]">
                       <div className="bg-[#0D0D0C] p-4">
-                        <div className="text-[11px] font-mono text-[#5C5A54] tracking-widest uppercase mb-2">Open Ports</div>
+                        <div className="text-[11px] font-mono text-[#5C5A54] tracking-widest uppercase mb-2">Ports ouverts</div>
                         <div className="flex flex-wrap gap-1.5">
                           {device.ports.map((port: number) => (
                             <span key={port} className="px-2 py-1 bg-[#1A1A18] border border-[#2A2A28] rounded text-[10px] font-mono text-[var(--cyan-primary)]">{port}</span>
@@ -1602,7 +1602,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                         </div>
                       </div>
                       <div className="bg-[#0D0D0C] p-4">
-                        <div className="text-[11px] font-mono text-[#5C5A54] tracking-widest uppercase mb-2">Hostnames</div>
+                        <div className="text-[11px] font-mono text-[#5C5A54] tracking-widest uppercase mb-2">Noms d’hôte</div>
                         {device.hostnames.length > 0 ? (
                           <div className="flex flex-col gap-1">
                             {device.hostnames.map((h: string) => (
@@ -1610,7 +1610,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                             ))}
                           </div>
                         ) : (
-                          <span className="text-[10px] font-mono text-[#3A3A38]">No reverse DNS</span>
+                          <span className="text-[10px] font-mono text-[#3A3A38]">Pas de DNS inverse</span>
                         )}
                       </div>
                     </div>
@@ -1649,7 +1649,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                                 {isLoading ? (
                                   <div className="flex items-center gap-2 py-1">
                                     <Loader2 className="w-3 h-3 animate-spin text-[#5C5A54]" />
-                                    <span className="text-[11px] font-mono text-[#5C5A54]">Fetching vulnerability intelligence...</span>
+                                    <span className="text-[11px] font-mono text-[#5C5A54]">Récupération des vulnérabilités…</span>
                                   </div>
                                 ) : (
                                   <>
@@ -1679,7 +1679,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
             })}
           </div>
           <div className="px-3 py-2 border-t border-[#2A2A28]">
-            <div className="text-[9px] font-mono text-[#5C5A54] tracking-wider">SWEPT {sweepResult.summary.total_hosts} HOSTS IN {(sweepResult.sweep_time_ms / 1000).toFixed(1)}s · ASN {sweepResult.center.asn}</div>
+            <div className="text-[9px] font-mono text-[#5C5A54] tracking-wider">{sweepResult.summary.total_hosts} HÔTES BALAYÉS EN {(sweepResult.sweep_time_ms / 1000).toFixed(1)}s · ASN {sweepResult.center.asn}</div>
           </div>
         </div>
       )}
@@ -1696,7 +1696,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
 
       {history.length > 0 && !results && (
         <div className="space-y-1">
-          <span className="text-[10px] font-mono tracking-widest text-[var(--text-muted)]">RECENT SCANS</span>
+          <span className="text-[10px] font-mono tracking-widest text-[var(--text-muted)]">SCANS RÉCENTS</span>
           {history.slice(0, 5).map((h, i) => (
             <button key={i} onClick={() => { setActiveTab(h.tab); setQuery(h.query); }}
               className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg hover:bg-[var(--hover-accent)] transition-colors text-left">
@@ -1724,7 +1724,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
           <div className="flex items-center justify-between px-6 py-3.5 border-b border-[var(--border-secondary)] bg-[#111] flex-shrink-0">
             <div className="flex items-center gap-3 min-w-0">
               <Radar className="w-5 h-5 text-[var(--cyan-primary)] flex-shrink-0" />
-              <span className="hud-text text-[16px] text-[var(--text-primary)]">OSIRIS RECON TOOLKIT</span>
+              <span className="hud-text text-[16px] text-[var(--text-primary)]">BOÎTE À OUTILS RECON OSIRIS</span>
               <span className="gotham-tag gotham-tag--classified" style={{ fontSize: '9px' }}>{TABS.length} MODULES</span>
               {currentTab && (
                 <>
@@ -1738,7 +1738,7 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
                 </>
               )}
             </div>
-            <button onClick={() => setIsFullScreen(false)} className="p-2 hover:bg-white/5 rounded transition-colors text-[var(--text-muted)] hover:text-white flex-shrink-0" title="Exit expanded view (Esc)">
+            <button onClick={() => setIsFullScreen(false)} className="p-2 hover:bg-white/5 rounded transition-colors text-[var(--text-muted)] hover:text-white flex-shrink-0" title="Quitter la vue agrandie (Échap)">
               <Minimize2 className="w-5 h-5" />
             </button>
           </div>
@@ -1776,11 +1776,11 @@ function OsintPanelInner({ isMobile, onSweepVisualize, onScanGeolocate }: OsintP
       <div className="flex-shrink-0 flex items-center justify-between px-4 py-3 border-b border-[rgba(255,255,255,0.05)] bg-[rgba(0,0,0,0.3)] hover:bg-[var(--hover-accent)] transition-colors">
         <button onClick={() => setExpanded(!expanded)} className="flex items-center gap-2 flex-1">
           <Radar className="w-3.5 h-3.5 text-[var(--cyan-primary)]" />
-          <span className="hud-text text-[11px] text-[var(--text-primary)]">RECON TOOLKIT</span>
+          <span className="hud-text text-[11px] text-[var(--text-primary)]">BOÎTE À OUTILS RECON</span>
           <span className="gotham-tag gotham-tag--info" style={{ fontSize: '9px', padding: '1px 5px' }}>{TABS.length} TOOLS</span>
         </button>
         <div className="flex items-center gap-3">
-          <button onClick={() => setIsFullScreen(true)} className="p-1.5 -m-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 transition-colors" title="Full Screen">
+          <button onClick={() => setIsFullScreen(true)} className="p-1.5 -m-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/10 transition-colors" title="Plein écran">
              <Maximize2 className="w-3.5 h-3.5" />
           </button>
           <div className="w-1.5 h-1.5 rounded-full bg-[var(--cyan-primary)] animate-osiris-pulse" />

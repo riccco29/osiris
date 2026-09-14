@@ -15,7 +15,7 @@ export function buildPaletteItems(guideSections: { id: string; title: string }[]
   const guide: PaletteItem[] = guideSections.map(s => ({
     id: s.id,
     label: s.title,
-    hint: 'Guide section',
+    hint: 'Section du guide',
     kind: 'Guide',
   }));
 
@@ -114,7 +114,7 @@ export default function CommandPalette({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Search documentation"
+      aria-label="Rechercher dans la documentation"
     >
       <div
         onClick={e => e.stopPropagation()}
@@ -130,8 +130,8 @@ export default function CommandPalette({
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Search sections and endpoints…"
-            aria-label="Search documentation"
+            placeholder="Rechercher sections et points de terminaison…"
+            aria-label="Rechercher dans la documentation"
             className="flex-1 bg-transparent text-[12px] font-mono text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
           />
           <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-[var(--text-muted)]">

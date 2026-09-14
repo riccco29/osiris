@@ -37,7 +37,7 @@ describe('toFeet / formatAlt', () => {
   });
 
   it('says Ground rather than an altitude when the aircraft is on it', () => {
-    expect(formatAlt(0, true)).toBe('Ground');
+    expect(formatAlt(0, true)).toBe('Au sol');
   });
 
   it('falls back for a missing or unusable altitude', () => {

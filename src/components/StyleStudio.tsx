@@ -87,7 +87,7 @@ function AutoSlider({ label, value, min, max, step, whenEnabled, onChange, forma
       <button
         onClick={() => onChange(auto ? whenEnabled : null)}
         aria-pressed={auto}
-        title={auto ? `${label}: following the app's own styling` : `${label}: overridden`}
+        title={auto ? `${label} : suit le style de l’application` : `${label} : personnalisé`}
         className={`px-1.5 py-0.5 rounded text-[8px] font-mono tracking-wider border transition-colors shrink-0 ${
           auto
             ? 'border-[var(--border-active)] bg-[var(--gold-primary)]/15 text-[var(--gold-light)]'
@@ -161,8 +161,8 @@ function ResettableSwatch({ label, value, fallback, onChange }: {
     <div className="flex items-center gap-1.5">
       <button
         onClick={() => onChange(fallback)}
-        title={`Restore the default ${label.toLowerCase()}`}
-        aria-label={`Restore default ${label}`}
+        title={`Rétablir ${label.toLowerCase()} par défaut`}
+        aria-label={`Rétablir ${label} par défaut`}
         className={`w-5 h-5 rounded flex items-center justify-center transition-opacity ${
           changed ? 'text-white/35 hover:text-white/80 hover:bg-white/5' : 'opacity-0 pointer-events-none'
         }`}
@@ -289,31 +289,31 @@ function StyleStudio({ onClose, isMobile }: { onClose: () => void; isMobile?: bo
         WebkitBackdropFilter: 'blur(28px) saturate(1.2)',
       }}
       role="dialog"
-      aria-label="Style Studio"
+      aria-label="Studio de style"
     >
       <div className="flex items-center justify-between px-3 py-2.5 border-b border-white/[0.07] shrink-0">
         <div className="flex flex-col">
-          <span className="text-[11px] font-mono tracking-[0.22em] uppercase text-[var(--gold-light)]">Style Studio</span>
-          <span className="text-[9px] font-mono tracking-[0.1em] uppercase text-white/25">Live UI tokens</span>
+          <span className="text-[11px] font-mono tracking-[0.22em] uppercase text-[var(--gold-light)]">Studio de style</span>
+          <span className="text-[9px] font-mono tracking-[0.1em] uppercase text-white/25">Jetons d’interface en direct</span>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={paste} title="Paste a shared theme from the clipboard" aria-label="Paste theme" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
+          <button onClick={paste} title="Coller un thème partagé depuis le presse-papiers" aria-label="Coller le thème" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
             <ClipboardPaste className="w-3.5 h-3.5" />
           </button>
-          <button onClick={copy} title="Copy this theme as JSON" aria-label="Copy theme" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
+          <button onClick={copy} title="Copier ce thème en JSON" aria-label="Copier le thème" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
             {copied ? <Check className="w-3.5 h-3.5 text-[var(--alert-green)]" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
-          <button onClick={reset} title="Reset to the active theme" aria-label="Reset" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
+          <button onClick={reset} title="Réinitialiser au thème actif" aria-label="Réinitialiser" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
-          <button onClick={onClose} title="Close" aria-label="Close Style Studio" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
+          <button onClick={onClose} title="Fermer" aria-label="Fermer le studio de style" className="w-7 h-7 rounded-md flex items-center justify-center text-white/30 hover:text-white/70 hover:bg-white/5 transition-colors">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
       </div>
 
       <div className="flex-1 overflow-y-auto px-3 py-2 flex flex-col gap-3">
-        <Section title="Preset">
+        <Section title="Préréglage">
           <div className="grid grid-cols-3 gap-1 pt-1">
             {PRESETS.map(p => (
               <button
@@ -329,22 +329,22 @@ function StyleStudio({ onClose, isMobile }: { onClose: () => void; isMobile?: bo
         </Section>
 
         <Section title="Accent">
-          <Row label="Primary"><Swatch label="Primary accent" value={s.accent} onChange={v => set('accent', v)} /></Row>
-          <Row label="Secondary"><Swatch label="Secondary accent" value={s.accent2} onChange={v => set('accent2', v)} /></Row>
-          <Row label="Glow"><Slider label="Glow strength" value={s.glow} min={0} max={1} step={0.01} onChange={v => set('glow', v)} format={v => `${Math.round(v * 100)}%`} /></Row>
+          <Row label="Primaire"><Swatch label="Accent primaire" value={s.accent} onChange={v => set('accent', v)} /></Row>
+          <Row label="Secondaire"><Swatch label="Accent secondaire" value={s.accent2} onChange={v => set('accent2', v)} /></Row>
+          <Row label="Lueur"><Slider label="Intensité de la lueur" value={s.glow} min={0} max={1} step={0.01} onChange={v => set('glow', v)} format={v => `${Math.round(v * 100)}%`} /></Row>
         </Section>
 
         <Section title="Signal">
-          <Row label="Critical"><Swatch label="Critical colour" value={s.alertRed} onChange={v => set('alertRed', v)} /></Row>
-          <Row label="Warning"><Swatch label="Warning colour" value={s.alertOrange} onChange={v => set('alertOrange', v)} /></Row>
-          <Row label="Nominal"><Swatch label="Nominal colour" value={s.alertGreen} onChange={v => set('alertGreen', v)} /></Row>
-          <Row label="Info"><Swatch label="Info colour" value={s.alertBlue} onChange={v => set('alertBlue', v)} /></Row>
+          <Row label="Critique"><Swatch label="Couleur critique" value={s.alertRed} onChange={v => set('alertRed', v)} /></Row>
+          <Row label="Avertissement"><Swatch label="Couleur d’avertissement" value={s.alertOrange} onChange={v => set('alertOrange', v)} /></Row>
+          <Row label="Nominal"><Swatch label="Couleur nominale" value={s.alertGreen} onChange={v => set('alertGreen', v)} /></Row>
+          <Row label="Info"><Swatch label="Couleur info" value={s.alertBlue} onChange={v => set('alertBlue', v)} /></Row>
         </Section>
 
-        <Section title="Map controls">
-          <Row label="Pan/zoom pad">
+        <Section title="Commandes de la carte">
+          <Row label="Pavé de navigation">
             <Segmented
-              label="On-screen pan and zoom pad"
+              label="Pavé de navigation à l’écran"
               options={ON_OFF}
               value={s.mapControls ? 'on' : 'off'}
               onChange={v => set('mapControls', v === 'on')}
@@ -352,52 +352,52 @@ function StyleStudio({ onClose, isMobile }: { onClose: () => void; isMobile?: bo
           </Row>
         </Section>
 
-        <Section title="Map layers">
-          <SubHead label="Cameras" />
-          <Row label="Dots &amp; labels"><ResettableSwatch label="Camera colour" value={s.map.cctv} fallback={MAP_DEFAULTS.cctv} onChange={v => setMap('cctv', v)} /></Row>
+        <Section title="Couches de la carte">
+          <SubHead label="Caméras" />
+          <Row label="Points et libellés"><ResettableSwatch label="Couleur des caméras" value={s.map.cctv} fallback={MAP_DEFAULTS.cctv} onChange={v => setMap('cctv', v)} /></Row>
 
-          <SubHead label="Satellites" note="Default keeps each satellite's own mission colour. Change one and it takes over that whole category." />
-          <Row label="Comms"><ResettableSwatch label="Comms satellites" value={s.map.satComms} fallback={MAP_DEFAULTS.satComms} onChange={v => setMap('satComms', v)} /></Row>
-          <Row label="Military"><ResettableSwatch label="Military satellites" value={s.map.satMilitary} fallback={MAP_DEFAULTS.satMilitary} onChange={v => setMap('satMilitary', v)} /></Row>
-          <Row label="Navigation"><ResettableSwatch label="Navigation satellites" value={s.map.satNavigation} fallback={MAP_DEFAULTS.satNavigation} onChange={v => setMap('satNavigation', v)} /></Row>
-          <Row label="Earth obs"><ResettableSwatch label="Earth observation satellites" value={s.map.satEarth} fallback={MAP_DEFAULTS.satEarth} onChange={v => setMap('satEarth', v)} /></Row>
-          <Row label="Science"><ResettableSwatch label="Science satellites" value={s.map.satScience} fallback={MAP_DEFAULTS.satScience} onChange={v => setMap('satScience', v)} /></Row>
-          <Row label="Other"><ResettableSwatch label="Other satellites" value={s.map.satOther} fallback={MAP_DEFAULTS.satOther} onChange={v => setMap('satOther', v)} /></Row>
+          <SubHead label="Satellites" note="Par défaut, chaque satellite garde la couleur de sa mission. En changer une l’applique à toute la catégorie." />
+          <Row label="Télécoms"><ResettableSwatch label="Satellites télécoms" value={s.map.satComms} fallback={MAP_DEFAULTS.satComms} onChange={v => setMap('satComms', v)} /></Row>
+          <Row label="Militaires"><ResettableSwatch label="Satellites militaires" value={s.map.satMilitary} fallback={MAP_DEFAULTS.satMilitary} onChange={v => setMap('satMilitary', v)} /></Row>
+          <Row label="Navigation"><ResettableSwatch label="Satellites de navigation" value={s.map.satNavigation} fallback={MAP_DEFAULTS.satNavigation} onChange={v => setMap('satNavigation', v)} /></Row>
+          <Row label="Obs. Terre"><ResettableSwatch label="Satellites d’observation de la Terre" value={s.map.satEarth} fallback={MAP_DEFAULTS.satEarth} onChange={v => setMap('satEarth', v)} /></Row>
+          <Row label="Science"><ResettableSwatch label="Satellites scientifiques" value={s.map.satScience} fallback={MAP_DEFAULTS.satScience} onChange={v => setMap('satScience', v)} /></Row>
+          <Row label="Autres"><ResettableSwatch label="Autres satellites" value={s.map.satOther} fallback={MAP_DEFAULTS.satOther} onChange={v => setMap('satOther', v)} /></Row>
 
-          <SubHead label="Aircraft" />
-          <Row label="Civil"><ResettableSwatch label="Civil aircraft" value={s.map.flightCivil} fallback={MAP_DEFAULTS.flightCivil} onChange={v => setMap('flightCivil', v)} /></Row>
-          <Row label="Private"><ResettableSwatch label="Private aircraft" value={s.map.flightPrivate} fallback={MAP_DEFAULTS.flightPrivate} onChange={v => setMap('flightPrivate', v)} /></Row>
-          <Row label="Government"><ResettableSwatch label="Government aircraft" value={s.map.flightGov} fallback={MAP_DEFAULTS.flightGov} onChange={v => setMap('flightGov', v)} /></Row>
-          <Row label="Military"><ResettableSwatch label="Military aircraft" value={s.map.flightMilitary} fallback={MAP_DEFAULTS.flightMilitary} onChange={v => setMap('flightMilitary', v)} /></Row>
-          <Row label="Unknown"><ResettableSwatch label="Unknown aircraft" value={s.map.flightUnknown} fallback={MAP_DEFAULTS.flightUnknown} onChange={v => setMap('flightUnknown', v)} /></Row>
+          <SubHead label="Aéronefs" />
+          <Row label="Civils"><ResettableSwatch label="Aéronefs civils" value={s.map.flightCivil} fallback={MAP_DEFAULTS.flightCivil} onChange={v => setMap('flightCivil', v)} /></Row>
+          <Row label="Privés"><ResettableSwatch label="Aéronefs privés" value={s.map.flightPrivate} fallback={MAP_DEFAULTS.flightPrivate} onChange={v => setMap('flightPrivate', v)} /></Row>
+          <Row label="Gouvernement"><ResettableSwatch label="Aéronefs gouvernementaux" value={s.map.flightGov} fallback={MAP_DEFAULTS.flightGov} onChange={v => setMap('flightGov', v)} /></Row>
+          <Row label="Militaires"><ResettableSwatch label="Aéronefs militaires" value={s.map.flightMilitary} fallback={MAP_DEFAULTS.flightMilitary} onChange={v => setMap('flightMilitary', v)} /></Row>
+          <Row label="Inconnus"><ResettableSwatch label="Aéronefs inconnus" value={s.map.flightUnknown} fallback={MAP_DEFAULTS.flightUnknown} onChange={v => setMap('flightUnknown', v)} /></Row>
         </Section>
 
         <Section title="Surface">
-          <Row label="Background"><Swatch label="Background colour" value={s.bg} onChange={setBg} /></Row>
-          <Row label="Panel"><Slider label="Panel opacity" value={s.panelAlpha} min={0.2} max={1} step={0.01} onChange={v => set('panelAlpha', v)} format={v => `${Math.round(v * 100)}%`} /></Row>
-          <Row label="Border"><Slider label="Border strength" value={s.borderAlpha} min={0} max={0.6} step={0.01} onChange={v => set('borderAlpha', v)} format={v => `${Math.round(v * 100)}%`} /></Row>
-          <Row label="Blur"><AutoSlider label="Backdrop blur" value={s.blur} min={0} max={64} step={1} whenEnabled={24} onChange={v => set('blur', v)} format={v => `${v}px`} /></Row>
-          <Row label="Radius"><Slider label="Corner radius" value={s.radius} min={0} max={2.5} step={0.05} onChange={v => set('radius', v)} format={v => `${v.toFixed(2)}x`} /></Row>
+          <Row label="Fond"><Swatch label="Couleur de fond" value={s.bg} onChange={setBg} /></Row>
+          <Row label="Panneau"><Slider label="Opacité du panneau" value={s.panelAlpha} min={0.2} max={1} step={0.01} onChange={v => set('panelAlpha', v)} format={v => `${Math.round(v * 100)}%`} /></Row>
+          <Row label="Bordure"><Slider label="Intensité de la bordure" value={s.borderAlpha} min={0} max={0.6} step={0.01} onChange={v => set('borderAlpha', v)} format={v => `${Math.round(v * 100)}%`} /></Row>
+          <Row label="Flou"><AutoSlider label="Flou d’arrière-plan" value={s.blur} min={0} max={64} step={1} whenEnabled={24} onChange={v => set('blur', v)} format={v => `${v}px`} /></Row>
+          <Row label="Rayon"><Slider label="Rayon des coins" value={s.radius} min={0} max={2.5} step={0.05} onChange={v => set('radius', v)} format={v => `${v.toFixed(2)}x`} /></Row>
         </Section>
 
-        <Section title="Text">
-          <Row label="Primary"><Swatch label="Primary text" value={s.textPrimary} onChange={v => set('textPrimary', v)} /></Row>
-          <Row label="Secondary"><Swatch label="Secondary text" value={s.textSecondary} onChange={v => set('textSecondary', v)} /></Row>
-          <Row label="Muted"><Swatch label="Muted text" value={s.textMuted} onChange={v => set('textMuted', v)} /></Row>
-          <Row label="Heading"><Swatch label="Heading text" value={s.textHeading} onChange={v => set('textHeading', v)} /></Row>
+        <Section title="Texte">
+          <Row label="Primaire"><Swatch label="Texte primaire" value={s.textPrimary} onChange={v => set('textPrimary', v)} /></Row>
+          <Row label="Secondaire"><Swatch label="Texte secondaire" value={s.textSecondary} onChange={v => set('textSecondary', v)} /></Row>
+          <Row label="Atténué"><Swatch label="Texte atténué" value={s.textMuted} onChange={v => set('textMuted', v)} /></Row>
+          <Row label="Titre"><Swatch label="Texte de titre" value={s.textHeading} onChange={v => set('textHeading', v)} /></Row>
         </Section>
 
-        <Section title="Typography">
-          <Row label="UI font"><Segmented label="UI font" options={FONT_UI} value={s.fontUi} onChange={v => set('fontUi', v)} /></Row>
-          <Row label="Mono font"><Segmented label="Mono font" options={FONT_MONO} value={s.fontMono} onChange={v => set('fontMono', v)} /></Row>
-          <Row label="Tracking"><AutoSlider label="Mono tracking" value={s.tracking} min={-0.05} max={0.4} step={0.005} whenEnabled={0.2} onChange={v => set('tracking', v)} format={v => `${v.toFixed(2)}em`} /></Row>
+        <Section title="Typographie">
+          <Row label="Police interface"><Segmented label="Police interface" options={FONT_UI} value={s.fontUi} onChange={v => set('fontUi', v)} /></Row>
+          <Row label="Police mono"><Segmented label="Police mono" options={FONT_MONO} value={s.fontMono} onChange={v => set('fontMono', v)} /></Row>
+          <Row label="Interlettrage"><AutoSlider label="Interlettrage mono" value={s.tracking} min={-0.05} max={0.4} step={0.005} whenEnabled={0.2} onChange={v => set('tracking', v)} format={v => `${v.toFixed(2)}em`} /></Row>
         </Section>
 
-        <Section title="Motion & FX">
-          <Row label="Speed"><Slider label="Motion speed" value={s.motion} min={0} max={2} step={0.05} onChange={v => set('motion', v)} format={v => (v === 0 ? 'off' : `${v.toFixed(2)}x`)} /></Row>
-          <Row label="Scanlines"><Slider label="Scanline overlay" value={s.scanlines} min={0} max={0.2} step={0.005} onChange={v => set('scanlines', v)} format={v => (v === 0 ? 'off' : `${Math.round(v * 500)}%`)} /></Row>
-          <Row label="Grain"><Slider label="Film grain overlay" value={s.grain} min={0} max={0.3} step={0.005} onChange={v => set('grain', v)} format={v => (v === 0 ? 'off' : `${Math.round(v * 333)}%`)} /></Row>
-          <Row label="Vignette"><Slider label="Edge vignette" value={s.vignette} min={0} max={1} step={0.01} onChange={v => set('vignette', v)} format={v => (v === 0 ? 'off' : `${Math.round(v * 100)}%`)} /></Row>
+        <Section title="Animation et effets">
+          <Row label="Vitesse"><Slider label="Vitesse d’animation" value={s.motion} min={0} max={2} step={0.05} onChange={v => set('motion', v)} format={v => (v === 0 ? 'off' : `${v.toFixed(2)}x`)} /></Row>
+          <Row label="Balayage"><Slider label="Superposition de balayage" value={s.scanlines} min={0} max={0.2} step={0.005} onChange={v => set('scanlines', v)} format={v => (v === 0 ? 'off' : `${Math.round(v * 500)}%`)} /></Row>
+          <Row label="Grain"><Slider label="Superposition de grain" value={s.grain} min={0} max={0.3} step={0.005} onChange={v => set('grain', v)} format={v => (v === 0 ? 'off' : `${Math.round(v * 333)}%`)} /></Row>
+          <Row label="Vignettage"><Slider label="Vignettage des bords" value={s.vignette} min={0} max={1} step={0.01} onChange={v => set('vignette', v)} format={v => (v === 0 ? 'off' : `${Math.round(v * 100)}%`)} /></Row>
         </Section>
 
         <p className="text-[9px] font-mono leading-relaxed text-white/20 pt-1 pb-1">

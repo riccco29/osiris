@@ -51,7 +51,7 @@ function ManeuverIcon({ type, className }: { type: string; className?: string })
 
 /** Guidance distances read better rounded than exact. */
 export function navDistance(m: number): string {
-  if (m < 20) return 'Now';
+  if (m < 20) return 'Maintenant';
   if (m < 1000) return `${Math.round(m / 10) * 10} m`;
   return `${(m / 1000).toFixed(1)} km`;
 }
@@ -59,7 +59,7 @@ export function navDistance(m: number): string {
 export function navDuration(s: number): string {
   const mins = Math.max(1, Math.round(s / 60));
   if (mins < 60) return `${mins} min`;
-  return `${Math.floor(mins / 60)} hr ${mins % 60} min`;
+  return `${Math.floor(mins / 60)} h ${mins % 60} min`;
 }
 
 export default function NavigationView({
@@ -116,7 +116,7 @@ export default function NavigationView({
     if (p.arrived) {
       if (!spoken.current[-1]) {
         spoken.current[-1] = 1;
-        speak('You have arrived at your destination.');
+        speak('Vous êtes arrivé à destination.');
       }
       return;
     }
@@ -127,7 +127,7 @@ export default function NavigationView({
       if (offRouteSince.current === null) offRouteSince.current = Date.now();
       else if (Date.now() - offRouteSince.current > 6000 && !rerouting) {
         setRerouting(true);
-        speak('Recalculating.');
+        speak('Recalcul en cours.');
         onReroute({ lat: fix.lat, lng: fix.lng });
       }
       return;
@@ -183,7 +183,7 @@ export default function NavigationView({
               </div>
             )}
             <div className={`text-[11px] leading-snug ${arrived ? 'text-[var(--alert-green)]' : 'text-[var(--text-primary)]'}`}>
-              {arrived ? `You have arrived at ${destinationLabel}` : step?.instruction ?? 'Starting…'}
+              {arrived ? `Vous êtes arrivé à ${destinationLabel}` : step?.instruction ?? 'Démarrage…'}
             </div>
           </div>
 
@@ -193,8 +193,8 @@ export default function NavigationView({
             {onRecenter && !following && (
               <button
                 onClick={onRecenter}
-                title="Recenter on me and resume follow"
-                aria-label="Recenter on me and resume follow"
+                title="Recentrer sur moi et reprendre le suivi"
+                aria-label="Recentrer sur moi et reprendre le suivi"
                 className="p-1.5 rounded-md text-[#4285F4] bg-[rgba(66,133,244,0.14)] hover:bg-[rgba(66,133,244,0.24)] transition-colors animate-pulse"
               >
                 <LocateFixed className="w-4 h-4" />
@@ -203,15 +203,15 @@ export default function NavigationView({
             <button
               onClick={() => { setMuted((m) => !m); window.speechSynthesis?.cancel(); }}
               aria-pressed={muted}
-              title={muted ? 'Unmute voice guidance' : 'Mute voice guidance'}
+              title={muted ? 'Activer les instructions vocales' : 'Couper les instructions vocales'}
               className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
               {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
             </button>
             <button
               onClick={onExit}
-              title="End navigation"
-              aria-label="End navigation"
+              title="Terminer la navigation"
+              aria-label="Terminer la navigation"
               className="p-1.5 rounded-md text-[var(--text-muted)] hover:text-[var(--alert-red)] transition-colors"
             >
               <X className="w-4 h-4" />
@@ -259,7 +259,7 @@ export default function NavigationView({
       {/* ── the turn after this one ── */}
       {progress && !arrived && route.steps[progress.stepIndex + 1] && (
         <div className="glass-panel px-4 py-2 flex items-center gap-3">
-          <span className="text-[9px] uppercase tracking-[0.15em] text-[var(--text-muted)] flex-shrink-0">Then</span>
+          <span className="text-[9px] uppercase tracking-[0.15em] text-[var(--text-muted)] flex-shrink-0">Puis</span>
           <ManeuverIcon type={route.steps[progress.stepIndex + 1].type} className="w-4 h-4" />
           <span className="text-[11px] text-[var(--text-secondary)] truncate">
             {route.steps[progress.stepIndex + 1].instruction}
@@ -269,7 +269,7 @@ export default function NavigationView({
 
       {!fix && (
         <div className="glass-panel px-4 py-2 text-[11px] text-[var(--alert-orange)]">
-          Waiting for a position fix… navigation needs HTTPS or localhost.
+          En attente d’un point GPS… la navigation nécessite HTTPS ou localhost.
         </div>
       )}
     </div>

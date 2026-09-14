@@ -18,6 +18,12 @@ const ALLOWED_HOSTS = [
   'stream.inmoves.nl',
   'thb.gov.tw',
   'etraffic.dgt.es',
+  // Infoclimat's webcam images answer 500 to a browser, whose Referer is this
+  // site; asked from here, with Infoclimat's own origin as Referer, they load.
+  'www.infoclimat.fr',
+  // ipcamlive snapshots — snapshot.php redirects to an sNN.ipcamlive.com frame —
+  // for the ipcamlive:// rows OpenCCTV lists (see playableFeed in opencctv.ts).
+  'ipcamlive.com',
 ];
 
 // Taiwan Highway Bureau cameras are DigiEver encoders, and they emit a

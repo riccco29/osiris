@@ -1,11 +1,37 @@
 import type { Metadata, Viewport } from "next";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import ErrorBoundary from '@/components/ErrorBoundary';
 import "./globals.css";
 
+/* Both typefaces are self-hosted. next/font downloads the Google Fonts CSS and
+   font files at build time and serves them from this app's own origin, so a
+   visitor's browser never talks to Google. The stylesheet @import this
+   replaces did, on every page load, handing each visitor's IP, User-Agent and
+   Referer to Google's font servers with no consent asked — the same leak the
+   Umami middleware was removed for. To add a family, add it here; never a
+   <link> or @import pointing at Google Fonts. src/self-hosted-fonts.test.ts
+   fails if one comes back; it matches the hostnames anywhere, comments too.
+
+   Only the build reaches Google, to fetch the files. `variable` exposes each
+   family as a custom property on <html>; --font-body and --font-hud in
+   globals.css are built on them. The weights are the ones the old @import
+   asked for. */
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-inter",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-jetbrains-mono",
+});
+
 const SITE_URL = "https://osirisai.live";
 const SITE_NAME = "OSIRIS";
-const SITE_TITLE = "OSIRIS — Open Source Intelligence Platform | Live Flight Tracking, CCTV, OSINT Tools & More";
-const SITE_DESCRIPTION = "The open-source Palantir alternative. Track 10,000+ aircraft, 2,000 satellites, and worldwide CCTV cameras in real-time on a 3D globe. Run Nmap scans, DNS lookups, WHOIS queries, SSL cert analysis & threat intelligence — all from your browser. 20+ live data feeds including earthquakes, wildfires, nuclear facilities, cyber threats, and global conflicts. Free & open source.";
+const SITE_TITLE = "OSIRIS — Plateforme de renseignement en sources ouvertes | Suivi des vols, caméras et outils OSINT en direct";
+const SITE_DESCRIPTION = "L’alternative open source à Palantir. Suivez plus de 10 000 avions, 2 000 satellites et des caméras du monde entier en temps réel sur un globe 3D. Lancez des analyses Nmap, des recherches DNS et WHOIS, l’analyse de certificats SSL et du renseignement sur les menaces — le tout depuis votre navigateur. Plus de 20 flux de données en direct : séismes, incendies, installations nucléaires, cybermenaces et conflits mondiaux. Gratuit et open source.";
 
 export const viewport: Viewport = {
   themeColor: "#D4AF37",
@@ -19,7 +45,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: "%s | OSIRIS Intelligence",
+    template: "%s | OSIRIS Renseignement",
   },
   description: SITE_DESCRIPTION,
   keywords: [
@@ -91,32 +117,32 @@ export const metadata: Metadata = {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "OSIRIS — The Open-Source Palantir Alternative | Live Flights, CCTV, Satellites & OSINT Tools",
-    description: "Track 10K+ aircraft, 2K satellites & worldwide CCTV on a 3D globe. Run Nmap, DNS, WHOIS & threat intel scans from your browser. 20+ live intelligence feeds. Free. Open source.",
+    title: "OSIRIS — L’alternative open source à Palantir | Vols, caméras, satellites et outils OSINT en direct",
+    description: "Suivez plus de 10 000 avions, 2 000 satellites et des caméras du monde entier sur un globe 3D. Lancez des analyses Nmap, DNS, WHOIS et de menaces depuis votre navigateur. Plus de 20 flux de renseignement en direct. Gratuit et open source.",
     type: "website",
     siteName: SITE_NAME,
-    locale: "en_US",
+    locale: "fr_FR",
     url: SITE_URL,
     images: [
       {
         url: `${SITE_URL}/og-image.png`,
         width: 1200,
         height: 630,
-        alt: "OSIRIS — Open Source Intelligence Platform with Live Tracking & OSINT Tools",
+        alt: "OSIRIS — Plateforme de renseignement en sources ouvertes, suivi en direct et outils OSINT",
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "🛰️ OSIRIS — Open Source Palantir Alternative | Live Tracking + OSINT Tools",
-    description: "Track 10K+ flights, satellites & CCTV worldwide. Run Nmap, DNS, WHOIS scans from your browser. 20+ live intel feeds. Free & open source.",
+    title: "🛰️ OSIRIS — L’alternative open source à Palantir | Suivi en direct et outils OSINT",
+    description: "Suivez plus de 10 000 vols, des satellites et des caméras dans le monde entier. Lancez des analyses Nmap, DNS et WHOIS depuis votre navigateur. Plus de 20 flux de renseignement en direct. Gratuit et open source.",
     creator: "@simplifaisoul",
     site: "@simplifaisoul",
     images: [`${SITE_URL}/og-image.png`],
   },
   category: "technology",
-  classification: "Intelligence & Security",
+  classification: "Renseignement et sécurité",
   other: {
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "black-translucent",
@@ -131,13 +157,13 @@ export const metadata: Metadata = {
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "OSIRIS — OSINT Toolkit & Intelligence Platform",
+  name: "OSIRIS — Boîte à outils OSINT et plateforme de renseignement",
   alternateName: ["OSIRIS", "OsirisAI", "Osiris OSINT"],
   url: SITE_URL,
   description: SITE_DESCRIPTION,
   applicationCategory: "SecurityApplication",
   operatingSystem: "Web",
-  browserRequirements: "Requires a modern web browser",
+  browserRequirements: "Nécessite un navigateur récent",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -145,26 +171,26 @@ const jsonLd = {
     availability: "https://schema.org/InStock",
   },
   featureList: [
-    "Nmap port scanning from the browser — no install required",
-    "DNS record lookup (A, AAAA, MX, NS, TXT, CNAME)",
-    "WHOIS domain registration lookup",
-    "SSL/TLS certificate transparency search",
-    "BGP routing & ASN lookup",
-    "IP geolocation & threat intelligence",
-    "Real-time flight tracking (10,000+ aircraft via ADS-B)",
-    "Satellite tracking (2,000+ objects including ISS)",
-    "Worldwide CCTV camera monitoring (1,400+ feeds)",
-    "Earthquake monitoring (USGS live feed)",
-    "Wildfire detection (NASA FIRMS satellite data)",
-    "Nuclear facility mapping (worldwide)",
-    "Severe weather alerts & tracking",
-    "Cyber threat & CVE intelligence",
-    "Space weather & solar storm monitoring",
-    "GPS jamming detection",
-    "Defense & commodity market tracking",
-    "SIGINT news aggregation feed",
-    "Interactive 3D globe with day/night cycle",
-    "Region intelligence dossier reports",
+    "Scan de ports Nmap depuis le navigateur, sans installation",
+    "Consultation des enregistrements DNS (A, AAAA, MX, NS, TXT, CNAME)",
+    "Recherche WHOIS sur l’enregistrement des domaines",
+    "Recherche dans les journaux de transparence des certificats SSL/TLS",
+    "Routage BGP et recherche d’ASN",
+    "Géolocalisation IP et renseignement sur les menaces",
+    "Suivi des vols en temps réel (plus de 10 000 avions via ADS-B)",
+    "Suivi des satellites (plus de 2 000 objets, dont l’ISS)",
+    "Caméras du monde entier (plus de 1 400 flux)",
+    "Surveillance des séismes (flux USGS en direct)",
+    "Détection des incendies (données satellite NASA FIRMS)",
+    "Carte mondiale des installations nucléaires",
+    "Alertes et suivi de la météo extrême",
+    "Renseignement sur les cybermenaces et les CVE",
+    "Météo spatiale et surveillance des tempêtes solaires",
+    "Détection du brouillage GPS",
+    "Suivi des marchés de la défense et des matières premières",
+    "Fil d’actualités SIGINT agrégé",
+    "Globe 3D interactif avec cycle jour / nuit",
+    "Dossiers de renseignement par région",
   ],
   screenshot: `${SITE_URL}/og-image.png`,
   author: {
@@ -180,10 +206,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" dir="ltr">
+    <html lang="fr" dir="ltr" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />

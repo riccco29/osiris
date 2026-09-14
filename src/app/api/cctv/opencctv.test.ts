@@ -82,6 +82,46 @@ describe('mapRecord', () => {
   });
 });
 
+describe('feeds a browser cannot load as listed', () => {
+  const still = (feed_url: string, extra: Partial<OpenCctvRecord> = {}) =>
+    mapRecord({ ...sampleRow, feed_type: 'image', feed_url, ...extra });
+
+  it('re-points skaping:// at the route that reads the latest frame', () => {
+    const cam = still('skaping://damgan/arzal-camoel/panoramique');
+    expect(cam?.feed_url).toBe('/api/cctv/skaping?path=damgan%2Farzal-camoel%2Fpanoramique');
+    // The still is one frame; the live view lives on skaping's own page, kept
+    // so the viewer can link to it rather than pass the snapshot off as live.
+    expect(cam?.external_url).toBe('https://www.skaping.com/damgan/arzal-camoel/panoramique');
+  });
+
+  it('turns an ipcamlive:// stream into its snapshot, through the proxy', () => {
+    const cam = mapRecord({ ...sampleRow, feed_type: 'm3u8', feed_url: 'ipcamlive://55315058ac489' });
+    expect(cam?.feed_url).toBe(`/api/cctv/proxy?url=${encodeURIComponent('https://www.ipcamlive.com/player/snapshot.php?alias=55315058ac489')}`);
+    expect(cam?.stream_url).toBeUndefined();
+    // The live player page, offered alongside the snapshot.
+    expect(cam?.external_url).toBe('https://www.ipcamlive.com/55315058ac489');
+  });
+
+  it('keeps a re-pointed still even when the listed URL broke under a cache-buster', () => {
+    expect(still('skaping://saint-malo/intra-muros', { cache_buster_breaks_url: true })).not.toBeNull();
+  });
+
+  it('proxies Infoclimat, whose image server refuses a browser Referer', () => {
+    expect(still('https://www.infoclimat.fr/cartes/getProxyWebcam.php?idw=145&c=30&t=jpg')?.feed_url)
+      .toMatch(/^\/api\/cctv\/proxy\?url=https%3A%2F%2Fwww\.infoclimat\.fr%2F/);
+  });
+
+  it('drops what can never load: plain http, other schemes, and paths that are not a camera', () => {
+    expect(still('http://example.com/cam.jpg')).toBeNull();
+    expect(still('rtmp://example.com/live')).toBeNull();
+    expect(still('skaping://../../etc')).toBeNull();
+  });
+
+  it('drops a camera checked by hand as impossible to show', () => {
+    expect(mapRecord({ ...sampleRow, id: 'airportwebcams-ancenis-airport-1', feed_type: 'iframe', feed_url: 'https://aeroclub-ancenis.fr/webcam/snap/' })).toBeNull();
+  });
+});
+
 describe('sample', () => {
   it('returns everything when under the cap', () => {
     expect(sample([1, 2, 3], 10)).toEqual([1, 2, 3]);

@@ -64,6 +64,24 @@ const PORTS = [
   { name: 'Changi Naval Base', country: 'SG', lat: 1.33, lng: 104.01, type: 'naval', fleet: 'Republic of Singapore Navy' },
   { name: 'Visakhapatnam', country: 'IN', lat: 17.69, lng: 83.30, type: 'naval', fleet: 'Indian Navy Eastern Command' },
   { name: 'Mumbai Naval', country: 'IN', lat: 18.93, lng: 72.84, type: 'naval', fleet: 'Indian Navy Western Command' },
+
+  /* ── Brittany ──
+     Toulon stood here alone for France, which left the Atlantic side of the
+     French Navy off the map entirely. Brest is its counterpart, and the
+     Breton coast carries the approach every ship bound for the North Sea
+     rounds — see the Ushant TSS in CHOKEPOINTS below.
+
+     `type` is limited to the three the map actually styles (naval red, energy
+     orange, everything else cyan, OsirisMap.tsx:606), so the fishing and ferry
+     ports below are carried as commercial rather than given a fourth type the
+     renderer would silently label "CONTAINER PORT". */
+  { name: 'Brest', country: 'FR', lat: 48.36, lng: -4.49, type: 'naval', fleet: 'French Navy Atlantic' },
+  { name: 'Île Longue', country: 'FR', lat: 48.30, lng: -4.51, type: 'naval', fleet: 'French Navy — FOST' },
+  { name: 'Lorient', country: 'FR', lat: 47.72, lng: -3.37, type: 'naval', fleet: 'French Navy — Keroman' },
+  { name: 'Saint-Malo', country: 'FR', lat: 48.64, lng: -2.02, type: 'container', volume: 'Channel ferry & bulk' },
+  { name: 'Roscoff', country: 'FR', lat: 48.72, lng: -3.97, type: 'container', volume: 'Ferry — UK & Ireland' },
+  { name: 'Concarneau', country: 'FR', lat: 47.87, lng: -3.91, type: 'container', volume: 'Fishing & shipyards' },
+  { name: 'Montoir / Saint-Nazaire', country: 'FR', lat: 47.30, lng: -2.15, type: 'energy', volume: 'LNG terminal & Donges refinery' },
 ];
 
 const CHOKEPOINTS = [
@@ -77,6 +95,13 @@ const CHOKEPOINTS = [
   { name: 'Cape of Good Hope', lat: -34.36, lng: 18.47, traffic: 'Alt route Suez', risk: 'LOW' },
   { name: 'Taiwan Strait', lat: 24.00, lng: 119.00, traffic: '88% large ships', risk: 'ELEVATED' },
   { name: 'Lombok Strait', lat: -8.47, lng: 115.72, traffic: 'Alt Malacca', risk: 'LOW' },
+  /* The Ushant traffic separation scheme — every ship running between the
+     Atlantic and the North Sea rounds this corner, which is why CROSS Corsen
+     watches it around the clock. It earns a place beside Hormuz and Malacca on
+     volume alone, and it is the reason the Breton coast is a pollution-risk
+     zone rather than just a shoreline: Amoco Cadiz (1978) and Erika (1999)
+     both went down here. */
+  { name: "Ushant TSS (Rail d'Ouessant)", lat: 48.45, lng: -5.30, traffic: 'NW Europe main approach', risk: 'MODERATE' },
 ];
 
 // --- Global AIS Stream Client (In-Memory Cache) ---
@@ -134,6 +159,10 @@ function connectAisStream() {
         [[50.0, 0.0], [53.0, 5.0]],
         // US West Coast (LA/LB)
         [[33.0, -119.0], [34.5, -117.0]],
+        // Brittany — the Ushant traffic separation scheme, the western Channel
+        // and the Breton coast of Biscay. The global box below is sampled so thinly
+        // on the free tier that a named box is what actually brings these ships in.
+        [[46.5, -6.5], [49.9, -0.9]],
         // Global fallback (often heavily sampled by aisstream)
         [[-90, -180], [90, 180]]
       ],
@@ -280,7 +309,11 @@ function buildSnapshot(now: number): string {
 
     return {
       ...port,
-      volume: `${port.volume} | LIVE: ${nearbyCount} (WAITING: ${waitingCount})`,
+      /* A naval base carries `fleet`, not `volume`, so the template printed the
+         literal string "undefined | LIVE: 0" into every one of their popups —
+         and because the result was never empty, OsirisMap's `p.volume ? …`
+         guard could not fire. Joining instead lets the guard work as written. */
+      volume: [port.volume, `LIVE: ${nearbyCount} (WAITING: ${waitingCount})`].filter(Boolean).join(' | '),
       congestion: congestionStatus,
       dwell_time: estDwellTime
     };

@@ -185,7 +185,7 @@
 
   <div class="grid">
     <div class="box">
-      <div class="box-title">Docker Compose Network <span class="badge">umami_default</span></div>
+      <div class="box-title">Docker Compose Network <span class="badge">default</span></div>
       <ul>
         <li><strong>Container 1:</strong> osiris-cache (Nginx:Alpine) - Port 8080</li>
         <li><strong>Container 2:</strong> osiris (Next.js 15) - Port 3000</li>
@@ -267,7 +267,7 @@
   <div class="details">
     <h3>Key Operational Insights</h3>
     <p>
-      The architecture operates on a unified internal bridge network (`umami_default` and `default`). 
+      The architecture operates on a single internal bridge network (`default`). 
       The only port exposed to the host machine is `8080`, managed by the Nginx caching layer. This protects the Next.js server from direct connections and offloads heavy map tile fetching.
     </p>
     <p>

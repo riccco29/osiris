@@ -153,18 +153,24 @@ export function rectToRing(a: LngLat, b: LngLat): number[][] {
   ];
 }
 
+// Readouts use a fixed locale, not the runtime's. The UI is English-only
+// (<html lang="en">) and the decimal branches below use toFixed(), which always
+// prints '.'. Left to the default, a fr-FR machine renders "4 200 km" right after
+// "4.2 km", and the output drifts between server, each browser and CI.
+const READOUT_LOCALE = 'en-US';
+
 /** Compact distance for a readout: metres under 1 km, then km. */
 export function formatDistance(km: number): string {
   if (km < 1) return `${Math.round(km * 1000)} m`;
   if (km < 100) return `${km.toFixed(1)} km`;
-  return `${Math.round(km).toLocaleString()} km`;
+  return `${Math.round(km).toLocaleString(READOUT_LOCALE)} km`;
 }
 
 /** Compact area for a readout: m² under a hectare, then km². */
 export function formatArea(km2: number): string {
-  if (km2 < 0.01) return `${Math.round(km2 * 1_000_000).toLocaleString()} m²`;
+  if (km2 < 0.01) return `${Math.round(km2 * 1_000_000).toLocaleString(READOUT_LOCALE)} m²`;
   if (km2 < 100) return `${km2.toFixed(2)} km²`;
-  return `${Math.round(km2).toLocaleString()} km²`;
+  return `${Math.round(km2).toLocaleString(READOUT_LOCALE)} km²`;
 }
 
 /** 0–360 to a 16-point compass label, for bearing readouts. */

@@ -60,10 +60,10 @@ export interface ArcGISPanelProps {
 
 const CATEGORIES = [
   { label: 'Pipelines', query: 'pipeline' },
-  { label: 'Power Grid', query: 'power grid transmission' },
+  { label: 'Réseau électrique', query: 'power grid transmission' },
   { label: 'Infrastructure', query: 'critical infrastructure' },
-  { label: 'Military', query: 'military base installation' },
-  { label: 'Emergency', query: 'emergency shelter evacuation' },
+  { label: 'Militaire', query: 'military base installation' },
+  { label: 'Urgence', query: 'emergency shelter evacuation' },
 ] as const;
 
 const LAYER_COLORS = [
@@ -134,7 +134,7 @@ export default function ArcGISPanel({
         setResults(data.results || []);
         setResultsFor(searchQuery);
       } catch (err: any) {
-        setError(err.message || 'Search failed');
+        setError(err.message || 'Échec de la recherche');
       } finally {
         setSearching(false);
       }
@@ -169,7 +169,7 @@ export default function ArcGISPanel({
         const availableColor = LAYER_COLORS.find(c => !usedColors.includes(c)) || LAYER_COLORS[importedLayers.length % LAYER_COLORS.length];
         onImportLayer({ id: result.id, title: result.title, url: result.url, geojson, color: availableColor, opacity: 0.8 });
       } catch (err: any) {
-        setError(err.message || 'Import failed');
+        setError(err.message || 'Échec de l’import');
       } finally {
         setImportingId(null);
       }
@@ -195,15 +195,15 @@ export default function ArcGISPanel({
         <div className="flex items-center gap-2">
           <Database className="w-4 h-4 text-[#D4AF37]" />
           <span className="text-[11px] font-mono font-bold tracking-[0.2em] text-[#D4AF37] uppercase">
-            ArcGIS Intel
+            Renseignement ArcGIS
           </span>
         </div>
         <div className="text-right">
           <div className="text-[10px] font-mono text-[#D4AF37]/80 uppercase tracking-widest">
-            {importedLayers.length} Layers Active
+            {importedLayers.length} couches actives
           </div>
           <div className="text-[10px] font-mono font-bold text-[#D4AF37] tabular-nums">
-            {totalFeatures.toLocaleString()} Features
+            {totalFeatures.toLocaleString()} entités
           </div>
         </div>
       </div>
@@ -213,7 +213,7 @@ export default function ArcGISPanel({
         <div className="flex items-center gap-2 px-2 py-1 rounded border border-white/[0.04] bg-white/[0.02]">
           <Globe className="w-3 h-3 text-[var(--text-muted)]" />
           <span className="text-[9px] font-mono text-[var(--text-muted)] uppercase tracking-wider flex-1">
-            Map Extent:
+            Emprise de la carte :
           </span>
           <span className="text-[9px] font-mono text-[var(--text-muted)] tabular-nums truncate max-w-[150px]">
             {mapBounds.west.toFixed(2)}, {mapBounds.south.toFixed(2)} to {mapBounds.east.toFixed(2)}, {mapBounds.north.toFixed(2)}
@@ -225,7 +225,7 @@ export default function ArcGISPanel({
       {importedLayers.length > 0 && (
         <div className="flex flex-col gap-1.5 shrink-0">
           <span className="text-[9px] font-mono tracking-[0.2em] uppercase text-[var(--text-muted)] px-1">
-            Active Data Layers
+            Couches de données actives
           </span>
           <div className="flex flex-col gap-1 max-h-[220px] overflow-y-auto styled-scrollbar">
             <AnimatePresence>
@@ -256,7 +256,7 @@ export default function ArcGISPanel({
                       <button
                         onClick={() => onUpdateLayer(layer.id, { visible: !layer.visible })}
                         className="flex-shrink-0 p-0.5 rounded hover:bg-white/10 transition-colors"
-                        title={layer.visible ? 'Hide layer' : 'Show layer'}
+                        title={layer.visible ? 'Masquer la couche' : 'Afficher la couche'}
                       >
                         {layer.visible ? (
                           <Eye className="w-3 h-3 text-white/70" />
@@ -284,7 +284,7 @@ export default function ArcGISPanel({
                       <button
                         onClick={() => setExpandedLayerId(isExpanded ? null : layer.id)}
                         className="flex-shrink-0 p-0.5 rounded hover:bg-white/10 transition-colors text-white/40 hover:text-white/70"
-                        title="Layer settings"
+                        title="Réglages de la couche"
                       >
                         <SlidersHorizontal className="w-3 h-3" />
                       </button>
@@ -301,7 +301,7 @@ export default function ArcGISPanel({
                           if (isExpanded) setExpandedLayerId(null);
                         }}
                         className="flex-shrink-0 p-0.5 rounded text-red-400/40 hover:text-red-400 hover:bg-red-400/10 transition-colors"
-                        title="Remove Layer"
+                        title="Supprimer la couche"
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -388,7 +388,7 @@ export default function ArcGISPanel({
             setActiveCategory(null);
           }}
           onKeyDown={(e) => e.key === 'Enter' && runSearch(query)}
-          placeholder="Search ArcGIS layers..."
+          placeholder="Rechercher des couches ArcGIS…"
           className="w-full bg-black/60 border border-white/10 rounded-lg pl-8 pr-16 py-2.5 text-[10px] font-mono text-white placeholder:text-[var(--text-muted)]/40 focus:outline-none focus:border-[#D4AF37]/50 transition-colors"
         />
         <button
@@ -396,7 +396,7 @@ export default function ArcGISPanel({
           disabled={searching || !query.trim()}
           className="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-md text-[10px] font-mono font-bold tracking-widest uppercase disabled:opacity-30 transition-all bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] hover:bg-[#D4AF37]/20"
         >
-          {searching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'SCAN'}
+          {searching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'RECHERCHER'}
         </button>
       </div>
 
@@ -551,7 +551,7 @@ export default function ArcGISPanel({
                   <p className={`text-[10px] font-mono leading-relaxed line-clamp-2 mt-0.5 ${
                     result.snippet ? 'text-[var(--text-muted)]/80' : 'text-[var(--text-muted)]/40 italic'
                   }`}>
-                    {result.snippet || 'No description published for this layer.'}
+                    {result.snippet || 'Aucune description publiée pour cette couche.'}
                   </p>
 
                   {/* Tags */}
@@ -586,10 +586,10 @@ export default function ArcGISPanel({
             </div>
             <div className="flex flex-col items-center gap-1.5 text-center">
               <span className="text-[10px] font-mono font-bold text-white tracking-wide">
-                No active search
+                Aucune recherche active
               </span>
               <span className="text-[10px] font-mono text-[var(--text-muted)] max-w-[200px] leading-relaxed">
-                Try searching for Power Plants, Substations, Evacuation Routes, or Pipelines in the designated area.
+                Essayez « centrales électriques », « postes électriques », « itinéraires d’évacuation » ou « pipelines » dans la zone désignée.
               </span>
             </div>
           </div>
@@ -606,7 +606,7 @@ export default function ArcGISPanel({
         </div>
         <div className="flex items-center gap-2.5">
           <span className="text-[9px] font-mono text-[var(--text-muted)] uppercase tracking-wider">
-            Connection Health
+            État de la connexion
           </span>
           <div className="relative flex items-center justify-center">
             <Wifi className={`w-3 h-3 ${searching ? 'text-[#D4AF37]' : 'text-[var(--alert-green)]'}`} />

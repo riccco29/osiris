@@ -133,6 +133,19 @@ const RAW: [string, string, string, string, string, number, number][] = [
   ['TLS','LFBO','Blagnac','Toulouse','FR',43.6291,1.3638],
   ['BOD','LFBD','Mérignac','Bordeaux','FR',44.8283,-0.7156],
   ['NTE','LFRS','Atlantique','Nantes','FR',47.1532,-1.6108],
+  /* Brittany. Nantes stood here alone for the whole west, so anything landing
+     at Brest, Rennes or Lorient fell through to the dynamic lookup — which is
+     dead (api.adsbdb.com/v0/airport answers "unknown endpoint"), so those
+     flights carried a bare ICAO code and no position. Coordinates below are
+     from the OurAirports open dataset, not estimated.
+     LFRH is Lann-Bihoué and LFRJ Landivisiau: both are naval air stations, and
+     both appear in ADS-B, which is the point of naming them here. */
+  ['BES','LFRB','Brest Bretagne','Brest','FR',48.4479,-4.4185],
+  ['RNS','LFRN','Rennes-Saint-Jacques','Rennes','FR',48.0695,-1.7348],
+  ['LRT','LFRH','Bretagne Sud (Lann-Bihoué)','Lorient','FR',47.7606,-3.4400],
+  ['UIP','LFRQ','Cornouaille','Quimper','FR',47.9730,-4.1697],
+  ['DNR','LFRD','Pleurtuit-Saint-Malo','Dinard','FR',48.5877,-2.0800],
+  ['LDV','LFRJ','Landivisiau Air Base','Landivisiau','FR',48.5303,-4.1516],
   // Europe — Germany
   ['FRA','EDDF','Frankfurt','Frankfurt','DE',50.0333,8.5706],
   ['MUC','EDDM','Munich','Munich','DE',48.3538,11.7861],

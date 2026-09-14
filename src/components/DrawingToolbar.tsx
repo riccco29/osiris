@@ -76,33 +76,33 @@ export function getNextColor(existing: DrawnShape[]): string {
 function formatRelativeTime(ms: number) {
   const diff = Date.now() - ms;
   const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'just now';
-  if (mins < 60) return `${mins}m ago`;
+  if (mins < 1) return 'à l’instant';
+  if (mins < 60) return `il y a ${mins} min`;
   const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  if (hours < 24) return `il y a ${hours} h`;
+  return `il y a ${Math.floor(hours / 24)} j`;
 }
 
 const MODES = [
-  { id: 'polygon' as const,   label: 'AREA',   Icon: Pentagon, blurb: 'Any shape, corner by corner' },
-  { id: 'rectangle' as const, label: 'BOX',    Icon: Square,   blurb: 'Two clicks, opposite corners' },
-  { id: 'circle' as const,    label: 'RADIUS', Icon: Circle,   blurb: 'Centre, then distance out' },
-  { id: 'line' as const,      label: 'PATH',   Icon: Spline,   blurb: 'Measure a route' },
+  { id: 'polygon' as const,   label: 'ZONE',   Icon: Pentagon, blurb: 'N’importe quelle forme, coin par coin' },
+  { id: 'rectangle' as const, label: 'RECTANGLE',    Icon: Square,   blurb: 'Deux clics, coins opposés' },
+  { id: 'circle' as const,    label: 'RAYON', Icon: Circle,   blurb: 'Le centre, puis la distance' },
+  { id: 'line' as const,      label: 'TRACÉ',   Icon: Spline,   blurb: 'Mesurer un trajet' },
 ];
 
 const MODE_HINT: Record<DrawMode, string> = {
-  polygon: 'Click the first corner',
-  rectangle: 'Click one corner',
-  circle: 'Click the centre',
-  line: 'Click the start point',
+  polygon: 'Cliquez sur le premier coin',
+  rectangle: 'Cliquez sur un coin',
+  circle: 'Cliquez sur le centre',
+  line: 'Cliquez sur le point de départ',
 };
 
 // Spelling the keys out matters: nobody guesses that Backspace undoes a vertex.
 const KEY_HINT: Record<DrawMode, string> = {
-  polygon: 'Double-click or Enter to close · Backspace undoes · Esc cancels',
-  rectangle: 'Second click completes the box · Esc cancels',
-  circle: 'Second click sets the radius · Esc cancels',
-  line: 'Double-click or Enter to end · Backspace undoes · Esc cancels',
+  polygon: 'Double-clic ou Entrée pour fermer · Retour arrière annule · Échap quitte',
+  rectangle: 'Le deuxième clic termine le rectangle · Échap quitte',
+  circle: 'Le deuxième clic définit le rayon · Échap quitte',
+  line: 'Double-clic ou Entrée pour terminer · Retour arrière annule · Échap quitte',
 };
 
 export default function DrawingToolbar({
@@ -171,17 +171,17 @@ export default function DrawingToolbar({
         <div className="px-4 py-3 border-b border-white/[0.06]">
           <div className="flex items-center gap-2 mb-2">
             <Pentagon className="w-3.5 h-3.5 text-[var(--cyan-primary)]" />
-            <span className="text-[12px] font-mono tracking-[0.2em] text-white/90 font-bold">DRAWING TOOLS</span>
+            <span className="text-[12px] font-mono tracking-[0.2em] text-white/90 font-bold">OUTILS DE DESSIN</span>
           </div>
           
           <div className="flex items-center justify-between text-[10px] font-mono text-white/50 bg-white/5 rounded px-2 py-1.5 border border-white/[0.04]">
             <div className="flex flex-col">
-              <span className="text-[10px] tracking-wider mb-0.5 uppercase">Tracked Area</span>
+              <span className="text-[10px] tracking-wider mb-0.5 uppercase">Surface suivie</span>
               <span className="text-[12px] text-[var(--cyan-primary)] font-bold">{totalArea.toFixed(1)} km²</span>
             </div>
             <div className="w-[1px] h-6 bg-white/10" />
             <div className="flex flex-col text-right">
-              <span className="text-[10px] tracking-wider mb-0.5 uppercase">AOIs / Perim</span>
+              <span className="text-[10px] tracking-wider mb-0.5 uppercase">ZI / Périm.</span>
               <span className="text-[12px] text-white/80">{polygons.length} / {totalPerim.toFixed(1)}km</span>
             </div>
           </div>
@@ -193,7 +193,7 @@ export default function DrawingToolbar({
               without it, nothing tells you a mode must be picked before the map
               will respond to a click. */}
           <p className="text-[10px] font-mono tracking-[0.18em] text-white/40 mb-2">
-            {drawMode ? 'STEP 2 — NOW CLICK THE MAP' : 'STEP 1 — CHOOSE A SHAPE'}
+            {drawMode ? 'ÉTAPE 2 — CLIQUEZ SUR LA CARTE' : 'ÉTAPE 1 — CHOISISSEZ UNE FORME'}
           </p>
           <div className="grid grid-cols-2 gap-1.5">
             {MODES.map(m => {
@@ -267,7 +267,7 @@ export default function DrawingToolbar({
                     An empty state should say what to do next. */}
                 {drawMode ? (
                   <p className="text-[11px] font-mono text-[var(--cyan-primary)]/70 tracking-wider leading-relaxed">
-                    Now click on the map to place your first point.
+                    Cliquez maintenant sur la carte pour placer votre premier point.
                   </p>
                 ) : (
                   <p className="text-[11px] font-mono text-white/35 tracking-wider leading-relaxed">
@@ -322,7 +322,7 @@ export default function DrawingToolbar({
                       {onToggleWatch && polygon.geojson.geometry.type === 'Polygon' && (
                         <button
                           onClick={(e) => { e.stopPropagation(); onToggleWatch(polygon.id); }}
-                          title={watched?.has(polygon.id) ? 'Stop watching this area' : 'Watch for arrivals and departures'}
+                          title={watched?.has(polygon.id) ? 'Ne plus surveiller cette zone' : 'Surveiller les arrivées et départs'}
                           className={`p-1.5 rounded transition ${
                             watched?.has(polygon.id)
                               ? 'bg-[var(--alert-green)]/20 text-[var(--alert-green)]'
@@ -332,10 +332,10 @@ export default function DrawingToolbar({
                           <Radar className={`w-3 h-3 ${watched?.has(polygon.id) ? 'animate-pulse' : ''}`} />
                         </button>
                       )}
-                      <button onClick={(e) => { e.stopPropagation(); handleCopy(polygon); }} className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition" title="Copy GeoJSON">
+                      <button onClick={(e) => { e.stopPropagation(); handleCopy(polygon); }} className="p-1.5 rounded bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition" title="Copier le GeoJSON">
                         {copied === polygon.id ? <Check className="w-3 h-3 text-[var(--alert-green)]" /> : <Copy className="w-3 h-3" />}
                       </button>
-                      <button onClick={(e) => { e.stopPropagation(); onDeletePolygon(polygon.id); }} className="p-1.5 rounded bg-[#FF3D57]/10 hover:bg-[#FF3D57]/20 text-[#FF3D57]/60 hover:text-[#FF3D57] transition" title="Delete">
+                      <button onClick={(e) => { e.stopPropagation(); onDeletePolygon(polygon.id); }} className="p-1.5 rounded bg-[#FF3D57]/10 hover:bg-[#FF3D57]/20 text-[#FF3D57]/60 hover:text-[#FF3D57] transition" title="Supprimer">
                         <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
@@ -363,12 +363,12 @@ export default function DrawingToolbar({
                     return (
                       <div className="mt-2 pt-2 border-t border-white/[0.06]">
                         <div className="flex items-baseline gap-2 mb-1.5">
-                          <span className="text-[10px] font-mono tracking-[0.2em] text-white/40">CONTENTS</span>
+                          <span className="text-[10px] font-mono tracking-[0.2em] text-white/40">CONTENU</span>
                           <span className="text-[11px] font-mono text-white tabular-nums">{report.total.toLocaleString()}</span>
                           <span className="text-[10px] font-mono text-white/30">object{report.total === 1 ? "" : "s"}</span>
                         </div>
                         {report.total === 0 && (
-                          <p className="text-[10px] font-mono text-white/30 pb-1">Nothing tracked inside this area.</p>
+                          <p className="text-[10px] font-mono text-white/30 pb-1">Rien de suivi dans cette zone.</p>
                         )}
                         {report.groups.map(g => (
                           <div key={g.key} className="mb-1.5">
@@ -452,7 +452,7 @@ export default function DrawingToolbar({
             <div className="max-h-[120px] overflow-y-auto styled-scrollbar">
               {watchEvents.length === 0 ? (
                 <p className="px-3 pb-2 text-[10px] font-mono text-white/30">
-                  Baseline recorded. Movement in or out will appear here.
+                  Référence enregistrée. Les entrées et sorties apparaîtront ici.
                 </p>
               ) : watchEvents.map(ev => (
                 <div key={ev.id} className="flex items-center gap-2 px-3 py-1 hover:bg-white/[0.03]">
@@ -476,7 +476,7 @@ export default function DrawingToolbar({
               className="flex-1 flex items-center justify-center gap-1.5 px-2 py-2 rounded text-[10px] font-mono tracking-[0.2em] bg-[var(--cyan-primary)]/10 border border-[var(--cyan-primary)]/30 text-[var(--cyan-primary)]/80 hover:text-[var(--cyan-primary)] hover:bg-[var(--cyan-primary)]/20 hover:border-[var(--cyan-primary)]/50 transition"
             >
               <Download className="w-3 h-3" />
-              EXPORT GEOJSON
+              EXPORTER LE GEOJSON
             </button>
             <button 
               onClick={onClearAll} 

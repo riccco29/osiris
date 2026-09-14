@@ -8,12 +8,12 @@ import EndpointCard from './EndpointCard';
 import CommandPalette, { buildPaletteItems } from './CommandPalette';
 
 const GUIDE_SECTIONS = [
-  { id: 'overview', title: 'Overview' },
-  { id: 'quickstart', title: 'Quick Start' },
-  { id: 'self-hosting', title: 'Self-Hosting' },
+  { id: 'overview', title: 'Présentation' },
+  { id: 'quickstart', title: 'Démarrage rapide' },
+  { id: 'self-hosting', title: 'Auto-hébergement' },
   { id: 'configuration', title: 'Configuration' },
-  { id: 'interface', title: 'Interface Guide' },
-  { id: 'shortcuts', title: 'Keyboard Shortcuts' },
+  { id: 'interface', title: 'Guide de l’interface' },
+  { id: 'shortcuts', title: 'Raccourcis clavier' },
 ];
 
 const API_SECTIONS = [
@@ -166,13 +166,13 @@ export default function DocsClient() {
           <button
             onClick={() => setPaletteOpen(true)}
             className="group flex items-center gap-2 px-3 h-8 rounded-lg border border-white/[0.08] bg-white/[0.02] hover:border-[var(--gold-primary)]/30 hover:bg-white/[0.04] transition-colors"
-            aria-label="Search documentation"
+            aria-label="Rechercher dans la documentation"
           >
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 text-[var(--text-muted)] group-hover:text-[var(--gold-primary)] transition-colors" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
-            <span className="hidden sm:inline text-[11.5px] text-[var(--text-muted)] font-mono">Search</span>
+            <span className="hidden sm:inline text-[11.5px] text-[var(--text-muted)] font-mono">Rechercher</span>
             <kbd className="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 rounded border border-white/10 text-[var(--text-muted)]">
               ⌘K
             </kbd>
@@ -182,7 +182,7 @@ export default function DocsClient() {
             href="https://github.com/simplifaisoul/osiris"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="GitHub repository"
+            aria-label="Dépôt GitHub"
             className="hidden sm:flex items-center justify-center w-8 h-8 rounded-lg border border-white/[0.08] bg-white/[0.02] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-white/20 transition-colors"
           >
             <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="currentColor">
@@ -194,7 +194,7 @@ export default function DocsClient() {
             href="/"
             className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-mono tracking-[0.15em] uppercase px-3 h-8 rounded-lg border border-[var(--gold-primary)]/30 bg-[var(--gold-primary)]/[0.08] text-[var(--gold-primary)] hover:bg-[var(--gold-primary)]/[0.18] transition-colors"
           >
-            Launch Map
+            Ouvrir la carte
             <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
@@ -202,7 +202,7 @@ export default function DocsClient() {
 
           <button
             onClick={() => setNavOpen(v => !v)}
-            aria-label="Toggle navigation"
+            aria-label="Afficher/masquer la navigation"
             aria-expanded={navOpen}
             className="lg:hidden w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.08] text-[var(--text-muted)] hover:text-[var(--gold-primary)]"
           >
@@ -241,7 +241,7 @@ export default function DocsClient() {
           {GUIDE_SECTIONS.map(navLink)}
 
           <div className="text-[10px] font-mono tracking-[0.3em] uppercase text-[var(--text-muted)]/70 pl-4 mb-2 mt-7">
-            API Reference
+            Référence de l’API
           </div>
           {API_SECTIONS.map(navLink)}
 
@@ -265,17 +265,17 @@ export default function DocsClient() {
             </div>
 
             <h1 className="text-[38px] md:text-[52px] leading-[1.05] font-bold tracking-[-0.02em] mb-5">
-              <span className="text-[var(--text-heading)]">Build on the</span>
+              <span className="text-[var(--text-heading)]">Bâtissez sur</span>
               <br />
               <span className="bg-gradient-to-r from-[var(--gold-primary)] via-[#F0D060] to-[var(--cyan-primary)] bg-clip-text text-transparent">
-                OSIRIS platform
+                la plateforme OSIRIS
               </span>
             </h1>
 
             <p className="text-[15px] leading-[1.75] text-[var(--text-secondary)] max-w-[42rem]">
-              OSIRIS aggregates aviation, maritime, seismic, conflict, cyber, and OSINT feeds onto a single
-              GPU-rendered map — and exposes every one of them as a plain HTTP endpoint. This is the same API the
-              dashboard runs on. There is no separate, privileged internal tier.
+              OSIRIS réunit les flux aviation, maritime, sismique, conflits, cyber et OSINT sur une seule
+              carte rendue par GPU — et expose chacun d’eux comme un simple point de terminaison HTTP. C’est l’API
+              même sur laquelle tourne le tableau de bord. Il n’existe pas de couche interne privilégiée séparée.
             </p>
 
             <div className="flex flex-wrap gap-3 mt-8">
@@ -283,7 +283,7 @@ export default function DocsClient() {
                 href="#quickstart"
                 className="inline-flex items-center gap-2 px-4 h-10 rounded-lg text-[11px] font-mono tracking-wider uppercase border border-[var(--gold-primary)]/40 bg-[var(--gold-primary)]/10 text-[var(--gold-primary)] hover:bg-[var(--gold-primary)]/20 transition-colors"
               >
-                Quick Start
+                Démarrage rapide
                 <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -292,15 +292,15 @@ export default function DocsClient() {
                 href="#api"
                 className="inline-flex items-center gap-2 px-4 h-10 rounded-lg text-[11px] font-mono tracking-wider uppercase border border-white/[0.1] bg-white/[0.02] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-white/20 transition-colors"
               >
-                API Reference
+                Référence de l’API
               </a>
             </div>
 
             <div className="grid grid-cols-3 gap-3 mt-10">
               {[
-                { n: String(ENDPOINT_COUNT), l: 'Endpoints' },
-                { n: '20+', l: 'Live feeds' },
-                { n: '0', l: 'Keys required' },
+                { n: String(ENDPOINT_COUNT), l: 'Points de terminaison' },
+                { n: '20+', l: 'Flux en direct' },
+                { n: '0', l: 'Clés requises' },
               ].map(s => (
                 <div key={s.l} className="rounded-xl border border-white/[0.07] bg-white/[0.015] px-4 py-3">
                   <div className="text-[24px] font-bold text-[var(--gold-primary)] font-mono leading-none">{s.n}</div>
@@ -313,30 +313,30 @@ export default function DocsClient() {
           </div>
 
           {/* ── GUIDE ── */}
-          <Section id="overview" eyebrow="Guide" title="Overview">
+          <Section id="overview" eyebrow="Guide" title="Présentation">
             <p>
-              Every data point on the map is rendered through WebGL via MapLibre GL, which is what lets the interface
-              hold thousands of concurrent entities at 60fps. The application is a Next.js app: the map and HUD run in
-              the browser, and each live feed is normalised by a route under <Code>/api</Code> before it reaches the
+              Chaque point de la carte est rendu en WebGL via MapLibre GL, ce qui permet à l’interface de
+              tenir des milliers d’entités simultanées à 60 images/s. L’application est une app Next.js : la carte et le HUD tournent dans
+              le navigateur, et chaque flux en direct est normalisé par une route sous <Code>/api</Code> avant d’atteindre le
               client.
             </p>
             <p>
-              That boundary is deliberate. Upstream sources disagree about formats, rate limits, and CORS policy, so
-              the API layer absorbs those differences and hands back consistent JSON.
+              Cette frontière est délibérée. Les sources amont divergent sur les formats, les limites de débit et la politique CORS ;
+              la couche API absorbe ces différences et renvoie un JSON cohérent.
             </p>
-            <Callout tone="good" title="No credentials needed">
-              Aviation, maritime, satellites, fires, earthquakes, weather, news, and CVE data all come from public
-              keyless feeds. Keys only matter for the optional RECON scanner and for raising rate limits.
+            <Callout tone="good" title="Aucun identifiant requis">
+              Les données aviation, maritime, satellites, incendies, séismes, météo, actualités et CVE proviennent toutes de flux publics
+              sans clé. Les clés ne servent que pour le scanner RECON optionnel et pour relever les limites de débit.
             </Callout>
           </Section>
 
-          <Section id="quickstart" eyebrow="Guide" title="Quick Start">
+          <Section id="quickstart" eyebrow="Guide" title="Démarrage rapide">
             <p>
-              Every read endpoint is a plain <Code>GET</Code> returning JSON. Nothing below needs authentication —
-              paste any of it into a terminal.
+              Chaque point de terminaison en lecture est un simple <Code>GET</Code> qui renvoie du JSON. Rien de ce qui suit ne nécessite d’authentification —
+              collez n’importe quoi dans un terminal.
             </p>
             <CodeBlock
-              label="Fetch live aircraft"
+              label="Récupérer les aéronefs en direct"
               tabs={[
                 { label: 'cURL', lang: 'bash', code: `curl -s ${origin}/api/flights | jq '.commercial_flights | length'` },
                 {
@@ -357,29 +357,29 @@ print(len(data["commercial_flights"]), "commercial")`,
               ]}
             />
             <p>
-              If you only need magnitudes rather than geometry, <Code>/api/stats</Code> is the right endpoint to poll —
-              it collapses the heavy feeds into a handful of counters.
+              Si vous n’avez besoin que des ordres de grandeur plutôt que de la géométrie, <Code>/api/stats</Code> est le bon point de terminaison à interroger —
+              il condense les flux lourds en une poignée de compteurs.
             </p>
-            <Pre label="Aggregate counters" lang="bash">{`curl -s ${origin}/api/stats
+            <Pre label="Compteurs agrégés" lang="bash">{`curl -s ${origin}/api/stats
 # { "stats": { "flights": 9241, "sats": 2043, "cctv": 2117,
 #              "weather": 58, "nuclear": 191, "incidents": 412 },
 #   "timestamp": "2026-07-29T12:00:00Z" }`}</Pre>
-            <p>The OSINT lookups each take one subject, so they compose cleanly in a pipeline:</p>
-            <Pre label="Passive subdomain enumeration" lang="bash">{`curl -s "${origin}/api/osint/certs?domain=example.com" | jq -r '.subdomains[]'`}</Pre>
-            <Callout tone="info" title="Try before you write code">
-              Every GET endpoint in the reference below has a <strong>Send request</strong> button that runs it against
-              this instance and shows the live response.
+            <p>Chaque recherche OSINT prend un seul sujet : elles s’enchaînent proprement dans un pipeline :</p>
+            <Pre label="Énumération passive de sous-domaines" lang="bash">{`curl -s "${origin}/api/osint/certs?domain=example.com" | jq -r '.subdomains[]'`}</Pre>
+            <Callout tone="info" title="Essayez avant de coder">
+              Chaque point de terminaison GET de la référence ci-dessous possède un bouton <strong>Envoyer la requête</strong> qui l’exécute sur
+              cette instance et affiche la réponse en direct.
             </Callout>
           </Section>
 
-          <Section id="self-hosting" eyebrow="Guide" title="Self-Hosting">
+          <Section id="self-hosting" eyebrow="Guide" title="Auto-hébergement">
             <p>OSIRIS needs Node 20+ and no database. A local instance is three commands:</p>
-            <Pre label="Local development" lang="bash">{`git clone https://github.com/simplifaisoul/osiris.git
+            <Pre label="Développement local" lang="bash">{`git clone https://github.com/simplifaisoul/osiris.git
 cd osiris
 npm install
 npm run dev        # http://localhost:3000`}</Pre>
             <p>For a production build, or to run the checks:</p>
-            <Pre label="Build and test" lang="bash">{`npm run build && npm start
+            <Pre label="Build et tests" lang="bash">{`npm run build && npm start
 npm run lint
 npm test           # vitest
 npm run test:live  # includes tests that hit live upstream feeds`}</Pre>
@@ -394,8 +394,8 @@ docker compose up -d`}</Pre>
 
           <Section id="configuration" eyebrow="Guide" title="Configuration">
             <p>
-              Copy <Code>.env.example</Code> to <Code>.env</Code>. Read that file before filling anything in — most of
-              the keys it lists are reserved for future sources and are not consumed by the current code.
+              Copiez <Code>.env.example</Code> vers <Code>.env</Code>. Lisez ce fichier avant de rien remplir — la plupart
+              des clés qu’il liste sont réservées à de futures sources et ne sont pas utilisées par le code actuel.
             </p>
             <h3 className="text-[12px] font-mono tracking-[0.15em] uppercase text-[var(--text-primary)] pt-2">
               Read by the application
@@ -404,19 +404,19 @@ docker compose up -d`}</Pre>
               {[
                 {
                   k: 'SCANNER_URL / SCANNER_KEY',
-                  v: 'Points at the separate RECON scanner backend. SCANNER_KEY must equal that backend’s OSIRIS_KEY. Leave both empty to disable RECON — /api/scanner then returns 503 by design.',
+                  v: 'Pointe vers le backend de scan RECON séparé. SCANNER_KEY doit être égale à la OSIRIS_KEY de ce backend. Laissez les deux vides pour désactiver RECON — /api/scanner renvoie alors 503, par conception.',
                 },
                 {
                   k: 'SDK_INGEST_KEY',
-                  v: 'Shared secret for /api/sdk/ingest. The endpoint fails closed: while this is unset, ingestion is disabled and returns 503.',
+                  v: 'Secret partagé pour /api/sdk/ingest. Le point de terminaison échoue en position fermée : tant qu’il n’est pas défini, l’ingestion est désactivée et renvoie 503.',
                 },
                 {
                   k: 'OSIRIS_TELEGRAM_CHANNELS',
-                  v: 'Comma-separated public Telegram channel names (no @) for the Telegram OSINT layer, overriding the curated default set.',
+                  v: 'Noms de canaux Telegram publics séparés par des virgules (sans @) pour la couche OSINT Telegram, remplaçant l’ensemble par défaut.',
                 },
                 {
                   k: 'OSIRIS_PORT',
-                  v: 'Host port the UI is published on. The container itself always listens on 3000.',
+                  v: 'Port hôte sur lequel l’interface est publiée. Le conteneur écoute toujours sur 3000 en interne.',
                 },
               ].map(row => (
                 <div
@@ -433,45 +433,45 @@ docker compose up -d`}</Pre>
             </h3>
             <p>
               <Code>FIRMS_API_KEY</Code>, <Code>OPENSKY_CLIENT_ID</Code>, <Code>OPENSKY_CLIENT_SECRET</Code>,{' '}
-              <Code>N2YO_API_KEY</Code>, <Code>AIS_API_KEY</Code>. The public keyless feeds are used unless you extend
-              the code to prefer these.
+              <Code>N2YO_API_KEY</Code>, <Code>AIS_API_KEY</Code>. Les flux publics sans clé sont utilisés, sauf si vous étendez
+              le code pour préférer ceux-ci.
             </p>
-            <Callout tone="warn" title="Secrets hygiene">
-              Generate secrets with <Code>openssl rand -hex 32</Code>. Never commit a populated <Code>.env</Code> —
-              only <Code>.env.example</Code> belongs in version control.
+            <Callout tone="warn" title="Hygiène des secrets">
+              Générez les secrets avec <Code>openssl rand -hex 32</Code>. Ne validez jamais un <Code>.env</Code> renseigné —
+              seul <Code>.env.example</Code> a sa place dans le gestionnaire de versions.
             </Callout>
           </Section>
 
-          <Section id="interface" eyebrow="Guide" title="Interface Guide">
+          <Section id="interface" eyebrow="Guide" title="Guide de l’interface">
             <p>
-              The map fills the viewport and every control floats above it. Panels are toggles rather than
-              destinations, so you can build up exactly the picture you need and drop the rest.
+              La carte occupe tout l’écran et chaque commande flotte au-dessus. Les panneaux sont des bascules plutôt que
+              des destinations : composez exactement l’image dont vous avez besoin et laissez le reste.
             </p>
             <div className="grid sm:grid-cols-2 gap-2.5">
               {[
                 {
-                  k: 'Layer Panel',
-                  v: 'The left rail. Switches individual feeds on and off, and carries the theme selector.',
+                  k: 'Panneau des couches',
+                  v: 'Le rail de gauche. Active ou désactive chaque flux et porte le sélecteur de thème.',
                 },
                 {
-                  k: 'RECON Toolkit',
-                  v: 'DNS, WHOIS, certificate transparency, IP and ASN enrichment, breach checks, sanctions, CVE lookup, port scanning.',
+                  k: 'Boîte à outils RECON',
+                  v: 'DNS, WHOIS, transparence des certificats, enrichissement IP et ASN, vérification de fuites, sanctions, recherche de CVE, scan de ports.',
                 },
                 {
-                  k: 'Intel Feed',
-                  v: 'A running stream of incoming events across every enabled feed.',
+                  k: 'Flux de renseignement',
+                  v: 'Un flux continu des événements entrants sur tous les flux activés.',
                 },
                 {
-                  k: 'Region Dossier',
-                  v: 'Right-click the map for a composite summary of that location from every feed covering it.',
+                  k: 'Dossier régional',
+                  v: 'Faites un clic droit sur la carte pour une synthèse composite du lieu à partir de tous les flux qui le couvrent.',
                 },
                 {
-                  k: 'Entity Graph',
-                  v: 'Link analysis, expanding one node at a time into its neighbours.',
+                  k: 'Graphe d’entités',
+                  v: 'Analyse de liens, en développant un nœud à la fois vers ses voisins.',
                 },
                 {
-                  k: 'Status Bar',
-                  v: 'Community and docs links on the left, then a live ticker of prices and significant seismic events.',
+                  k: 'Barre d’état',
+                  v: 'Liens communauté et documentation à gauche, puis un bandeau en direct des cours et des événements sismiques notables.',
                 },
               ].map(row => (
                 <div
@@ -485,20 +485,20 @@ docker compose up -d`}</Pre>
             </div>
           </Section>
 
-          <Section id="shortcuts" eyebrow="Guide" title="Keyboard Shortcuts">
+          <Section id="shortcuts" eyebrow="Guide" title="Raccourcis clavier">
             <p>
               Press <Code>?</Code> at any time inside the application to bring up this list.
             </p>
             <div className="grid sm:grid-cols-2 gap-2">
               {[
-                { key: 'F', desc: 'Toggle fullscreen' },
-                { key: 'S', desc: 'Share current view' },
-                { key: 'L', desc: 'Toggle layer panel' },
-                { key: 'M', desc: 'Toggle markets panel' },
-                { key: 'I', desc: 'Toggle intel feed' },
-                { key: 'R', desc: 'Reset to global view' },
-                { key: '?', desc: 'Show help' },
-                { key: 'ESC', desc: 'Close panels / popups' },
+                { key: 'F', desc: 'Basculer le plein écran' },
+                { key: 'S', desc: 'Partager la vue actuelle' },
+                { key: 'L', desc: 'Afficher/masquer les couches' },
+                { key: 'M', desc: 'Afficher/masquer les marchés' },
+                { key: 'I', desc: 'Afficher/masquer le flux intel' },
+                { key: 'R', desc: 'Revenir à la vue globale' },
+                { key: '?', desc: 'Afficher l’aide' },
+                { key: 'ESC', desc: 'Fermer les panneaux / fenêtres' },
               ].map(s => (
                 <div
                   key={s.key}
@@ -512,32 +512,32 @@ docker compose up -d`}</Pre>
               ))}
             </div>
             <p className="pt-2">
-              In these docs, <Code>⌘K</Code> (or <Code>/</Code>) opens search from anywhere on the page.
+              Dans cette documentation, <Code>⌘K</Code> (ou <Code>/</Code>) ouvre la recherche depuis n’importe où sur la page.
             </p>
           </Section>
 
           {/* ── API REFERENCE ── */}
-          <Section id="api" eyebrow="API Reference" title="Conventions">
+          <Section id="api" eyebrow="Référence de l’API" title="Conventions">
             <p>
-              All routes live under <Code>/api</Code> on whatever origin serves the application. Reads are{' '}
-              <Code>GET</Code>, writes are <Code>POST</Code> with a JSON body. Nothing requires authentication except{' '}
+              Toutes les routes se trouvent sous <Code>/api</Code>, quelle que soit l’origine qui sert l’application. Les lectures sont en{' '}
+              <Code>GET</Code>, les écritures en <Code>POST</Code> avec un corps JSON. Rien ne requiert d’authentification sauf{' '}
               <Code>/api/sdk/ingest</Code> and <Code>/api/github-webhook</Code>.
             </p>
             <div className="space-y-2.5">
               {[
                 {
-                  k: 'Errors',
-                  v: 'Failures return a non-2xx status with an `error` key, often alongside `detail` carrying the upstream message. Most routes proxy third parties, so treat upstream failure as normal — check response.ok before reading the body.',
+                  k: 'Erreurs',
+                  v: 'Les échecs renvoient un statut non-2xx avec une clé `error`, souvent accompagnée de `detail` portant le message amont. La plupart des routes relaient des tiers : traitez un échec amont comme normal — vérifiez response.ok avant de lire le corps.',
                 },
                 {
-                  k: 'Caching',
-                  v: 'Routes set their own Cache-Control TTLs: typically 45–60s for fast-moving feeds, up to a day for static reference data. Polling faster than the TTL gains nothing but load. Where a route advertises refreshInterval, use it.',
+                  k: 'Mise en cache',
+                  v: 'Chaque route fixe ses propres TTL Cache-Control : en général 45–60 s pour les flux rapides, jusqu’à un jour pour les données de référence statiques. Interroger plus vite que le TTL n’apporte que de la charge. Là où une route indique refreshInterval, utilisez-le.',
                 },
                 {
-                  k: 'Rate limits',
-                  v: 'The three AI endpoints allow 5 requests per minute per IP and return 429 beyond that. Other routes are bounded indirectly by their upstream sources.',
+                  k: 'Limites de débit',
+                  v: 'Les trois points de terminaison IA autorisent 5 requêtes par minute et par IP et renvoient 429 au-delà. Les autres routes sont limitées indirectement par leurs sources amont.',
                 },
-                { k: 'Timestamps', v: 'Every timestamp field is ISO 8601 in UTC.' },
+                { k: 'Horodatages', v: 'Chaque champ d’horodatage est au format ISO 8601 en UTC.' },
               ].map(row => (
                 <div key={row.k} className="rounded-xl border border-white/[0.07] bg-white/[0.015] p-3.5">
                   <div className="font-mono text-[11.5px] text-[var(--gold-primary)] mb-1.5">{row.k}</div>
@@ -545,15 +545,15 @@ docker compose up -d`}</Pre>
                 </div>
               ))}
             </div>
-            <Callout tone="warn" title="Responsible use">
-              The RECON scanner and <Code>/api/osint/sweep</Code> generate traffic against the targets you name. Only
-              point them at infrastructure you own or have written authorisation to test. The remaining OSINT routes
-              are passive and query third-party datasets rather than the subject itself.
+            <Callout tone="warn" title="Usage responsable">
+              Le scanner RECON et <Code>/api/osint/sweep</Code> génèrent du trafic vers les cibles que vous indiquez. Ne les
+              dirigez que vers une infrastructure que vous possédez ou êtes autorisé par écrit à tester. Les autres routes OSINT
+              sont passives et interrogent des jeux de données tiers plutôt que le sujet lui-même.
             </Callout>
           </Section>
 
           {API_GROUPS.map(group => (
-            <Section key={group.id} id={`api-${group.id}`} eyebrow="API Reference" title={group.title}>
+            <Section key={group.id} id={`api-${group.id}`} eyebrow="Référence de l’API" title={group.title}>
               <p>{group.blurb}</p>
               <div className="space-y-2.5 pt-1">
                 {group.endpoints.map(ep => (
@@ -599,7 +599,7 @@ docker compose up -d`}</Pre>
               { href: 'https://github.com/simplifaisoul/osiris', label: 'GitHub' },
               { href: 'https://discord.gg/EPaFD5FFKf', label: 'Discord' },
               { href: 'https://x.com/soulsimplifai', label: 'X' },
-              { href: 'https://github.com/simplifaisoul/osiris/issues', label: 'Report an issue' },
+              { href: 'https://github.com/simplifaisoul/osiris/issues', label: 'Signaler un problème' },
             ].map(l => (
               <a
                 key={l.label}
@@ -611,14 +611,14 @@ docker compose up -d`}</Pre>
                 {l.label}
               </a>
             ))}
-            <span className="ml-auto opacity-60">MIT Licensed</span>
+            <span className="ml-auto opacity-60">Sous licence MIT</span>
           </footer>
         </main>
 
         {/* ── Right rail: on this page ── */}
         <aside className="hidden xl:block w-52 shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto styled-scrollbar py-16">
           <div className="text-[10px] font-mono tracking-[0.3em] uppercase text-[var(--text-muted)]/70 mb-3">
-            On this page
+            Aperçu de la page
           </div>
           <div className="space-y-0.5">
             {ALL_SECTIONS.map(s => (
@@ -643,7 +643,7 @@ docker compose up -d`}</Pre>
             <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="m18 15-6-6-6 6" />
             </svg>
-            Back to top
+            Haut de page
           </button>
         </aside>
       </div>

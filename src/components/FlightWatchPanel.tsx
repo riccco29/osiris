@@ -140,7 +140,7 @@ export function toFeet(metres: number): number {
 }
 
 export function formatAlt(metres: number | undefined, grounded?: boolean): string {
-  if (grounded) return 'Ground';
+  if (grounded) return 'Au sol';
   if (typeof metres !== 'number' || !Number.isFinite(metres)) return '—';
   return `${toFeet(metres).toLocaleString()} ft`;
 }
@@ -196,7 +196,7 @@ function Row({ flight, telem, onRemove, onLocate, onDetail }: {
         {telem && (
           <button
             onClick={() => onLocate(telem.lat, telem.lng)}
-            title="Centre on this aircraft"
+            title="Centrer sur cet appareil"
             className="p-0.5 text-[var(--text-muted)] hover:text-[var(--cyan-primary)] transition-colors"
           >
             <Crosshair className="w-3 h-3" />
@@ -204,8 +204,8 @@ function Row({ flight, telem, onRemove, onLocate, onDetail }: {
         )}
         <button
           onClick={() => onRemove(flight.icao24)}
-          title="Stop watching"
-          aria-label={`Stop watching ${flight.callsign || flight.icao24}`}
+          title="Ne plus suivre"
+          aria-label={`Ne plus suivre ${flight.callsign || flight.icao24}`}
           className="p-0.5 text-[var(--text-muted)] hover:text-[var(--alert-red)] transition-colors"
         >
           <X className="w-3 h-3" />
@@ -220,7 +220,7 @@ function Row({ flight, telem, onRemove, onLocate, onDetail }: {
         ) : (
           <>
             <div className="text-[11px] text-[var(--text-primary)] leading-snug">
-              {detail?.model || 'Unidentified type'}
+              {detail?.model || 'Type non identifié'}
             </div>
             <div className="flex flex-wrap gap-x-2.5 gap-y-0.5 mt-0.5 text-[9px] text-[var(--text-muted)]">
               {detail?.registration && <span className="tabular-nums">{detail.registration}</span>}
@@ -263,7 +263,7 @@ function Row({ flight, telem, onRemove, onLocate, onDetail }: {
             {/* An unconfirmed destination is a schedule claim, not something the
                 aircraft was seen to do — say so rather than imply certainty. */}
             <span className="text-[9px] text-[var(--text-muted)] ml-auto">
-              {detail.arrival ? 'landed' : detail.destination ? 'scheduled' : 'destination unknown'}
+              {detail.arrival ? 'landed' : detail.destination ? 'scheduled' : 'destination inconnue'}
             </span>
           </div>
         )}
@@ -275,7 +275,7 @@ function Row({ flight, telem, onRemove, onLocate, onDetail }: {
         )}
         {!telem && (
           <div className="mt-1.5 text-[9px] text-[var(--alert-orange)]">
-            No longer in the live feed
+            N’est plus dans le flux en direct
           </div>
         )}
       </div>

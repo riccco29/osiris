@@ -38,7 +38,7 @@ import { fetchFloridaCameras } from './florida';
 import { fetchGeorgiaCameras } from './georgia';
 import { fetchNorthCarolinaCameras } from './northcarolina';
 import { fetchArizonaCameras } from './arizona';
-import { fetchEastAsiaCameras, fetchSeAsiaCameras, fetchWestAsiaCameras } from './opencctv';
+import { fetchEastAsiaCameras, fetchSeAsiaCameras, fetchWestAsiaCameras, fetchBretagneCameras } from './opencctv';
 import {
   fetchLatamLiveCameras,
   fetchAfricaLiveCameras,
@@ -513,6 +513,7 @@ const RAW_REGION_FETCHERS: Record<string, RegionFetcher> = {
   'eastasia': fetchEastAsiaCameras,
   'seasia': fetchSeAsiaCameras,
   'westasia': fetchWestAsiaCameras,
+  'bretagne': fetchBretagneCameras,
   'latam-live': fetchLatamLiveCameras,
   'africa-live': fetchAfricaLiveCameras,
   'europe-live': fetchEuropeLiveCameras,
@@ -599,6 +600,11 @@ function getRegionsForBounds(lat: number, lng: number, radius: number): string[]
   const inSlovakia = lat > 47.7 && lat < 49.6 && lng > 16.8 && lng < 22.6;
   const inGermany = lat > 47 && lat < 55.1 && lng > 5.8 && lng < 15.1;
   const inFrance = lat > 42.3 && lat < 51.1 && lng > -5 && lng < 8.3;
+  /* Brittany rides along with France rather than replacing it: the two sets
+     barely overlap — france.ts is Paris, the Riviera and the APRR motorways,
+     none of it west of Nantes. The box also reaches past inFrance's -5° western
+     edge, which cuts straight through Ushant and the Chenal du Four. */
+  const inBretagne = lat > 47.0 && lat < 49.0 && lng > -5.4 && lng < -0.9;
   const inSpain = lat > 27 && lat < 43.8 && lng > -18.2 && lng < 4.4;
   const inPoland = lat > 49.0 && lat < 55.0 && lng > 14.1 && lng < 24.1;
   const inFinland = lat > 59.5 && lat < 70.1 && lng > 20 && lng < 31.6;
@@ -620,6 +626,7 @@ function getRegionsForBounds(lat: number, lng: number, radius: number): string[]
   if (inSlovakia) regions.push('slovakia');
   if (inGermany) regions.push('germany');
   if (inFrance) regions.push('france');
+  if (inBretagne) regions.push('bretagne');
   if (inSpain) regions.push('spain');
   if (inPoland) regions.push('poland');
   if (inFinland) regions.push('finland');

@@ -64,6 +64,37 @@ export function liveFeedAtSource(camera: ResolvableCamera | null | undefined): s
 }
 
 /**
+ * Providers that publish a live video on a page of their own while giving us
+ * only a still to show here.
+ *
+ *   skaping.com    a webcam page with a rolling live view; the still is one frame
+ *   ipcamlive.com  a live player page; the still is that stream's snapshot
+ *
+ * Handed to `externalLivePage` below, not to the resolver: unlike SkylineWebcams
+ * these pages carry no embeddable YouTube id to lift, so there is nothing to
+ * resolve — the honest move is a link to the page, offered alongside the still.
+ */
+const LIVE_VIDEO_PAGE = /^https:\/\/(?:www\.)?(?:skaping\.com|ipcamlive\.com)\//i;
+
+/**
+ * The URL of a live feed that exists at the source but that we only ever link
+ * to — never play here. Broader than {@link liveFeedAtSource}: it also covers
+ * skaping and ipcamlive, whose stills OpenCCTV hands us with the provider's live
+ * page in `external_url`. This is what the viewer's "watch live" button uses, so
+ * a snapshot camera is labelled a snapshot and offers the way through to its
+ * video, rather than passing the still off as the whole live feed.
+ *
+ * Kept separate from `liveFeedAtSource` so these providers do not get sent to
+ * the resolver (which only knows SkylineWebcams and YouTube): the still shows
+ * inline immediately and no lookup is spent on a page that has nothing to embed.
+ */
+export function externalLivePage(camera: ResolvableCamera | null | undefined): string | null {
+  if (!camera?.external_url || !camera.feed_url || camera.stream_url) return null;
+  const url = camera.external_url;
+  return isSkylineUrl(url) || LIVE_VIDEO_PAGE.test(url) ? url : null;
+}
+
+/**
  * True when the link needs a lookup before it can be played: a SkylineWebcams
  * page, or a YouTube channel's live URL.
  *

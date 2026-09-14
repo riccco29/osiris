@@ -41,7 +41,7 @@ export default function ScaleBar({ zoom, latitude }: ScaleBarProps) {
   const scaleInfo = useMemo(() => scaleFor(zoom, latitude), [zoom, latitude]);
 
   return (
-    <div className="flex items-center gap-1.5 pointer-events-none select-none" aria-label={`Approximate scale at map center: ${scaleInfo.label}`}>
+    <div className="flex items-center gap-1.5 pointer-events-none select-none" aria-label={`Échelle approximative au centre de la carte : ${scaleInfo.label}`}>
       <div className="flex flex-col items-start">
         {/* Scale line with ticks */}
         <div className="relative" style={{ width: scaleInfo.barWidth }}>

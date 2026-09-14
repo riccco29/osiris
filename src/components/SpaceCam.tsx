@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { ExternalLink, Radio, Maximize2, X } from 'lucide-react';
 
 /**
- * OSIRIS — LIVE FROM SPACE
+ * OSIRIS — EN DIRECT DE L’ESPACE
  *
  * 24/7 downlink from cameras mounted outside the International Space Station.
  *
@@ -32,20 +32,20 @@ interface SpaceFeed {
 const FEEDS: SpaceFeed[] = [
   {
     id: 'sen-4k',
-    label: '4K EARTH',
-    detail: "Sen · 4K cameras mounted on the ISS",
+    label: 'TERRE 4K',
+    detail: "Sen · caméras 4K montées sur l’ISS",
     videoId: 'fO9e9jnhYK8',
   },
   {
     id: 'iss-earth',
-    label: 'EARTH VIEW',
-    detail: 'ISS external camera · nadir',
+    label: 'VUE TERRE',
+    detail: 'Caméra externe de l’ISS · nadir',
     videoId: 'tj4knR4r1UU',
   },
   {
     id: 'iss-overview',
-    label: 'OVERVIEW CAM',
-    detail: 'ISS overview camera · wide',
+    label: 'CAM PANORAMIQUE',
+    detail: 'Caméra panoramique de l’ISS · grand-angle',
     videoId: 'OKQEMp2555A',
   },
 ];
@@ -97,7 +97,7 @@ export default function SpaceCam() {
       <div className="flex items-center gap-2 px-3 py-2 border-b border-[var(--border-secondary)]/40">
         <Radio className="w-3.5 h-3.5 text-[#00E5FF]" />
         <span className="text-[11px] font-mono font-bold tracking-widest text-[#00E5FF]">
-          LIVE FROM SPACE
+          EN DIRECT DE L’ESPACE
         </span>
         <span className="ml-auto flex items-center gap-1">
           <span className="w-1.5 h-1.5 rounded-full bg-[#FF3D3D] animate-pulse" />
@@ -105,7 +105,7 @@ export default function SpaceCam() {
         </span>
         <button
           onClick={() => setExpanded(true)}
-          title="Expand — a bigger player is what makes YouTube serve HD"
+          title="Agrandir — un lecteur plus grand pousse YouTube à diffuser en HD"
           className="ml-1 p-1 rounded hover:bg-[var(--hover-accent)] text-[var(--text-muted)] hover:text-[#00E5FF] transition-colors"
         >
           <Maximize2 className="w-3 h-3" />
@@ -127,7 +127,7 @@ export default function SpaceCam() {
           onClick={() => setExpanded(true)}
           className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-black/70 text-[9px] font-mono tracking-wider text-[#00E5FF] opacity-0 group-hover/player:opacity-100 transition-opacity"
         >
-          EXPAND FOR HD ↗
+          AGRANDIR POUR LA HD ↗
         </button>
       </div>
 
@@ -178,7 +178,7 @@ export default function SpaceCam() {
             <div className="flex items-center gap-2 mb-2">
               <Radio className="w-4 h-4 text-[#00E5FF]" />
               <span className="text-[11px] font-mono font-bold tracking-widest text-[#00E5FF]">
-                LIVE FROM SPACE
+                EN DIRECT DE L’ESPACE
               </span>
               <span className="text-[11px] font-mono text-[var(--text-muted)]">· {active.detail}</span>
               <span className="ml-auto flex items-center gap-1">
@@ -187,7 +187,7 @@ export default function SpaceCam() {
               </span>
               <button
                 onClick={() => setExpanded(false)}
-                title="Close (Esc)"
+                title="Fermer (Échap)"
                 className="p-1.5 rounded hover:bg-white/10 text-[var(--text-muted)] hover:text-white transition-colors"
               >
                 <X className="w-4 h-4" />
@@ -226,7 +226,7 @@ export default function SpaceCam() {
                 </button>
               ))}
               <span className="ml-auto text-[10px] font-mono text-[var(--text-muted)]">
-                ALT ~{ORBIT_ALT_KM} KM · ORBIT ~93 MIN · ESC TO CLOSE
+                ALT ~{ORBIT_ALT_KM} KM · ORBITE ~93 MIN · ÉCHAP POUR FERMER
               </span>
             </div>
           </div>

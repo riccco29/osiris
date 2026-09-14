@@ -5,9 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Plane, Satellite, Sun, AlertTriangle, Camera,
   CloudLightning, Ship, Network, Database, Ghost,
-  Flame, Tv, Radio, Mountain, Anchor, Megaphone, SlidersHorizontal
+  Flame, Tv, Radio, Mountain, Anchor, Megaphone, SlidersHorizontal, Newspaper
 } from 'lucide-react';
 import StyleStudio from './StyleStudio';
+import { BRETAGNE_LAYERS } from '@/lib/bretagne-layers';
 import { TERRAIN_MIN_ZOOM, type TerrainStatus } from '@/lib/map-terrain';
 
 interface LayerPanelProps {
@@ -53,7 +54,7 @@ const LAYER_GROUPS: LayerGroupDef[] = [
     fullLabel: 'OSIRIS SDK',
     icon: Network,
     layers: [
-      { key: 'sdk_sea', label: 'Maritime Lines', dataKey: 'sdk_entities' },
+      { key: 'sdk_sea', label: 'Lignes maritimes', dataKey: 'sdk_entities' },
     ],
   },
   {
@@ -61,10 +62,10 @@ const LAYER_GROUPS: LayerGroupDef[] = [
     fullLabel: 'AVIATION',
     icon: Plane,
     layers: [
-      { key: 'flights', label: 'Commercial', dataKey: 'commercial_flights' },
-      { key: 'private', label: 'Private', dataKey: 'private_flights' },
-      { key: 'jets', label: 'Private Jets', dataKey: 'private_jets' },
-      { key: 'military', label: 'Military', dataKey: 'military_flights' },
+      { key: 'flights', label: 'Vols commerciaux', dataKey: 'commercial_flights' },
+      { key: 'private', label: 'Vols privés', dataKey: 'private_flights' },
+      { key: 'jets', label: 'Jets privés', dataKey: 'private_jets' },
+      { key: 'military', label: 'Militaires', dataKey: 'military_flights' },
     ],
   },
   {
@@ -72,78 +73,87 @@ const LAYER_GROUPS: LayerGroupDef[] = [
     fullLabel: 'MARITIME',
     icon: Ship,
     layers: [
-      { key: 'maritime', label: 'Maritime / Naval', dataKey: 'maritime_ships,maritime_ports,maritime_chokepoints' },
+      { key: 'maritime', label: 'Maritime et naval', dataKey: 'maritime_ships,maritime_ports,maritime_chokepoints' },
     ],
   },
   {
-    label: 'SPACE',
-    fullLabel: 'SPACE TRACKING',
+    label: 'ESPACE',
+    fullLabel: 'SUIVI SPATIAL',
     icon: Satellite,
     layers: [
-      { key: 'satellites', label: 'All Satellites', dataKey: 'satellites' },
-      { key: 'sat_comms', label: 'Starlink / Comms', dataKey: 'satellites', catKey: 'comms' },
-      { key: 'sat_military', label: 'Military / Intel', dataKey: 'satellites', catKey: 'military' },
-      { key: 'sat_navigation', label: 'GPS / Navigation', dataKey: 'satellites', catKey: 'navigation' },
-      { key: 'sat_earth', label: 'Earth Observation', dataKey: 'satellites', catKey: 'earth_obs' },
-      { key: 'sat_science', label: 'Stations / Telescopes', dataKey: 'satellites', catKey: 'science' },
+      { key: 'satellites', label: 'Tous les satellites', dataKey: 'satellites' },
+      { key: 'sat_comms', label: 'Starlink / télécoms', dataKey: 'satellites', catKey: 'comms' },
+      { key: 'sat_military', label: 'Militaires / renseignement', dataKey: 'satellites', catKey: 'military' },
+      { key: 'sat_navigation', label: 'GPS / navigation', dataKey: 'satellites', catKey: 'navigation' },
+      { key: 'sat_earth', label: 'Observation de la Terre', dataKey: 'satellites', catKey: 'earth_obs' },
+      { key: 'sat_science', label: 'Stations / télescopes', dataKey: 'satellites', catKey: 'science' },
     ],
   },
   {
-    label: 'SURVEIL',
+    label: 'VEILLE',
     fullLabel: 'SURVEILLANCE',
     icon: Camera,
     layers: [
-      { key: 'cctv', label: 'CCTV Cameras', dataKey: 'cameras' },
-      { key: 'cctv_previews', label: 'Live Previews', dataKey: '', parent: 'cctv' },
-      { key: 'live_news', label: 'Live News Feeds', dataKey: 'live_feeds' },
+      { key: 'cctv', label: 'Caméras', dataKey: 'cameras' },
+      { key: 'cctv_previews', label: 'Aperçus en direct', dataKey: '', parent: 'cctv' },
+      { key: 'live_news', label: 'Chaînes d’info en direct', dataKey: 'live_feeds' },
     ],
   },
   {
-    label: 'HAZARD',
-    fullLabel: 'NATURAL HAZARDS',
+    label: 'RISQUES',
+    fullLabel: 'RISQUES NATURELS',
     icon: CloudLightning,
     layers: [
-      { key: 'earthquakes', label: 'Earthquakes', dataKey: 'earthquakes' },
-      { key: 'fires', label: 'Active Fires', dataKey: 'fires' },
-      { key: 'weather', label: 'Severe Weather', dataKey: 'weather_events' },
+      { key: 'earthquakes', label: 'Séismes', dataKey: 'earthquakes' },
+      { key: 'fires', label: 'Incendies actifs', dataKey: 'fires' },
+      { key: 'weather', label: 'Météo extrême', dataKey: 'weather_events' },
     ],
   },
   {
-    label: 'THREAT',
-    fullLabel: 'THREATS & INTEL',
+    label: 'MENACES',
+    fullLabel: 'MENACES ET RENSEIGNEMENT',
     icon: AlertTriangle,
     layers: [
-      { key: 'infrastructure', label: 'Nuclear Facilities', dataKey: 'infrastructure' },
-      { key: 'global_incidents', label: 'Global Incidents', dataKey: 'gdelt' },
-      { key: 'gdelt_events', label: 'GDELT Events', dataKey: 'gdelt_events' },
+      { key: 'infrastructure', label: 'Installations nucléaires', dataKey: 'infrastructure' },
+      { key: 'global_incidents', label: 'Incidents mondiaux', dataKey: 'gdelt' },
+      { key: 'gdelt_events', label: 'Événements GDELT', dataKey: 'gdelt_events' },
     ],
   },
   {
-    label: 'NETWORK',
-    fullLabel: 'NETWORK INTEL',
+    label: 'RÉSEAU',
+    fullLabel: 'RENSEIGNEMENT RÉSEAU',
     icon: Network,
     layers: [
-      { key: 'malware', label: 'Live Malware', dataKey: 'malware_threats' },
-      { key: 'cyber_attacks', label: 'Live Attacks', dataKey: 'cyber_attacks' },
+      { key: 'malware', label: 'Maliciels en direct', dataKey: 'malware_threats' },
+      { key: 'cyber_attacks', label: 'Attaques en direct', dataKey: 'cyber_attacks' },
     ],
   },
   {
-    label: 'NETINTEL',
-    fullLabel: 'NET & EVENT INTEL',
+    label: 'INTERNET',
+    fullLabel: 'INTERNET ET ÉVÉNEMENTS',
     icon: Megaphone,
     layers: [
-      { key: 'cf_outages', label: 'Internet Outages', dataKey: 'cf_outages', requires: 'cloudflare' },
-      { key: 'cf_attacks', label: 'Attack Origins', dataKey: 'cf_attack_origins', requires: 'cloudflare' },
+      { key: 'cf_outages', label: 'Pannes d’Internet', dataKey: 'cf_outages', requires: 'cloudflare' },
+      { key: 'cf_attacks', label: 'Origine des attaques', dataKey: 'cf_attack_origins', requires: 'cloudflare' },
     ],
   },
   {
-    label: 'DISPLAY',
+    label: 'BRETAGNE',
+    fullLabel: 'BRETAGNE',
+    icon: Newspaper,
+    layers: [
+      // One toggle per layer in lib/bretagne-layers, where each Breton layer is described once.
+      ...BRETAGNE_LAYERS.map(layer => ({ key: layer.key, label: layer.label, description: layer.description, dataKey: layer.key })),
+    ],
+  },
+  {
+    label: 'AFFICHAGE',
     fullLabel: 'DISPLAY',
     icon: Sun,
     layers: [
-      { key: 'day_night', label: 'Day / Night Cycle', dataKey: '' },
-      { key: 'terrain_3d', label: '3D Buildings', description: 'City detail · zoom 14.5+', dataKey: '' },
-      { key: 'terrain_elevation', label: '3D Terrain', description: 'Mountains · zoom 10+', dataKey: '' },
+      { key: 'day_night', label: 'Cycle jour / nuit', dataKey: '' },
+      { key: 'terrain_3d', label: 'Bâtiments 3D', description: 'Détail urbain · zoom 14,5+', dataKey: '' },
+      { key: 'terrain_elevation', label: 'Relief 3D', description: 'Montagnes · zoom 10+', dataKey: '' },
     ],
   },
 ];
@@ -221,10 +231,10 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
   const terrainDetails = activeLayers.terrain_elevation ? (
     <div className="mt-2 rounded-lg border border-white/10 bg-white/[0.03] p-2.5 text-[10px] text-white/60">
       <p role="status">{terrainStatus === 'idle' ? `Terrain at zoom ${TERRAIN_MIN_ZOOM}+ · zoom in` : terrainStatus === 'waiting' ? 'Terrain starts when you stop moving' : terrainStatus === 'loading' ? 'Loading nearby terrain…' : terrainStatus === 'error' ? 'Terrain unavailable; the map is still usable.' : 'Terrain on'}</p>
-      {terrainStatus === 'idle' && <button type="button" onClick={onTerrainFocus} className="mt-2 min-h-8 rounded border border-white/15 px-2 text-[var(--gold-primary)] hover:bg-white/10">Zoom to terrain</button>}
-      {terrainStatus === 'error' && <button type="button" onClick={onTerrainRetry} className="mt-2 min-h-8 rounded border border-white/15 px-2 text-[var(--gold-primary)] hover:bg-white/10">Retry terrain</button>}
-      <p className="mt-2 text-white/35">Nearby detail only · cached tiles</p>
-      <a className="mt-1 inline-block underline underline-offset-2" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Terrain credits</a>
+      {terrainStatus === 'idle' && <button type="button" onClick={onTerrainFocus} className="mt-2 min-h-8 rounded border border-white/15 px-2 text-[var(--gold-primary)] hover:bg-white/10">Zoomer sur le relief</button>}
+      {terrainStatus === 'error' && <button type="button" onClick={onTerrainRetry} className="mt-2 min-h-8 rounded border border-white/15 px-2 text-[var(--gold-primary)] hover:bg-white/10">Relancer le relief</button>}
+      <p className="mt-2 text-white/35">Détail proche uniquement · tuiles en cache</p>
+      <a className="mt-1 inline-block underline underline-offset-2" href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener noreferrer">Crédits du relief</a>
     </div>
   ) : null;
 
@@ -298,14 +308,14 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                   </button>
                 );
               })}
-              {group.label === 'DISPLAY' && terrainDetails}
+              {group.label === 'AFFICHAGE' && terrainDetails}
             </div>
           </div>
         ))}
 
         {/* MOBILE STYLE STUDIO */}
         <div className="flex items-center justify-between mt-2 pt-3 border-t border-white/[0.06] px-1">
-          <span className="text-[10px] font-mono tracking-[0.2em] text-white/25 uppercase">Style Studio</span>
+          <span className="text-[10px] font-mono tracking-[0.2em] text-white/25 uppercase">Studio de style</span>
           <button
             onClick={() => setStudioOpen(o => !o)}
             aria-pressed={studioOpen}
@@ -325,7 +335,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
         {/* MOBILE GHOST TOGGLE */}
         {setTheme && (
           <div className="flex items-center justify-between pt-3 border-t border-white/[0.06] px-1">
-            <span className="text-[10px] font-mono tracking-[0.2em] text-white/25 uppercase">Ghost Protocol</span>
+            <span className="text-[10px] font-mono tracking-[0.2em] text-white/25 uppercase">Protocole fantôme</span>
             <button
               onClick={() => setTheme(theme === 'core' ? 'ghost' : 'core')}
               className="w-8 h-8 rounded-full flex items-center justify-center transition-all"
@@ -381,7 +391,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
               <button
                 onClick={() => setPinnedGroup(isPinned ? null : group.label)}
                 aria-expanded={isOpen}
-                aria-label={`${group.fullLabel}${activeCount ? ` — ${activeCount} active` : ''}`}
+                aria-label={`${group.fullLabel}${activeCount ? ` — ${activeCount} active${activeCount > 1 ? 's' : ''}` : ''}`}
                 title={group.fullLabel}
                 className="relative w-10 h-10 flex items-center justify-center cursor-pointer rounded-lg transition-all duration-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
                 style={{
@@ -447,12 +457,12 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                         onClick={(e) => { e.stopPropagation(); toggleGroup(group.layers); }}
                         className="px-1.5 py-0.5 rounded text-[10px] font-mono tracking-wider text-white/40 hover:text-white hover:bg-white/10 transition-colors"
                       >
-                        {activeCount > 0 ? 'NONE' : 'ALL'}
+                        {activeCount > 0 ? 'AUCUNE' : 'TOUTES'}
                       </button>
                       {isPinned && (
                         <button
                           onClick={(e) => { e.stopPropagation(); setPinnedGroup(null); }}
-                          aria-label="Close"
+                          aria-label="Fermer"
                           className="px-1.5 py-0.5 rounded text-[10px] font-mono text-white/40 hover:text-white hover:bg-white/10 transition-colors"
                         >
                           ✕
@@ -471,7 +481,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                             onClick={() => toggle(layer.key)}
                             aria-pressed={!!isLayerActive}
                             aria-label={layer.label}
-                            title={dormant ? 'Turn the layer above on to use this' : undefined}
+                            title={dormant ? 'Activez d’abord la couche au-dessus' : undefined}
                             className={`relative w-full flex items-center gap-3 py-1.5 rounded-md hover:bg-white/[0.05] transition-colors cursor-pointer text-left focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 ${layer.parent ? 'pl-[22px] pr-1' : 'px-1'} ${dormant ? 'opacity-40' : ''}`}
                           >
                             {layer.parent && <SubLayerStem />}
@@ -488,7 +498,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
                           </button>
                         );
                       })}
-                      {group.label === 'DISPLAY' && terrainDetails}
+                      {group.label === 'AFFICHAGE' && terrainDetails}
                     </div>
                   </motion.div>
                 )}
@@ -507,7 +517,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
         aria-pressed={studioOpen}
         className="w-10 h-10 flex items-center justify-center rounded-lg transition-all duration-500 cursor-pointer"
         style={{ background: studioOpen ? 'var(--hover-accent)' : 'transparent' }}
-        title="Style Studio"
+        title="Studio de style"
       >
         <SlidersHorizontal
           className="transition-all duration-500"
@@ -531,7 +541,7 @@ function LayerPanel({ data, activeLayers, setActiveLayers, isMobile, theme = 'co
           style={{
             background: theme === 'ghost' ? 'rgba(179, 136, 255, 0.1)' : 'transparent',
           }}
-          title="Ghost Protocol"
+          title="Protocole fantôme"
         >
           <Ghost
             className="transition-all duration-500"

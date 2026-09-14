@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isHostedOffPlatform, liveFeedAtSource, localEmbed, needsResolution, offPlatformView } from './camera-feed';
+import { externalLivePage, isHostedOffPlatform, liveFeedAtSource, localEmbed, needsResolution, offPlatformView } from './camera-feed';
 
 const SKY = 'https://www.skylinewebcams.com/en/webcam/japan/gunma/yubatake/yubatake.html';
 const WATCH = 'https://www.youtube.com/watch?v=UemFRPrl1hk';
@@ -167,5 +167,43 @@ describe('liveFeedAtSource', () => {
     expect(liveFeedAtSource(undefined)).toBeNull();
     expect(liveFeedAtSource({})).toBeNull();
     expect(liveFeedAtSource({ feed_url: JPG })).toBeNull();
+  });
+});
+
+describe('externalLivePage', () => {
+  const JPG = 'https://cdn.skylinewebcams.com/live5368.jpg';
+  const SNAP = '/api/cctv/skaping?path=damgan%2Farzal-camoel%2Fpanoramique';
+  const SKAPING = 'https://www.skaping.com/damgan/arzal-camoel/panoramique';
+  const IPCAMLIVE = 'https://www.ipcamlive.com/55315058ac489';
+
+  it('offers the live page behind a skaping still', () => {
+    // The still is one frame of a rolling live view on skaping's own page.
+    expect(externalLivePage({ external_url: SKAPING, feed_url: SNAP })).toBe(SKAPING);
+  });
+
+  it('offers the live player behind an ipcamlive snapshot', () => {
+    expect(externalLivePage({ external_url: IPCAMLIVE, feed_url: '/api/cctv/proxy?url=x' })).toBe(IPCAMLIVE);
+  });
+
+  it('still covers SkylineWebcams, as liveFeedAtSource does', () => {
+    expect(externalLivePage({ external_url: SKY, feed_url: JPG })).toBe(SKY);
+  });
+
+  it('offers nothing once the camera plays a stream of its own', () => {
+    // A resolved feed needs no way out; the still, if any, is beside the point.
+    expect(externalLivePage({ external_url: SKAPING })).toBeNull();
+    expect(externalLivePage({ external_url: SKAPING, feed_url: SNAP, stream_url: 'https://x/y.m3u8' })).toBeNull();
+  });
+
+  it('does not invent a live page for other operators', () => {
+    expect(externalLivePage({ external_url: 'https://www.earthcam.com/x', feed_url: JPG })).toBeNull();
+    expect(externalLivePage({ external_url: 'https://voyage.aprr.fr/x', feed_url: JPG })).toBeNull();
+  });
+
+  it('is safe on a missing or empty camera', () => {
+    expect(externalLivePage(null)).toBeNull();
+    expect(externalLivePage(undefined)).toBeNull();
+    expect(externalLivePage({})).toBeNull();
+    expect(externalLivePage({ feed_url: SNAP })).toBeNull();
   });
 });

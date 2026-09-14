@@ -34,7 +34,7 @@ export function CopyButton({ value, className = '' }: { value: string; className
   return (
     <button
       onClick={copy}
-      aria-label={copied ? 'Copied' : 'Copy to clipboard'}
+      aria-label={copied ? 'Copié' : 'Copier dans le presse-papiers'}
       className={`inline-flex items-center gap-1 text-[10px] font-mono tracking-[0.15em] uppercase px-2 py-1 rounded-[5px] border transition-all duration-200 ${
         copied
           ? 'border-[var(--alert-green)]/40 bg-[var(--alert-green)]/10 text-[var(--alert-green)]'
@@ -51,7 +51,7 @@ export function CopyButton({ value, className = '' }: { value: string; className
           <path d="M5 15V5a2 2 0 0 1 2-2h10" />
         </svg>
       )}
-      {copied ? 'Copied' : 'Copy'}
+      {copied ? 'Copié' : 'Copier'}
     </button>
   );
 }
@@ -185,8 +185,8 @@ export function Pre({ children, label, lang = 'bash' }: { children: string; labe
 
 const CALLOUT_TONES = {
   info: { border: 'var(--cyan-primary)', icon: 'M12 16v-4M12 8h.01', label: 'Note' },
-  warn: { border: 'var(--alert-orange)', icon: 'M12 9v4M12 17h.01', label: 'Caution' },
-  good: { border: 'var(--alert-green)', icon: 'M20 6 9 17l-5-5', label: 'Tip' },
+  warn: { border: 'var(--alert-orange)', icon: 'M12 9v4M12 17h.01', label: 'Attention' },
+  good: { border: 'var(--alert-green)', icon: 'M20 6 9 17l-5-5', label: 'Conseil' },
 };
 
 export function Callout({
@@ -252,7 +252,7 @@ export function Section({
         {title}
         <a
           href={`#${id}`}
-          aria-label={`Link to ${title}`}
+          aria-label={`Lien vers ${title}`}
           className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity text-[var(--gold-primary)]/50 hover:text-[var(--gold-primary)]"
         >
           <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

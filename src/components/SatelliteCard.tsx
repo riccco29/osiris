@@ -44,10 +44,10 @@ const EARTH_RADIUS_KM = 6371;
  * labelling it one would be worse than saying nothing.
  */
 function regime(altKm: number): { label: string; note: string } {
-  if (altKm < 2000) return { label: 'LEO', note: 'Low Earth orbit' };
-  if (altKm < 35000) return { label: 'MEO', note: 'Medium Earth orbit' };
-  if (altKm <= 36500) return { label: 'GEO', note: 'Geostationary belt' };
-  return { label: 'HEO', note: 'High / highly elliptical' };
+  if (altKm < 2000) return { label: 'LEO', note: 'Orbite terrestre basse' };
+  if (altKm < 35000) return { label: 'MEO', note: 'Orbite terrestre moyenne' };
+  if (altKm <= 36500) return { label: 'GEO', note: 'Ceinture géostationnaire' };
+  return { label: 'HEO', note: 'Haute / très elliptique' };
 }
 
 /** Circular-orbit speed implied by the period; the point of it is scale, not precision. */
@@ -103,14 +103,14 @@ export default function SatelliteCard({ sat, onClose }: { sat: SatelliteDetail; 
             {sat.name}
           </div>
           <div className="truncate text-[9px] font-mono tracking-[0.12em] text-[var(--text-secondary)]">
-            {sat.mission || 'Unknown mission'}
+            {sat.mission || 'Mission inconnue'}
           </div>
         </div>
         <button
           onClick={onClose}
           className="-mr-1 -mt-1 flex-shrink-0 rounded-md p-1 text-[var(--text-muted)] transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/50"
-          aria-label="Clear satellite selection"
-          title="Clear selection (Esc)"
+          aria-label="Effacer la sélection du satellite"
+          title="Effacer la sélection (Échap)"
         >
           <X className="h-3 w-3" />
         </button>
@@ -118,28 +118,28 @@ export default function SatelliteCard({ sat, onClose }: { sat: SatelliteDetail; 
 
       <div className="grid grid-cols-2 gap-x-2.5 gap-y-2 px-2.5 py-2.5">
         <Field label="ALTITUDE" value={`${Math.round(sat.alt).toLocaleString()} km`} color="var(--cyan-primary)" />
-        <Field label="ORBIT" value={shell.label} color={accent} />
+        <Field label="ORBITE" value={shell.label} color={accent} />
         <Field
-          label="PERIOD"
+          label="PÉRIODE"
           value={sat.periodMinutes ? period(sat.periodMinutes) : '—'}
         />
         <Field
-          label="SPEED"
+          label="VITESSE"
           value={sat.periodMinutes ? `${speedKmS(sat.alt, sat.periodMinutes).toFixed(2)} km/s` : '—'}
         />
         <Field label="LATITUDE" value={`${sat.lat.toFixed(3)}°`} />
         <Field label="LONGITUDE" value={`${sat.lng.toFixed(3)}°`} />
         <Field label="NORAD ID" value={sat.noradId || '—'} />
-        <Field label="CLASS" value={shell.note} />
+        <Field label="CLASSE" value={shell.note} />
       </div>
 
       {/* What the globe is showing, so a missing track reads as a known state
           rather than as the selection having silently failed. */}
       <div className="flex items-center gap-1.5 border-t border-[var(--border-secondary)] px-2.5 py-1.5 text-[8px] font-mono tracking-[0.12em] text-[var(--text-muted)]">
         <Orbit className="h-2.5 w-2.5" />
-        {sat.track === 'loading' && <span>PLOTTING ORBIT…</span>}
-        {sat.track === 'ready' && <span style={{ color: accent }}>ORBIT TRACK ON GLOBE</span>}
-        {sat.track === 'unavailable' && <span>NO TRACK — TLE UNAVAILABLE</span>}
+        {sat.track === 'loading' && <span>TRACÉ DE L’ORBITE…</span>}
+        {sat.track === 'ready' && <span style={{ color: accent }}>ORBITE AFFICHÉE SUR LE GLOBE</span>}
+        {sat.track === 'unavailable' && <span>AUCUNE TRACE — TLE INDISPONIBLE</span>}
       </div>
 
       {sat.noradId && (
@@ -150,7 +150,7 @@ export default function SatelliteCard({ sat, onClose }: { sat: SatelliteDetail; 
           className="flex items-center justify-center gap-1.5 border-t px-2.5 py-2 text-[9px] font-mono tracking-[0.15em] transition-colors"
           style={{ borderColor: 'var(--border-secondary)', color: accent, background: `${accent}0a` }}
         >
-          TRACK ON N2YO <ExternalLink className="h-2.5 w-2.5" />
+          SUIVRE SUR N2YO <ExternalLink className="h-2.5 w-2.5" />
         </a>
       )}
     </div>

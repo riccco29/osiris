@@ -27,31 +27,31 @@ interface DrawHudProps {
 }
 
 const TITLE: Record<DrawMode, string> = {
-  polygon: 'AREA',
-  rectangle: 'BOX',
-  circle: 'RADIUS',
-  line: 'PATH',
+  polygon: 'ZONE',
+  rectangle: 'RECTANGLE',
+  circle: 'RAYON',
+  line: 'TRACÉ',
 };
 
 /** What to do next, given how far along the shape is. */
 function step(mode: DrawMode, vertices: number): string {
   if (vertices === 0) {
     return {
-      polygon: 'Click the first corner of your area',
-      rectangle: 'Click one corner of the box',
-      circle: 'Click the centre point',
-      line: 'Click the start of the path',
+      polygon: 'Cliquez sur le premier coin de votre zone',
+      rectangle: 'Cliquez sur un coin du rectangle',
+      circle: 'Cliquez sur le point central',
+      line: 'Cliquez sur le début du tracé',
     }[mode];
   }
   switch (mode) {
-    case 'rectangle': return 'Now click the opposite corner';
-    case 'circle': return 'Now click to set the radius';
+    case 'rectangle': return 'Cliquez maintenant sur le coin opposé';
+    case 'circle': return 'Cliquez maintenant pour définir le rayon';
     case 'polygon':
       return vertices < 3
-        ? `Keep clicking corners — ${3 - vertices} more needed`
-        : 'Click more corners, or finish the area';
+        ? `Continuez à cliquer les coins — encore ${3 - vertices}`
+        : 'Cliquez d’autres coins, ou terminez la zone';
     case 'line':
-      return vertices < 2 ? 'Click the next waypoint' : 'Click more waypoints, or finish the path';
+      return vertices < 2 ? 'Cliquez sur le point suivant' : 'Cliquez d’autres points, ou terminez le tracé';
   }
 }
 
@@ -125,7 +125,7 @@ export default function DrawHud({ mode, progress, onUndo, onFinish, onCancel }: 
 
           <span className="ml-auto pl-2 text-[10px] font-mono text-[var(--text-muted)]">
             {vertices} point{vertices === 1 ? '' : 's'}
-            {!selfCompleting && ' · or double-click the map to finish'}
+            {!selfCompleting && ' · ou double-cliquez sur la carte pour terminer'}
           </span>
         </div>
       </div>
