@@ -1,0 +1,169 @@
+import { Game } from '../game.js';
+import { rnd, pick } from '../util.js';
+
+const TURN = 30000;
+const REVEAL = 9000;
+
+/** Une enchère est-elle valide après `prev` ? (règles du Perudo : les 1 sont jokers) */
+export function validBid(prev, qty, face, total) {
+  if (!Number.isInteger(qty) || !Number.isInteger(face) || face < 1 || face > 6 || qty < 1 || qty > total) return false;
+  if (!prev) return true;
+  const { qty: q0, face: f0 } = prev;
+  if (f0 !== 1 && face !== 1) return qty > q0 || (qty === q0 && face > f0);
+  if (f0 !== 1 && face === 1) return qty >= Math.ceil(q0 / 2);
+  if (f0 === 1 && face !== 1) return qty >= q0 * 2 + 1;
+  return qty > q0;
+}
+
+export default class Liar extends Game {
+  static meta = {
+    id: 'liar',
+    name: 'Dés Menteurs',
+    emoji: '🎲',
+    tagline: 'Bluffe sur tes dés cachés. Menteur !',
+    desc: 'Chacun a 5 dés cachés sous son gobelet. À tour de rôle, annoncez combien de dés d’une valeur il y a en tout sur la table… quitte à bluffer. Si tu penses que l’enchère est trop haute, crie « Menteur ! ». Le perdant perd un dé. Le dernier avec des dés gagne.',
+    rules: [
+      'Tu vois tes dés sur ton téléphone. Les autres ne les voient pas.',
+      'Enchéris : « il y a au moins 4 dés de 🎲 5 sur la table » (les 1 sont des jokers). Il faut toujours monter l’enchère.',
+      'Ou crie « Menteur ! » : si l’enchère est fausse, l’enchérisseur perd un dé, sinon c’est toi. Dernier survivant = vainqueur.',
+    ],
+    min: 2,
+    max: 8,
+    color: '#e63946',
+    duration: '10 min',
+  };
+
+  start() {
+    this.count = Object.fromEntries(this.ids.map((id) => [id, 5]));
+    this.dice = {};
+    this.out = [];
+    this.newRound(pick(this.players).id);
+    this.sfx('start');
+  }
+
+  get total() {
+    return Object.values(this.count).reduce((a, b) => a + b, 0);
+  }
+  aliveIds() {
+    return this.ids.filter((id) => this.count[id] > 0);
+  }
+  nextAlive(id) {
+    const ids = this.ids;
+    let i = ids.indexOf(id);
+    for (let k = 0; k < ids.length; k++) {
+      i = (i + 1) % ids.length;
+      if (this.count[ids[i]] > 0) return ids[i];
+    }
+    return id;
+  }
+
+  newRound(starter) {
+    this.round = (this.round ?? 0) + 1;
+    for (const id of this.aliveIds()) this.dice[id] = Array.from({ length: this.count[id] }, () => 1 + rnd(6));
+    this.bid = null;
+    this.history = [];
+    this.result = null;
+    this.turn = this.count[starter] > 0 ? starter : this.nextAlive(starter);
+    this.phase = 'bid';
+    this.armTurn();
+    this.sfx('whoosh');
+  }
+
+  armTurn() {
+    this.cancel(this.timer);
+    this.t0 = Date.now();
+    this.deadline = this.t0 + TURN;
+    this.timer = this.after(TURN, () => this.timeout());
+    this.upd();
+  }
+
+  timeout() {
+    if (this.phase !== 'bid') return;
+    if (this.bid) this.callLiar(this.turn);
+    else this.placeBid(this.turn, 1, 1 + rnd(6));
+  }
+
+  onAct(p, msg) {
+    if (this.phase !== 'bid' || p.id !== this.turn) return;
+    if (msg.a === 'bid') {
+      if (!validBid(this.bid, Number(msg.qty), Number(msg.face), this.total)) {
+        this.toast(p, 'Enchère invalide : il faut monter !');
+        return;
+      }
+      this.placeBid(p.id, Number(msg.qty), Number(msg.face));
+    } else if (msg.a === 'liar' && this.bid) this.callLiar(p.id);
+  }
+
+  placeBid(id, qty, face) {
+    this.bid = { qty, face, by: id };
+    this.history.push({ id, qty, face });
+    this.turn = this.nextAlive(id);
+    this.sfx('pop');
+    this.armTurn();
+  }
+
+  callLiar(caller) {
+    this.cancel(this.timer);
+    const { qty, face, by } = this.bid;
+    let actual = 0;
+    for (const id of this.aliveIds()) for (const d of this.dice[id]) if (d === face || (face !== 1 && d === 1)) actual++;
+    const bidTrue = actual >= qty;
+    const loser = bidTrue ? caller : by;
+    this.count[loser]--;
+    const eliminated = this.count[loser] === 0;
+    if (eliminated) this.out.push(loser);
+    this.result = { caller, bidder: by, qty, face, actual, bidTrue, loser, eliminated, dice: { ...this.dice } };
+    this.phase = 'reveal';
+    this.t0 = Date.now();
+    this.deadline = this.t0 + REVEAL;
+    this.sfx(eliminated ? 'boom' : bidTrue ? 'bad' : 'ok');
+    this.after(REVEAL, () => this.afterReveal());
+    this.upd();
+  }
+
+  afterReveal() {
+    const alive = this.aliveIds();
+    if (alive.length <= 1) {
+      const winner = alive[0];
+      const order = [winner, ...[...this.out].reverse()];
+      const rows = order.map((id, i) => ({ id, score: this.players.length - i, note: i === 0 ? 'dernier survivant' : '' }));
+      return this.finish(rows, { title: 'Dés Menteurs — résultats', strict: true });
+    }
+    this.newRound(this.result.loser);
+  }
+
+  tvView() {
+    const v = {
+      phase: this.phase,
+      round: this.round,
+      turn: this.turn,
+      t0: this.t0,
+      deadline: this.deadline,
+      count: this.count,
+      total: this.total,
+      bid: this.bid,
+      history: this.history.slice(-6),
+      order: this.ids,
+    };
+    if (this.phase === 'reveal') v.result = this.result;
+    return v;
+  }
+
+  phoneView(p) {
+    const v = {
+      phase: this.phase,
+      round: this.round,
+      turn: this.turn,
+      t0: this.t0,
+      deadline: this.deadline,
+      mine: this.dice[p.id] ?? [],
+      alive: this.count[p.id] > 0,
+      count: this.count,
+      total: this.total,
+      bid: this.bid,
+      order: this.ids,
+    };
+    if (this.phase === 'reveal') v.result = { ...this.result, dice: undefined };
+    return v;
+  }
+}

@@ -322,5 +322,4 @@ export const CHOICE_CSS = `
 .ch-btn:active{transform:translateY(.3rem);box-shadow:none}
 .ch-btn.off{opacity:.3}
 .ch-btn.sel{outline:.3rem solid #fff}
-.res-card{margin:auto;text-align:center;display:flex;flex-direction:column;gap:.6rem;align-items:center;justify-content:center}
 `;

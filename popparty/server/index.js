@@ -30,7 +30,9 @@ class Manager {
   }
 
   info() {
-    return { port: PORT, lan: lanAddresses() };
+    // PUBLIC_HOST permet de forcer l'adresse affichée dans le QR code (ex. IP du Raspberry Pi).
+    const forced = process.env.PUBLIC_HOST ? [process.env.PUBLIC_HOST] : [];
+    return { port: PORT, lan: [...forced, ...lanAddresses()] };
   }
 
   create() {
@@ -93,6 +95,10 @@ class Manager {
     ws.room.onMessage(ws, msg);
   }
 }
+
+// Dernier filet de sécurité : une erreur inattendue ne doit jamais interrompre la soirée.
+process.on('uncaughtException', (err) => console.error('Erreur non interceptée :', err));
+process.on('unhandledRejection', (err) => console.error('Promesse rejetée :', err));
 
 const mgr = new Manager();
 

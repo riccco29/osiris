@@ -7,9 +7,25 @@ import Brain from './brain.js';
 import Draw from './draw.js';
 import Wolf from './wolf.js';
 import Spy from './spy.js';
+import Liar from './liar.js';
+import Likely from './likely.js';
+import Code from './code.js';
+import C4 from './c4.js';
+import Tron from './tron.js';
+import Tank from './tank.js';
+import Pong from './pong.js';
+import Bomb from './bomb.js';
+import Tug from './tug.js';
+import Mole from './mole.js';
+import Simon from './simon.js';
 
-// Ordre = ordre d'affichage dans le menu (grille de 5 colonnes).
-const LIST = [Quiz, Estim, Bluff, Quip, Bac, Brain, Draw, Wolf, Spy];
+// Ordre = ordre d'affichage dans le menu (grille de 5 colonnes × 4 lignes).
+const LIST = [
+  Quiz, Estim, Bluff, Quip, Bac,
+  Brain, Draw, Wolf, Spy, Liar,
+  Likely, Code, C4, Tron, Tank,
+  Pong, Bomb, Tug, Mole, Simon,
+];
 
 export const GAMES = Object.fromEntries(LIST.map((G) => [G.meta.id, G]));
 export const CATALOG = LIST.map((G) => G.meta);

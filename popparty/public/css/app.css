@@ -149,7 +149,7 @@ textarea.txt { resize: none; min-height: 6rem; }
 
 /* ---------- MANETTE (téléphone) ---------- */
 .phwrap { height: 100%; display: flex; flex-direction: column; }
-.phtop { flex: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.8rem; background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid var(--line); font-weight: 800; }
+.phtop { flex: none; display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 3.2rem 0.5rem 0.8rem; background: rgba(0, 0, 0, 0.3); border-bottom: 1px solid var(--line); font-weight: 800; }
 .phtop .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .phtop .pts { color: var(--yel); font-weight: 900; }
 .phtop .rc { letter-spacing: 0.1em; color: var(--mut); font-size: 0.85rem; }
@@ -170,6 +170,7 @@ textarea.txt { resize: none; min-height: 6rem; }
 .seg button.sel { background: var(--yel); color: #222; }
 .reacts { display: flex; justify-content: space-around; gap: 0.3rem; }
 .reacts button { font-size: 1.7rem; background: rgba(255, 255, 255, 0.1); border: 0; border-radius: 0.9rem; padding: 0.4rem 0.7rem; cursor: pointer; }
+.res-card { margin: auto; text-align: center; display: flex; flex-direction: column; gap: 0.6rem; align-items: center; justify-content: center; }
 .waitbox { margin: auto; text-align: center; display: flex; flex-direction: column; gap: 0.8rem; align-items: center; }
 .waitbox .em { font-size: 4.5rem; }
 .dots::after { content: ''; animation: dots 1.4s steps(4) infinite; }
@@ -180,6 +181,6 @@ textarea.txt { resize: none; min-height: 6rem; }
 .pickbtn.sel { border-color: #fff; background: color-mix(in srgb, var(--c) 60%, #14143c); }
 .pickbtn.off { opacity: 0.3; pointer-events: none; }
 .pickbtn small { color: var(--mut); font-weight: 700; }
-.menu-fab { position: fixed; right: 0.6rem; bottom: 0.6rem; width: 2.8rem; height: 2.8rem; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.14); font-size: 1.2rem; z-index: 20; }
+.menu-fab { position: fixed; right: 0.5rem; top: 0.45rem; width: 2.4rem; height: 2.4rem; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.14); font-size: 1.05rem; z-index: 20; }
 .modal { position: fixed; inset: 0; background: #000b; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
 .modal .card { max-width: 24rem; width: 100%; background: #1c1c4a; }

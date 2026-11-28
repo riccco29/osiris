@@ -128,6 +128,8 @@ export default class Spy extends Game {
     }
     this.counts = c;
     this.out = best.length === 1 ? best[0] : null;
+    // Garde-fou : si personne n'est éliminé 3 tours de suite (égalités, joueurs inactifs), les imposteurs l'emportent.
+    this.stale = this.out ? 0 : (this.stale ?? 0) + 1;
     if (this.out) {
       this.alive.delete(this.out);
       this.outRole = this.role[this.out];
@@ -161,7 +163,7 @@ export default class Spy extends Game {
     const imp = al.filter((p) => this.role[p.id] !== 'civ').length;
     const civ = al.length - imp;
     if (imp === 0) this.winner = 'civ';
-    else if (imp >= civ) this.winner = 'imp';
+    else if (imp >= civ || (this.stale ?? 0) >= 3) this.winner = 'imp';
     if (this.winner) return this.endGame();
     this.startClues();
   }

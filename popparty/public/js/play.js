@@ -18,6 +18,7 @@ const S = {
   mod: null,
   modGame: null,
   pending: [],
+  early: [],
   gameEl: null,
   err: '',
   avatar: null,
@@ -102,7 +103,8 @@ function onMessage(m) {
       onScreen(m.s);
       break;
     case 'ev':
-      if (m.g !== S.modGame) break;
+      if (m.e === 'vibrate') { if (m.g === S.modGame) vibrate(m.d); break; }
+      if (m.g !== S.modGame) { S.early.push(m); if (S.early.length > 100) S.early.shift(); break; }
       if (m.e === 'vibrate') vibrate(m.d);
       else if (m.e === 'sfx') sfx.play(Array.isArray(m.d) ? m.d[0] : m.d, Array.isArray(m.d) ? m.d[1] : undefined);
       else if (!S.mod) S.pending.push(m);
@@ -153,6 +155,7 @@ function leaveGame() {
   S.modGame = null;
   S.gameEl = null;
   S.pending = [];
+  S.early = [];
 }
 
 function enterGame(id, view) {
@@ -160,6 +163,8 @@ function enterGame(id, view) {
   if (S.modGame !== id) {
     S.modGame = id;
     S.mod = null;
+    S.pending = S.early.filter((e) => e.g === id);
+    S.early = [];
     main.innerHTML = '<div id="gphone" style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative"></div>';
     main._html = null;
     S.gameEl = $('#gphone');

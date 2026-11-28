@@ -10,6 +10,18 @@
  * Les jeux temps réel peuvent en plus pousser des événements (emitTv / emitAll)
  * qui ne passent pas par le diff des vues.
  */
+// POPPARTY_SPEED > 1 accélère tous les minuteurs de jeu (utile pour tester des parties entières).
+const SPEED = Number(process.env.POPPARTY_SPEED) || 1;
+
+/** Exécute un rappel de minuteur sans jamais faire tomber le serveur. */
+function guard(game, fn) {
+  try {
+    fn();
+  } catch (err) {
+    console.error(`[${game.room?.code}] erreur dans le jeu ${game.constructor.meta?.id} (minuteur):`, err);
+  }
+}
+
 export class Game {
   /** Métadonnées : surchargées par chaque jeu (voir games/index.js). */
   static meta = {};
@@ -74,15 +86,15 @@ export class Game {
   after(ms, fn) {
     const t = setTimeout(() => {
       this._timers.delete(t);
-      if (!this.over) fn();
-    }, ms);
+      if (!this.over) guard(this, fn);
+    }, ms / SPEED);
     this._timers.add(t);
     return t;
   }
   every(ms, fn) {
     const t = setInterval(() => {
-      if (!this.over) fn();
-    }, ms);
+      if (!this.over) guard(this, fn);
+    }, ms / SPEED);
     this._timers.add(t);
     return t;
   }

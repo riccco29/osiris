@@ -16,6 +16,7 @@ const S = {
   mod: null,
   modGame: null,
   pending: [],
+  early: [],
   gameEl: null,
 };
 
@@ -25,7 +26,7 @@ app.innerHTML = `
     <div class="hdr">
       <span class="logo">🎉 POP PARTY</span>
       <span class="gname" id="gname"></span>
-      <span class="row"><span class="rc" id="rc"></span>
+      <span class="row"><span class="pill" id="sndhint">🔈 Clique ou appuie sur une touche pour activer le son</span><span class="rc" id="rc"></span>
         <span class="tools"><button id="bsnd" title="Son (M)">🔊</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
     </div>
     <div class="stage" id="stage"></div>
@@ -135,6 +136,7 @@ function leaveGame() {
   S.modGame = null;
   S.gameEl = null;
   S.pending = [];
+  S.early = [];
 }
 
 function enterGame(id, view) {
@@ -144,6 +146,8 @@ function enterGame(id, view) {
   if (S.modGame !== id) {
     S.modGame = id;
     S.mod = null;
+    S.pending = S.early.filter((e) => e.g === id);
+    S.early = [];
     stage.innerHTML = '<div class="full" id="gstage" style="position:relative"></div>';
     stage._html = null;
     S.gameEl = $('#gstage');
@@ -169,7 +173,12 @@ function onEvent(m) {
     else sfx.play(m.d);
     return;
   }
-  if (m.g !== S.modGame) return;
+  if (m.g !== S.modGame) {
+    // L'événement précède parfois l'écran de jeu : on le garde pour la prochaine partie.
+    S.early.push(m);
+    if (S.early.length > 300) S.early.shift();
+    return;
+  }
   if (!S.mod) { S.pending.push(m); return; }
   try { S.mod.tv.event?.(m.e, m.d, ctx); } catch (e) { console.error(e); }
 }
@@ -315,7 +324,7 @@ function floatReact(m) {
 }
 
 // ----------------------------------------------------------------- clavier
-const unlock = () => sfx.unlock();
+const unlock = () => { sfx.unlock(); $('#sndhint')?.remove(); };
 window.addEventListener('pointerdown', unlock);
 window.addEventListener('keydown', (e) => {
   unlock();
