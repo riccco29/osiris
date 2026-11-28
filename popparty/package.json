@@ -1,0 +1,17 @@
+{
+  "name": "popparty",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pop Party — 20 mini-jeux multijoueurs : la TV affiche, les téléphones jouent.",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node tests/smoke.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}

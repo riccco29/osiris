@@ -1,0 +1,149 @@
+/**
+ * Classe de base de tous les jeux côté serveur.
+ *
+ * Un jeu reçoit la liste des joueurs participants (snapshot au lancement) et pilote
+ * tout son déroulement. Il expose deux vues :
+ *   - tvView()            : ce que l'écran TV doit afficher (public)
+ *   - phoneView(player)   : ce que CE joueur doit voir sur son téléphone (privé)
+ * et réagit aux actions envoyées par les téléphones via onAct(player, msg).
+ *
+ * Les jeux temps réel peuvent en plus pousser des événements (emitTv / emitAll)
+ * qui ne passent pas par le diff des vues.
+ */
+export class Game {
+  /** Métadonnées : surchargées par chaque jeu (voir games/index.js). */
+  static meta = {};
+
+  constructor(room, players, opts = {}) {
+    this.room = room;
+    this.players = players; // joueurs participants
+    this.opts = opts;
+    /** Facteur de durée choisi par le VIP : 0.6 / 1 / 1.5 */
+    this.factor = opts.factor ?? 1;
+    this.scores = Object.fromEntries(players.map((p) => [p.id, 0]));
+    this._timers = new Set();
+    this.over = false;
+    this.phase = 'init';
+  }
+
+  // ---- À surcharger -------------------------------------------------------
+  start() {}
+  onAct(_player, _msg) {}
+  tvView() {
+    return {};
+  }
+  phoneView(_player) {
+    return {};
+  }
+  /** Un joueur s'est déconnecté (il reste dans la partie, il peut revenir). */
+  onLeave(_player) {}
+  onRejoin(_player) {}
+  /** L'écran TV vient de (re)se connecter : renvoyer l'état complet des flux d'événements. */
+  onTvSync() {}
+  onPlayerSync(_player) {}
+  /** Nettoyage spécifique (en plus des timers). */
+  onDestroy() {}
+
+  // ---- Utilitaires --------------------------------------------------------
+  get ids() {
+    return this.players.map((p) => p.id);
+  }
+  player(id) {
+    return this.players.find((p) => p.id === id);
+  }
+  has(player) {
+    return !!player && this.players.some((p) => p.id === player.id);
+  }
+  /** Joueurs actuellement connectés. */
+  get live() {
+    return this.players.filter((p) => p.connected);
+  }
+  /** Nombre de rounds ajusté par la durée choisie (au moins 1). */
+  rounds(n) {
+    return Math.max(1, Math.round(n * this.factor));
+  }
+  /** Millisecondes → échéance absolue (envoyée aux clients pour leurs compte à rebours). */
+  dl(ms) {
+    return Date.now() + ms;
+  }
+
+  upd() {
+    if (!this.over) this.room.push();
+  }
+
+  after(ms, fn) {
+    const t = setTimeout(() => {
+      this._timers.delete(t);
+      if (!this.over) fn();
+    }, ms);
+    this._timers.add(t);
+    return t;
+  }
+  every(ms, fn) {
+    const t = setInterval(() => {
+      if (!this.over) fn();
+    }, ms);
+    this._timers.add(t);
+    return t;
+  }
+  cancel(t) {
+    if (t == null) return;
+    clearTimeout(t);
+    clearInterval(t);
+    this._timers.delete(t);
+  }
+  clearTimers() {
+    for (const t of this._timers) {
+      clearTimeout(t);
+      clearInterval(t);
+    }
+    this._timers.clear();
+  }
+
+  emitTv(e, d) {
+    this.room.sendEvent('tv', null, this.constructor.meta.id, e, d);
+  }
+  emitPlayer(player, e, d) {
+    this.room.sendEvent('player', player, this.constructor.meta.id, e, d);
+  }
+  emitPlayers(e, d) {
+    this.room.sendEvent('players', null, this.constructor.meta.id, e, d);
+  }
+  emitAll(e, d) {
+    this.emitTv(e, d);
+    this.emitPlayers(e, d);
+  }
+  toast(player, text) {
+    this.room.toast(player, text);
+  }
+  sfx(name) {
+    this.emitTv('sfx', name);
+  }
+
+  addScore(player, pts) {
+    const id = typeof player === 'string' ? player : player.id;
+    this.scores[id] = (this.scores[id] ?? 0) + pts;
+  }
+
+  /** Classement trié par score décroissant. */
+  rankByScore(extra = {}) {
+    return this.players
+      .map((p) => ({ id: p.id, score: this.scores[p.id] ?? 0, ...(extra[p.id] ?? {}) }))
+      .sort((a, b) => b.score - a.score);
+  }
+
+  /** Termine la partie : ranking = [{id, score, note?}] du meilleur au moins bon. */
+  finish(ranking, opts = {}) {
+    if (this.over) return;
+    this.over = true;
+    this.clearTimers();
+    this.onDestroy();
+    this.room.gameFinished(ranking, opts);
+  }
+
+  destroy() {
+    this.over = true;
+    this.clearTimers();
+    this.onDestroy();
+  }
+}

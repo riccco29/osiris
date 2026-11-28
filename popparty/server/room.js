@@ -1,0 +1,440 @@
+import { COLORS, AVATARS, uid, cleanText, shuffle } from './util.js';
+import { GAMES, CATALOG, CATALOG_BY_ID } from './games/index.js';
+
+const MAX_PLAYERS = 12;
+const INTRO_MS = 9000;
+const PODIUM_MS = 45000;
+const GAINS = [10, 7, 5, 3];
+const LENGTHS = { court: 0.6, normal: 1, long: 1.5 };
+
+function send(ws, obj) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+}
+
+/** Un salon = un écran TV + des téléphones + une partie en cours (ou le menu). */
+export class Room {
+  constructor(code, mgr) {
+    this.code = code;
+    this.mgr = mgr;
+    this.tv = null;
+    this.tvToken = uid(16);
+    this.players = new Map();
+    this.vipId = null;
+    this.mode = 'lobby'; // lobby | intro | game | podium
+    this.selected = 'quiz';
+    this.length = 'normal';
+    this.game = null;
+    this.gameId = null;
+    this.introEnds = 0;
+    this.podium = null;
+    this.phase = null; // timer intro / podium
+    this.rosterDirty = true;
+    this.scheduled = false;
+    this.lastActive = Date.now();
+    this.vipTimer = null;
+    this.played = 0;
+  }
+
+  // ---------------------------------------------------------------- connexions
+  attachTv(ws) {
+    if (this.tv && this.tv !== ws) {
+      try {
+        send(this.tv, { t: 'replaced' });
+        this.tv.close();
+      } catch {
+        /* déjà fermé */
+      }
+    }
+    this.tv = ws;
+    ws.role = 'tv';
+    ws.room = this;
+    ws._ls = null;
+    send(ws, {
+      t: 'hello',
+      role: 'tv',
+      code: this.code,
+      tvToken: this.tvToken,
+      catalog: CATALOG,
+      info: this.mgr.info(),
+      now: Date.now(),
+    });
+    this.rosterDirty = true;
+    this.push();
+    if (this.game && this.mode === 'game') this.safe(() => this.game.onTvSync());
+  }
+
+  join(ws, { name, avatar, token }) {
+    let p = token ? [...this.players.values()].find((x) => x.token === token) : null;
+    if (p) {
+      if (p.ws && p.ws !== ws) {
+        try {
+          send(p.ws, { t: 'replaced' });
+          p.ws.close();
+        } catch {
+          /* déjà fermé */
+        }
+      }
+      p.ws = ws;
+      p.connected = true;
+      clearTimeout(p.dropTimer);
+    } else {
+      if (this.players.size >= MAX_PLAYERS) return { error: 'Le salon est complet (12 joueurs max).' };
+      let n = cleanText(name, 14) || 'Joueur';
+      const taken = new Set([...this.players.values()].map((x) => x.name.toLowerCase()));
+      if (taken.has(n.toLowerCase())) {
+        let i = 2;
+        while (taken.has(`${n} ${i}`.toLowerCase())) i++;
+        n = `${n} ${i}`;
+      }
+      const usedColors = new Set([...this.players.values()].map((x) => x.color));
+      const color = COLORS.find((c) => !usedColors.has(c)) ?? COLORS[this.players.size % COLORS.length];
+      const usedAv = new Set([...this.players.values()].map((x) => x.avatar));
+      let av = AVATARS.includes(avatar) && !usedAv.has(avatar) ? avatar : null;
+      av ??= shuffle(AVATARS).find((a) => !usedAv.has(a)) ?? AVATARS[0];
+      p = {
+        id: uid(6),
+        token: uid(18),
+        name: n,
+        avatar: av,
+        color,
+        ws,
+        connected: true,
+        points: 0,
+        dropTimer: null,
+      };
+      this.players.set(p.id, p);
+    }
+    ws.role = 'player';
+    ws.pid = p.id;
+    ws.room = this;
+    ws._ls = null;
+    if (!this.vipId || !this.players.get(this.vipId)?.connected) this.vipId = p.id;
+    send(ws, {
+      t: 'hello',
+      role: 'player',
+      id: p.id,
+      token: p.token,
+      code: this.code,
+      catalog: CATALOG,
+      now: Date.now(),
+    });
+    this.rosterDirty = true;
+    this.push();
+    if (this.game && this.mode === 'game' && this.game.has(p)) {
+      this.safe(() => {
+        this.game.onRejoin(p);
+        this.game.onPlayerSync(p);
+      });
+    }
+    return { player: p };
+  }
+
+  onClose(ws) {
+    if (ws.role === 'tv') {
+      if (this.tv === ws) this.tv = null;
+      return;
+    }
+    const p = this.players.get(ws.pid);
+    if (!p || p.ws !== ws) return;
+    p.connected = false;
+    p.ws = null;
+    this.rosterDirty = true;
+    const inGame = this.game && this.game.has(p) && this.mode !== 'lobby';
+    if (inGame) this.safe(() => this.game.onLeave(p));
+    else {
+      // Dans le menu, un joueur déconnecté disparaît au bout d'une minute.
+      p.dropTimer = setTimeout(() => {
+        if (!p.connected && !(this.game && this.game.has(p))) {
+          this.players.delete(p.id);
+          this.rosterDirty = true;
+          this.electVip();
+          this.push();
+        }
+      }, 60000);
+    }
+    if (this.vipId === p.id) {
+      clearTimeout(this.vipTimer);
+      this.vipTimer = setTimeout(() => {
+        if (!p.connected) {
+          this.electVip(true);
+          this.push();
+        }
+      }, 8000);
+    }
+    this.push();
+  }
+
+  electVip(force = false) {
+    const cur = this.players.get(this.vipId);
+    if (cur?.connected && !force) return;
+    const next = [...this.players.values()].find((x) => x.connected);
+    if (next) {
+      this.vipId = next.id;
+      this.rosterDirty = true;
+    }
+  }
+
+  get connectedCount() {
+    let n = 0;
+    for (const p of this.players.values()) if (p.connected) n++;
+    return n;
+  }
+
+  // ------------------------------------------------------------------ messages
+  onMessage(ws, msg) {
+    this.lastActive = Date.now();
+    const isTv = ws.role === 'tv';
+    const p = isTv ? null : this.players.get(ws.pid);
+    if (!isTv && !p) return;
+    const admin = isTv || p.id === this.vipId;
+
+    switch (msg.t) {
+      case 'ping':
+        send(ws, { t: 'pong', now: Date.now(), c: msg.c });
+        return;
+      case 'react':
+        if (!p) return;
+        if (typeof msg.e === 'string' && msg.e.length <= 4) {
+          const now = Date.now();
+          if (now - (p._lastReact ?? 0) < 250) return;
+          p._lastReact = now;
+          send(this.tv, { t: 'react', id: p.id, e: msg.e });
+        }
+        return;
+      case 'act':
+        if (p && this.mode === 'game' && this.game && this.game.has(p)) {
+          this.safe(() => this.game.onAct(p, msg.d ?? {}));
+        }
+        return;
+      case 'lobby:select':
+        if (admin && this.mode === 'lobby' && CATALOG_BY_ID[msg.game]) {
+          this.selected = msg.game;
+          this.push();
+        }
+        return;
+      case 'lobby:length':
+        if (admin && this.mode === 'lobby' && LENGTHS[msg.v]) {
+          this.length = msg.v;
+          this.push();
+        }
+        return;
+      case 'lobby:start':
+        if (admin && this.mode === 'lobby') this.startGame();
+        return;
+      case 'lobby:kick':
+        if (admin && this.mode === 'lobby' && msg.id !== this.vipId) {
+          const k = this.players.get(msg.id);
+          if (k) {
+            send(k.ws, { t: 'kicked' });
+            try {
+              k.ws?.close();
+            } catch {
+              /* déjà fermé */
+            }
+            this.players.delete(k.id);
+            this.rosterDirty = true;
+            this.push();
+          }
+        }
+        return;
+      case 'game:quit':
+        if (admin && this.mode !== 'lobby') this.toLobby();
+        return;
+      case 'intro:skip':
+        if (admin && this.mode === 'intro') this.beginGame();
+        return;
+      case 'podium:replay':
+        if (admin && this.mode === 'podium') {
+          this.toLobby();
+          this.startGame();
+        }
+        return;
+      case 'podium:menu':
+        if (admin && this.mode === 'podium') this.toLobby();
+        return;
+      default:
+    }
+  }
+
+  // ----------------------------------------------------------------- cycle jeu
+  startGame() {
+    const meta = CATALOG_BY_ID[this.selected];
+    const parts = [...this.players.values()].filter((p) => p.connected);
+    if (!meta) return;
+    if (parts.length < meta.min) {
+      this.toast(null, `${meta.name} : il faut au moins ${meta.min} joueurs.`);
+      this.toastAll(`${meta.name} : il faut au moins ${meta.min} joueurs.`);
+      return;
+    }
+    if (parts.length > meta.max) {
+      this.toastAll(`${meta.name} : ${meta.max} joueurs maximum.`);
+      return;
+    }
+    this.participants = parts;
+    this.mode = 'intro';
+    this.gameId = meta.id;
+    this.introEnds = Date.now() + INTRO_MS;
+    clearTimeout(this.phase);
+    this.phase = setTimeout(() => this.beginGame(), INTRO_MS);
+    this.rosterDirty = true;
+    this.push();
+  }
+
+  beginGame() {
+    if (this.mode !== 'intro') return;
+    clearTimeout(this.phase);
+    const Cls = GAMES[this.gameId];
+    const parts = (this.participants ?? []).filter((p) => this.players.has(p.id));
+    this.game = new Cls(this, parts, { factor: LENGTHS[this.length] });
+    this.mode = 'game';
+    this.played++;
+    this.safe(() => this.game.start());
+    this.push();
+  }
+
+  gameFinished(ranking, opts = {}) {
+    if (this.mode !== 'game') return;
+    // Rangs : égalité si même score (sauf si le jeu demande un classement strict).
+    const out = [];
+    ranking.forEach((r, i) => {
+      let rank = i + 1;
+      if (!opts.strict && i > 0 && r.score === ranking[i - 1].score && r.score !== undefined) {
+        rank = out[i - 1].rank;
+      }
+      const gain = GAINS[rank - 1] ?? 1;
+      out.push({ id: r.id, score: r.score, note: r.note ?? '', rank, gain });
+    });
+    for (const r of out) {
+      const p = this.players.get(r.id);
+      if (p) p.points += r.gain;
+    }
+    this.podium = { game: this.gameId, ranking: out, title: opts.title ?? '', deadline: Date.now() + PODIUM_MS, extra: opts.extra ?? null };
+    this.mode = 'podium';
+    this.game = null;
+    this.rosterDirty = true;
+    clearTimeout(this.phase);
+    this.phase = setTimeout(() => this.toLobby(), PODIUM_MS);
+    this.push();
+  }
+
+  toLobby() {
+    clearTimeout(this.phase);
+    if (this.game) {
+      this.game.destroy();
+      this.game = null;
+    }
+    this.mode = 'lobby';
+    this.podium = null;
+    this.rosterDirty = true;
+    this.push();
+  }
+
+  destroy() {
+    clearTimeout(this.phase);
+    clearTimeout(this.vipTimer);
+    if (this.game) this.game.destroy();
+    for (const p of this.players.values()) clearTimeout(p.dropTimer);
+  }
+
+  safe(fn) {
+    try {
+      fn();
+    } catch (err) {
+      console.error(`[${this.code}] erreur dans le jeu ${this.gameId}:`, err);
+    }
+  }
+
+  // ------------------------------------------------------------------- envoi
+  push() {
+    if (this.scheduled) return;
+    this.scheduled = true;
+    setImmediate(() => {
+      this.scheduled = false;
+      this.flush();
+    });
+  }
+
+  rosterMsg() {
+    return {
+      t: 'roster',
+      code: this.code,
+      vip: this.vipId,
+      mode: this.mode,
+      players: [...this.players.values()].map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatar: p.avatar,
+        color: p.color,
+        connected: p.connected,
+        points: p.points,
+      })),
+    };
+  }
+
+  screenFor(role, p) {
+    const meta = CATALOG_BY_ID[this.selected];
+    switch (this.mode) {
+      case 'lobby':
+        return {
+          mode: 'lobby',
+          view: { selected: this.selected, length: this.length, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
+        };
+      case 'intro':
+        return { mode: 'intro', game: this.gameId, view: { deadline: this.introEnds, vip: p?.id === this.vipId } };
+      case 'podium':
+        return { mode: 'podium', game: this.podium.game, view: { ...this.podium, vip: p?.id === this.vipId } };
+      case 'game': {
+        if (!this.game) return { mode: 'lobby', view: {} };
+        if (role === 'tv') return { mode: 'game', game: this.gameId, view: this.game.tvView() };
+        if (!this.game.has(p)) return { mode: 'spectate', game: this.gameId, view: {} };
+        return { mode: 'game', game: this.gameId, view: this.game.phoneView(p), vip: p.id === this.vipId };
+      }
+      default:
+        return { mode: 'lobby', view: {} };
+    }
+  }
+
+  flush() {
+    const now = Date.now();
+    if (this.rosterDirty) {
+      this.rosterDirty = false;
+      const r = this.rosterMsg();
+      send(this.tv, r);
+      for (const p of this.players.values()) send(p.ws, r);
+    }
+    const emit = (ws, role, p) => {
+      if (!ws || ws.readyState !== 1) return;
+      let screen;
+      try {
+        screen = this.screenFor(role, p);
+      } catch (err) {
+        console.error(`[${this.code}] vue ${role} (${this.gameId}):`, err);
+        return;
+      }
+      const s = JSON.stringify(screen);
+      if (ws._ls === s) return;
+      ws._ls = s;
+      ws.send(`{"t":"screen","now":${now},"s":${s}}`);
+    };
+    emit(this.tv, 'tv', null);
+    for (const p of this.players.values()) emit(p.ws, 'player', p);
+  }
+
+  sendEvent(target, player, g, e, d) {
+    const msg = { t: 'ev', g, e, d };
+    if (target === 'tv') send(this.tv, msg);
+    else if (target === 'player') send(player?.ws, msg);
+    else if (target === 'players') {
+      const s = JSON.stringify(msg);
+      for (const p of this.players.values()) if (p.ws?.readyState === 1) p.ws.send(s);
+    }
+  }
+
+  toast(player, text) {
+    if (player) send(player.ws, { t: 'toast', text });
+  }
+  toastAll(text) {
+    send(this.tv, { t: 'toast', text });
+    for (const p of this.players.values()) send(p.ws, { t: 'toast', text });
+  }
+}

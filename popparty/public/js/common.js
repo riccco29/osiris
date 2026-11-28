@@ -1,0 +1,326 @@
+// Bibliothèque commune TV + manette : WebSocket, horloge serveur, sons, composants UI.
+
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+export const esc = (s) =>
+  String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ------------------------------------------------------------------ horloge
+export const clock = {
+  offset: 0,
+  now() {
+    return Date.now() + this.offset;
+  },
+  sync(serverNow) {
+    if (typeof serverNow === 'number') this.offset = serverNow - Date.now();
+  },
+};
+
+// ---------------------------------------------------------------- connexion
+/**
+ * WebSocket avec reconnexion automatique.
+ * handlers : { open(), message(msg), close() } ; link.send(obj)
+ */
+export function createLink(handlers) {
+  let ws = null;
+  let retry = 0;
+  let closed = false;
+  let pingTimer = null;
+  const queue = [];
+  const link = {
+    connected: false,
+    send(obj) {
+      const s = JSON.stringify(obj);
+      if (ws && ws.readyState === 1) ws.send(s);
+      else if (queue.length < 50) queue.push(s);
+    },
+    close() {
+      closed = true;
+      ws?.close();
+    },
+  };
+  function open() {
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    ws = new WebSocket(`${proto}://${location.host}/ws`);
+    ws.onopen = () => {
+      retry = 0;
+      link.connected = true;
+      handlers.open?.();
+      while (queue.length) ws.send(queue.shift());
+      clearInterval(pingTimer);
+      pingTimer = setInterval(() => link.send({ t: 'ping', c: Date.now() }), 8000);
+    };
+    ws.onmessage = (ev) => {
+      let msg;
+      try {
+        msg = JSON.parse(ev.data);
+      } catch {
+        return;
+      }
+      if (msg.t === 'pong') {
+        // Compense la moitié de l'aller-retour.
+        const rtt = Date.now() - (msg.c ?? Date.now());
+        clock.sync(msg.now + rtt / 2);
+        return;
+      }
+      if (msg.now) clock.sync(msg.now);
+      handlers.message?.(msg);
+    };
+    ws.onclose = () => {
+      link.connected = false;
+      clearInterval(pingTimer);
+      handlers.close?.();
+      if (closed) return;
+      retry++;
+      setTimeout(open, Math.min(500 * retry, 4000));
+    };
+    ws.onerror = () => {};
+  }
+  open();
+  return link;
+}
+
+// -------------------------------------------------------------------- sons
+let audioCtx = null;
+let muted = false;
+try {
+  muted = localStorage.getItem('pp_muted') === '1';
+} catch {
+  /* stockage indisponible */
+}
+function ac() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch {
+      return null;
+    }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function tone(freq, dur, { type = 'sine', vol = 0.15, delay = 0, slide = 0 } = {}) {
+  const a = ac();
+  if (!a || muted) return;
+  const t0 = a.currentTime + delay;
+  const o = a.createOscillator();
+  const g = a.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t0);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(a.destination);
+  o.start(t0);
+  o.stop(t0 + dur + 0.05);
+}
+function noise(dur, { vol = 0.2, delay = 0 } = {}) {
+  const a = ac();
+  if (!a || muted) return;
+  const len = Math.floor(a.sampleRate * dur);
+  const buf = a.createBuffer(1, len, a.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = a.createBufferSource();
+  const g = a.createGain();
+  g.gain.value = vol;
+  s.buffer = buf;
+  s.connect(g).connect(a.destination);
+  s.start(a.currentTime + delay);
+}
+const SFX = {
+  tick: () => tone(880, 0.06, { type: 'square', vol: 0.06 }),
+  tock: () => tone(520, 0.06, { type: 'square', vol: 0.06 }),
+  pop: () => tone(520, 0.12, { type: 'triangle', slide: 500, vol: 0.18 }),
+  ok: () => {
+    tone(660, 0.12, { type: 'triangle' });
+    tone(990, 0.2, { type: 'triangle', delay: 0.1 });
+  },
+  bad: () => {
+    tone(220, 0.25, { type: 'sawtooth', slide: -120, vol: 0.12 });
+  },
+  buzz: () => tone(140, 0.35, { type: 'sawtooth', vol: 0.14 }),
+  ding: () => tone(1318, 0.5, { type: 'sine', vol: 0.18 }),
+  start: () => {
+    tone(440, 0.15, { type: 'square', vol: 0.08 });
+    tone(660, 0.15, { type: 'square', vol: 0.08, delay: 0.15 });
+    tone(880, 0.3, { type: 'square', vol: 0.08, delay: 0.3 });
+  },
+  win: () => {
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, { type: 'triangle', delay: i * 0.12 }));
+  },
+  boom: () => {
+    noise(0.6, { vol: 0.35 });
+    tone(90, 0.5, { type: 'sawtooth', slide: -60, vol: 0.2 });
+  },
+  shoot: () => tone(900, 0.08, { type: 'square', slide: -600, vol: 0.06 }),
+  hit: () => noise(0.12, { vol: 0.2 }),
+  whoosh: () => tone(300, 0.25, { type: 'sine', slide: 600, vol: 0.08 }),
+  moon: () => {
+    tone(330, 0.8, { type: 'sine', vol: 0.1 });
+    tone(247, 1.0, { type: 'sine', vol: 0.1, delay: 0.2 });
+  },
+  sun: () => {
+    tone(523, 0.3, { type: 'triangle', vol: 0.12 });
+    tone(784, 0.5, { type: 'triangle', vol: 0.12, delay: 0.2 });
+  },
+};
+// Notes pour les jeux musicaux (Simon) : do, mi, sol, do aigu.
+export const NOTES = [329.6, 261.6, 392.0, 523.3];
+
+export const sfx = {
+  play(name, arg) {
+    try {
+      if (name === 'note') tone(NOTES[arg % 4], 0.35, { type: 'triangle', vol: 0.2 });
+      else SFX[name]?.();
+    } catch {
+      /* audio indisponible */
+    }
+  },
+  unlock() {
+    ac();
+  },
+  get muted() {
+    return muted;
+  },
+  setMuted(v) {
+    muted = v;
+    try {
+      localStorage.setItem('pp_muted', v ? '1' : '0');
+    } catch {
+      /* ignoré */
+    }
+  },
+};
+
+export function vibrate(p) {
+  try {
+    navigator.vibrate?.(p);
+  } catch {
+    /* ignoré */
+  }
+}
+
+// --------------------------------------------------------------------- UI
+export function setHTML(el, html) {
+  if (el._html === html) return false;
+  el._html = html;
+  el.innerHTML = html;
+  return true;
+}
+
+export const avatarHTML = (p, cls = '') =>
+  `<span class="av ${cls}" style="--c:${p?.color ?? '#888'}">${esc(p?.avatar ?? '❔')}</span>`;
+
+export const chipHTML = (p, extra = '') =>
+  `<span class="chip" style="--c:${p?.color ?? '#888'}">${avatarHTML(p)}<b>${esc(p?.name ?? '?')}</b>${extra}</span>`;
+
+/** Compte à rebours en secondes, mis à jour automatiquement. */
+export const cdHTML = (deadline, cls = '') => `<span class="cd ${cls}" data-dl="${deadline}"></span>`;
+/** Barre de progression qui se vide jusqu'à l'échéance. */
+export const barHTML = (start, end, cls = '') =>
+  `<div class="timebar ${cls}"><i class="cdbar" data-s="${start}" data-e="${end}"></i></div>`;
+
+/** Classement : rows = [{id, score, ...}] ; players = map id → joueur */
+export function boardHTML(rows, pmap, { unit = '', max = 8, hl = null, fmt } = {}) {
+  const top = Math.max(1, ...rows.map((r) => r.score ?? 0));
+  return `<div class="board">${rows
+    .slice(0, max)
+    .map((r, i) => {
+      const p = pmap[r.id];
+      if (!p) return '';
+      const w = Math.max(4, ((r.score ?? 0) / top) * 100);
+      return `<div class="brow ${hl === r.id ? 'me' : ''}" style="--c:${p.color}">
+        <span class="rk">${i + 1}</span>${avatarHTML(p)}<b class="nm">${esc(p.name)}</b>
+        <span class="bar"><i style="width:${w}%"></i></span>
+        <span class="sc">${fmt ? fmt(r) : (r.score ?? 0) + unit}</span></div>`;
+    })
+    .join('')}</div>`;
+}
+
+let tickerStarted = false;
+export function startTicker() {
+  if (tickerStarted) return;
+  tickerStarted = true;
+  setInterval(() => {
+    const now = clock.now();
+    for (const el of document.querySelectorAll('.cd')) {
+      const dl = Number(el.dataset.dl);
+      const s = Math.max(0, Math.ceil((dl - now) / 1000));
+      const t = String(s);
+      if (el._t !== t) {
+        el._t = t;
+        el.textContent = t;
+        el.classList.toggle('low', s <= 5);
+      }
+    }
+    for (const el of document.querySelectorAll('.cdbar')) {
+      const s = Number(el.dataset.s);
+      const e = Number(el.dataset.e);
+      const f = clamp((e - now) / Math.max(1, e - s), 0, 1);
+      el.style.transform = `scaleX(${f})`;
+      el.classList.toggle('low', f < 0.25);
+    }
+  }, 100);
+}
+
+export function toast(text, ms = 2800) {
+  let host = document.getElementById('toasts');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'toasts';
+    document.body.appendChild(host);
+  }
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.textContent = text;
+  host.appendChild(d);
+  setTimeout(() => d.classList.add('out'), ms);
+  setTimeout(() => d.remove(), ms + 400);
+}
+
+export const ui = { esc, setHTML, avatarHTML, chipHTML, cdHTML, barHTML, boardHTML, clamp, lerp, toast };
+
+/** Charge dynamiquement le module client d'un jeu. */
+const modCache = new Map();
+export function loadGame(id) {
+  if (!modCache.has(id)) modCache.set(id, import(`/games/${id}.js?v=${window.PP_VERSION ?? 1}`).then((m) => m.default));
+  return modCache.get(id);
+}
+
+/** Injecte une feuille de style propre à un jeu (une seule fois). */
+export function injectCSS(id, css) {
+  if (document.getElementById(`css-${id}`)) return;
+  const s = document.createElement('style');
+  s.id = `css-${id}`;
+  s.textContent = css;
+  document.head.appendChild(s);
+}
+
+export const SHAPES = ['▲', '◆', '●', '■'];
+export const CHOICE_COLORS = ['#ff4d6d', '#4cc9f0', '#ffd166', '#2ec4b6'];
+
+/** Style commun aux jeux à 4 réponses colorées (Quiz, Cerveau turbo…). */
+export const CHOICE_CSS = `
+.ch-opts{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.ch-opt{--c:#fff;display:flex;align-items:center;gap:1rem;padding:1.1rem 1.4rem;border-radius:1.1rem;background:color-mix(in srgb,var(--c) 70%,#10102c);font-size:2rem;font-weight:900;position:relative;transition:opacity .3s,transform .3s;box-shadow:0 .35rem 0 color-mix(in srgb,var(--c) 40%,#000)}
+.ch-opt .sh{font-size:2.2rem;opacity:.9;flex:none;width:2.6rem;text-align:center}
+.ch-opt .tx{flex:1;line-height:1.1}
+.ch-opt .ct{font-size:1.6rem;background:#0006;border-radius:99px;padding:.1rem .8rem;min-width:3rem;text-align:center}
+.ch-opt.wrong{opacity:.28;transform:scale(.97)}
+.ch-opt.right{outline:.4rem solid #fff;transform:scale(1.03);box-shadow:0 0 3rem var(--c)}
+.ch-opt.right::after{content:'✔';position:absolute;right:-.8rem;top:-.9rem;background:#fff;color:#0b0;border-radius:50%;width:2.6rem;height:2.6rem;display:grid;place-items:center;font-size:1.7rem}
+.ch-phone{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.7rem;flex:1;min-height:0}
+.ch-btn{--c:#fff;border:0;border-radius:1.2rem;color:#fff;background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;padding:.6rem;font-weight:900;font-size:1.1rem;box-shadow:0 .4rem 0 color-mix(in srgb,var(--c) 50%,#000);text-shadow:0 1px 0 #0005;line-height:1.1}
+.ch-btn .sh{font-size:2.8rem}
+.ch-btn:active{transform:translateY(.3rem);box-shadow:none}
+.ch-btn.off{opacity:.3}
+.ch-btn.sel{outline:.3rem solid #fff}
+.res-card{margin:auto;text-align:center;display:flex;flex-direction:column;gap:.6rem;align-items:center;justify-content:center}
+`;
