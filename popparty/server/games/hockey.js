@@ -155,6 +155,16 @@ export default class Hockey extends Game {
       }
       const sp = Math.hypot(p.vx, p.vy);
       if (sp > 2300) { p.vx *= 2300 / sp; p.vy *= 2300 / sp; }
+      // Palet immobile trop longtemps (joueur passif) : on le relance vers la raquette la plus proche.
+      if (sp < 40) {
+        this.still = (this.still ?? now60) ;
+        if (now60 - this.still > 150) {
+          const toward = p.x < W / 2 ? 0 : 1;
+          this.still = null;
+          p.vx = toward === 0 ? -420 : 420;
+          p.vy = rndRange(-200, 200);
+        }
+      } else this.still = null;
     }
     if (now60 % 2 === 0) this.emitTv('tick', { p: [Math.round(this.puck.x), Math.round(this.puck.y)], m: this.m.map((m) => [Math.round(m.x), Math.round(m.y)]), s: this.score });
   }
