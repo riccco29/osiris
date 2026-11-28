@@ -11,7 +11,6 @@ export const LIKELY = [
   'finir en prison pour une bêtise',
   'manger un plat périmé « juste pour voir »',
   'adopter 12 animaux d’un coup',
-  'devenir président de la République',
   'chanter sous la douche à tue-tête',
   'dormir pendant un film au cinéma',
   'envoyer un message à la mauvaise personne',

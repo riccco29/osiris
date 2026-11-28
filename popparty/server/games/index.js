@@ -27,6 +27,15 @@ const LIST = [
   Pong, Bomb, Tug, Mole, Simon,
 ];
 
+// Catégories des 20 premiers jeux (les nouveaux jeux déclarent leurs tags dans leur propre meta).
+const TAGS = {
+  quiz: ['quiz', 'reflexion'], estim: ['quiz'], bluff: ['drole'], quip: ['drole'], bac: ['reflexion'], brain: ['reflexion'],
+  draw: ['drole'], wolf: ['strategie', 'equipe'], spy: ['strategie', 'drole'], liar: ['strategie', 'cartes'], likely: ['drole'],
+  code: ['strategie', 'equipe'], c4: ['plateau', 'strategie'], tron: ['action', 'course'], tank: ['action', 'strategie'],
+  pong: ['action'], bomb: ['action', 'drole'], tug: ['action', 'equipe'], mole: ['action'], simon: ['reflexion'],
+};
+for (const G of LIST) G.meta.tags ??= TAGS[G.meta.id] ?? [];
+
 export const GAMES = Object.fromEntries(LIST.map((G) => [G.meta.id, G]));
 export const CATALOG = LIST.map((G) => G.meta);
 export const CATALOG_BY_ID = Object.fromEntries(CATALOG.map((m) => [m.id, m]));

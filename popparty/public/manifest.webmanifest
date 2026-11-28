@@ -1,0 +1,9 @@
+{
+  "name": "Pop Party — Manette",
+  "short_name": "Pop Party",
+  "start_url": "/play",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#0a0a1f",
+  "theme_color": "#0a0a1f"
+}

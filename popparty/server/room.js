@@ -23,6 +23,7 @@ export class Room {
     this.mode = 'lobby'; // lobby | intro | game | podium
     this.selected = 'quiz';
     this.length = 'normal';
+    this.adult = false; // mode 18+ (jeux marqués adult:true)
     this.game = null;
     this.gameId = null;
     this.introEnds = 0;
@@ -212,6 +213,12 @@ export class Room {
           this.push();
         }
         return;
+      case 'lobby:adult':
+        if (admin && this.mode === 'lobby') {
+          this.adult = !!msg.v;
+          this.push();
+        }
+        return;
       case 'lobby:length':
         if (admin && this.mode === 'lobby' && LENGTHS[msg.v]) {
           this.length = msg.v;
@@ -261,8 +268,11 @@ export class Room {
     const meta = CATALOG_BY_ID[this.selected];
     const parts = [...this.players.values()].filter((p) => p.connected);
     if (!meta) return;
+    if (meta.adult && !this.adult) {
+      this.toastAll(`${meta.name} est un jeu 18+ : active le mode 18+ dans le menu.`);
+      return;
+    }
     if (parts.length < meta.min) {
-      this.toast(null, `${meta.name} : il faut au moins ${meta.min} joueurs.`);
       this.toastAll(`${meta.name} : il faut au moins ${meta.min} joueurs.`);
       return;
     }
@@ -285,7 +295,7 @@ export class Room {
     clearTimeout(this.phase);
     const Cls = GAMES[this.gameId];
     const parts = (this.participants ?? []).filter((p) => this.players.has(p.id));
-    this.game = new Cls(this, parts, { factor: LENGTHS[this.length] });
+    this.game = new Cls(this, parts, { factor: LENGTHS[this.length], adult: this.adult });
     this.mode = 'game';
     this.played++;
     this.safe(() => this.game.start());
@@ -377,7 +387,7 @@ export class Room {
       case 'lobby':
         return {
           mode: 'lobby',
-          view: { selected: this.selected, length: this.length, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
+          view: { selected: this.selected, length: this.length, adult: this.adult, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
         };
       case 'intro':
         return { mode: 'intro', game: this.gameId, view: { deadline: this.introEnds, vip: p?.id === this.vipId } };

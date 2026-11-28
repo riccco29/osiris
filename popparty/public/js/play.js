@@ -267,24 +267,29 @@ function renderLobby() {
   const sel = S.byId[v.selected];
   let html;
   if (isVip) {
-    const ok = sel && n >= sel.min && n <= sel.max;
-    const list = S.catalog
+    const ok = sel && n >= sel.min && n <= sel.max && (!sel.adult || v.adult);
+    const f = S.filter ?? 'all';
+    const FILTERS = [['all', 'Tous'], ['duo', '👫 À 2'], ['cartes', '🃏 Cartes'], ['plateau', '♟️ Plateau'], ['course', '🏁 Course'], ['strategie', '🧩 Stratégie'], ['cuisine', '🍳 Cuisine'], ['reflexion', '🧠 Réflexion'], ['drole', '😂 Drôle'], ['adulte', '🔞 18+'], ['action', '⚡ Action'], ['quiz', '❓ Quiz'], ['equipe', '👥 Équipes']];
+    const shown = S.catalog.filter((g) => f === 'all' || (f === 'duo' ? g.min <= 2 && g.max >= 2 : f === 'adulte' ? g.adult : g.tags?.includes(f)));
+    const list = shown
       .map((g) => {
         const off = n < g.min || n > g.max;
         return `<button class="grow-btn ${g.id === v.selected ? 'sel' : ''} ${off ? 'off' : ''}" style="--c:${g.color}" data-id="${g.id}">
-          <span class="em">${g.emoji}</span><span class="grow"><b>${esc(g.name)}</b><small>${esc(g.tagline)}</small></span>
+          <span class="em">${g.emoji}</span><span class="grow"><b>${esc(g.name)}${g.adult ? ' 🔞' : ''}</b><small>${esc(g.tagline)}</small></span>
           <span class="pill">${g.min === g.max ? g.min : `${g.min}-${g.max}`} 👥</span></button>`;
       })
-      .join('');
+      .join('') || '<div class="card tc sub">Aucun jeu dans cette catégorie</div>';
     html = `<div class="card tc" style="border-color:var(--yel)"><b>👑 Tu es le VIP</b> — choisis le jeu et lance la partie<div class="sub">${n} joueur${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}</div></div>
+      <div class="chips" id="chips">${FILTERS.map(([k, label]) => `<button data-f="${k}" class="${f === k ? 'sel' : ''}">${label}</button>`).join('')}</div>
       <div class="glist">${list}</div>
       <div><div class="sub" style="margin-bottom:.3rem">Durée de la partie</div>${lengthSeg()}</div>
+      <button class="switch ${v.adult ? 'on' : ''}" id="adult"><span>🔞 Mode 18+ (humour adulte)</span><i></i></button>
       <div class="col gap1"><div class="sub">Joueurs</div><div class="row wrap gap1">${S.players
         .map((x) => `<span class="chip" style="--c:${x.color}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.id !== S.vip ? `<button class="kick" data-id="${x.id}" style="background:none;border:0;font-size:1rem">✕</button>` : ''}</span>`)
         .join('')}</div></div>
       ${reactsHTML()}
       <div style="position:sticky;bottom:0;padding:.6rem 0;background:linear-gradient(0deg,var(--bg) 60%,transparent)">
-        <button class="btn block xl ${ok ? '' : 'dis'}" id="start" style="--c:var(--teal)">${ok ? `▶ Lancer ${esc(sel.name)}` : sel ? `${esc(sel.name)} : ${sel.min}${sel.max !== sel.min ? '–' + sel.max : ''} joueurs requis` : 'Choisis un jeu'}</button></div>`;
+        <button class="btn block xl ${ok ? '' : 'dis'}" id="start" style="--c:var(--teal)">${ok ? `▶ Lancer ${esc(sel.name)}` : sel && sel.adult && !v.adult ? '🔞 Active le mode 18+' : sel ? `${esc(sel.name)} :${sel.min}${sel.max !== sel.min ? '–' + sel.max : ''} joueurs requis` : 'Choisis un jeu'}</button></div>`;
   } else {
     const vp = S.pmap[S.vip];
     html = `<div class="waitbox" style="margin:1rem auto 0">
@@ -300,6 +305,8 @@ function renderLobby() {
   if (setHTML(main, html)) {
     bindReacts();
     $$('.grow-btn').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:select', game: b.dataset.id })));
+    $$('#chips button').forEach((b) => b.addEventListener('click', () => { S.filter = b.dataset.f; main._html = null; renderLobby(); }));
+    $('#adult')?.addEventListener('click', () => link.send({ t: 'lobby:adult', v: !S.lobbyView?.adult }));
     $$('#seglen button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:length', v: b.dataset.v })));
     $$('.kick').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:kick', id: b.dataset.id })));
     $('#start')?.addEventListener('click', () => { sfx.unlock(); link.send({ t: 'lobby:start' }); });

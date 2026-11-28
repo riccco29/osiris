@@ -27,7 +27,7 @@ app.innerHTML = `
       <span class="logo">🎉 POP PARTY</span>
       <span class="gname" id="gname"></span>
       <span class="row"><span class="pill" id="sndhint">🔈 Clique ou appuie sur une touche pour activer le son</span><span class="rc" id="rc"></span>
-        <span class="tools"><button id="bsnd" title="Son (M)">🔊</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
+        <span class="tools"><button id="bhelp" title="Aide diffusion (H)">❓</button><button id="bsnd" title="Son (M)">🔊</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
     </div>
     <div class="stage" id="stage"></div>
   </div>`;
@@ -201,9 +201,10 @@ function renderLobby() {
   const cards = S.catalog
     .map((g) => {
       const off = n > 0 && (n < g.min || n > g.max);
-      return `<div class="gcard ${g.id === sel.id ? 'sel' : ''} ${off ? 'off' : ''}" style="--c:${g.color}" data-id="${g.id}">
-        <div class="em">${g.emoji}</div><div class="nm">${esc(g.name)}</div>
-        <div class="pl">${g.min === g.max ? g.min : `${g.min}–${g.max}`} joueurs</div></div>`;
+      const lock = g.adult && !S.lobbyView?.adult;
+      return `<div class="gcard ${g.id === sel.id ? 'sel' : ''} ${off ? 'off' : ''} ${lock ? 'lock' : ''}" style="--c:${g.color}" data-id="${g.id}">
+        ${g.adult ? '<span class="ad">🔞</span>' : ''}<div class="em">${g.emoji}</div><div class="nm">${esc(g.name)}</div>
+        <div class="pl">${g.min === g.max ? g.min : `${g.min}–${g.max}`} 👥</div></div>`;
     })
     .join('');
   const vipP = S.pmap[S.vip];
@@ -229,7 +230,7 @@ function renderLobby() {
             <div class="row gap2"><span style="font-size:3.4rem">${sel.emoji}</span>
               <div class="grow"><div class="h2">${esc(sel.name)}</div><div class="sub" style="font-size:1.15rem">${esc(sel.tagline)}</div></div>
               <div class="col" style="align-items:flex-end;gap:.3rem">
-                <span class="pill">👥 ${sel.min === sel.max ? sel.min : `${sel.min} à ${sel.max}`} joueurs</span>
+                <span class="pill">👥 ${sel.min === sel.max ? sel.min : `${sel.min} à ${sel.max}`} joueurs</span>${sel.adult ? `<span class="pill">🔞 ${S.lobbyView?.adult ? 'mode 18+ activé' : 'active le mode 18+'}</span>` : ''}
                 <span class="pill">⏱ ${esc(sel.duration)}</span></div></div>
             <div style="margin-top:.6rem;font-size:1.1rem;font-weight:700;opacity:.9">${esc(sel.desc)}</div>
           </div>
@@ -328,20 +329,37 @@ const unlock = () => { sfx.unlock(); $('#sndhint')?.remove(); };
 window.addEventListener('pointerdown', unlock);
 window.addEventListener('keydown', (e) => {
   unlock();
-  if (e.key === 'f' || e.key === 'F') toggleFs();
+  if (e.key === 'h' || e.key === 'H' || e.key === '?') toggleHelp();
+  else if (e.key === 'f' || e.key === 'F') toggleFs();
   else if (e.key === 'm' || e.key === 'M') toggleMute();
   else if (S.mode === 'lobby') {
     const ids = S.catalog.map((g) => g.id);
     let i = ids.indexOf(S.selected);
     if (e.key === 'ArrowRight') i++;
     else if (e.key === 'ArrowLeft') i--;
-    else if (e.key === 'ArrowDown') i += 5;
-    else if (e.key === 'ArrowUp') i -= 5;
+    else if (e.key === 'ArrowDown') i += 8;
+    else if (e.key === 'ArrowUp') i -= 8;
     else if (e.key === 'Enter') return link.send({ t: 'lobby:start' });
     else return;
     link.send({ t: 'lobby:select', game: ids[(i + ids.length) % ids.length] });
   } else if (e.key === 'Escape') link.send({ t: 'game:quit' });
 });
+function toggleHelp() {
+  const ex = $('#helpov');
+  if (ex) return ex.remove();
+  const d = document.createElement('div');
+  d.id = 'helpov';
+  d.className = 'help-ov';
+  d.innerHTML = `<div class="card"><div class="h1">📺 Afficher le jeu sur la TV</div>
+    <h3>1. Navigateur de la TV (le plus simple)</h3><div>Ouvre l'adresse <b>${esc(location.origin.replace('localhost', S.info.lan?.[0] ?? 'localhost'))}/tv</b> dans le navigateur de la smart TV.</div>
+    <h3>2. Câble HDMI</h3><div>Branche l'ordinateur à la TV, étends l'écran, ouvre cette page et appuie sur <b>F</b> (plein écran).</div>
+    <h3>3. Chromecast / Google TV</h3><div>Dans Chrome : menu ⋮ → <b>Enregistrer, partager et caster</b> → <b>Caster…</b> → choisis la TV (onglet).</div>
+    <h3>4. AirPlay (Apple TV, TV compatible)</h3><div>Mac : Centre de contrôle → <b>Recopie de l'écran</b>.</div>
+    <h3>5. Windows sans fil (Miracast)</h3><div>Touches <b>Windows + K</b> → choisis la TV.</div>
+    <div class="sub" style="margin-top:1rem">Les téléphones (Android et iPhone) se connectent en scannant le QR code — même Wi-Fi que l'ordinateur. Appuie sur H pour fermer cette aide.</div></div>`;
+  d.addEventListener('click', () => d.remove());
+  document.body.appendChild(d);
+}
 function toggleFs() {
   if (document.fullscreenElement) document.exitFullscreen();
   else document.documentElement.requestFullscreen?.().catch(() => {});
@@ -351,6 +369,7 @@ function toggleMute() {
   $('#bsnd').textContent = sfx.muted ? '🔇' : '🔊';
 }
 $('#bfs').addEventListener('click', toggleFs);
+$('#bhelp').addEventListener('click', toggleHelp);
 $('#bsnd').addEventListener('click', toggleMute);
 $('#bsnd').textContent = sfx.muted ? '🔇' : '🔊';
 

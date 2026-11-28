@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { exec } from 'node:child_process';
 import { WebSocketServer } from 'ws';
 import QRCode from 'qrcode';
 import { Room } from './room.js';
@@ -192,6 +193,12 @@ server.listen(PORT, '0.0.0.0', () => {
   console.log(`      http://localhost:${PORT}/tv`);
   for (const ip of lan) console.log(`      http://${ip}:${PORT}/tv`);
   console.log(`\n  📱  Les joueurs scannent le QR code affiché sur la TV.\n`);
+  if (process.env.OPEN_TV) {
+    // Ouvre l'écran TV dans le navigateur par défaut (lanceurs en un clic).
+    const url = `http://localhost:${PORT}/tv`;
+    const cmd = process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`;
+    exec(cmd, () => {});
+  }
 });
 
 export { server, mgr };
