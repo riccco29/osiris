@@ -7,6 +7,11 @@ const PODIUM_MS = 45000;
 const GAINS = [10, 7, 5, 3];
 const LENGTHS = { court: 0.6, normal: 1, long: 1.5 };
 
+const BOT_NAMES = [['Robo Zip', '🤖', '#9aa5b1'], ['Robo Bip', '👾', '#7bd88f'], ['Robo Bop', '🦾', '#f4a261'], ['Robo Zap', '🛸', '#c77dff']];
+function makeBots(n) {
+  return Array.from({ length: n }, (_, i) => ({ id: `bot${i + 1}`, name: BOT_NAMES[i][0], avatar: BOT_NAMES[i][1], color: BOT_NAMES[i][2], connected: true, bot: true, points: 0, ws: null }));
+}
+
 function send(ws, obj) {
   if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
 }
@@ -24,6 +29,8 @@ export class Room {
     this.selected = 'quiz';
     this.length = 'normal';
     this.adult = false; // mode 18+ (jeux marqués adult:true)
+    this.botCount = 0; // robots ajoutés aux jeux qui les acceptent
+    this.bots = [];
     this.game = null;
     this.gameId = null;
     this.introEnds = 0;
@@ -213,6 +220,12 @@ export class Room {
           this.push();
         }
         return;
+      case 'lobby:bots':
+        if (admin && this.mode === 'lobby') {
+          this.botCount = Math.max(0, Math.min(3, Number(msg.v) || 0));
+          this.push();
+        }
+        return;
       case 'lobby:adult':
         if (admin && this.mode === 'lobby') {
           this.adult = !!msg.v;
@@ -272,6 +285,23 @@ export class Room {
       this.toastAll(`${meta.name} est un jeu 18+ : active le mode 18+ dans le menu.`);
       return;
     }
+    if (meta.bots) {
+      // Jeux « à deux » : des robots complètent si besoin (ou si le VIP en a demandé).
+      if (parts.length < 1) return;
+      const want = Math.max(this.botCount, meta.min - parts.length, 0);
+      const n = Math.max(0, Math.min(want, meta.max - parts.length));
+      this.bots = makeBots(n);
+      this.participants = [...parts, ...this.bots];
+      this.mode = 'intro';
+      this.gameId = meta.id;
+      this.introEnds = Date.now() + INTRO_MS;
+      clearTimeout(this.phase);
+      this.phase = setTimeout(() => this.beginGame(), INTRO_MS);
+      this.rosterDirty = true;
+      this.push();
+      return;
+    }
+    this.bots = [];
     if (parts.length < meta.min) {
       this.toastAll(`${meta.name} : il faut au moins ${meta.min} joueurs.`);
       return;
@@ -294,7 +324,7 @@ export class Room {
     if (this.mode !== 'intro') return;
     clearTimeout(this.phase);
     const Cls = GAMES[this.gameId];
-    const parts = (this.participants ?? []).filter((p) => this.players.has(p.id));
+    const parts = (this.participants ?? []).filter((p) => p.bot || this.players.has(p.id));
     this.game = new Cls(this, parts, { factor: LENGTHS[this.length], adult: this.adult });
     this.mode = 'game';
     this.played++;
@@ -335,6 +365,7 @@ export class Room {
     }
     this.mode = 'lobby';
     this.podium = null;
+    this.bots = [];
     this.rosterDirty = true;
     this.push();
   }
@@ -370,14 +401,10 @@ export class Room {
       code: this.code,
       vip: this.vipId,
       mode: this.mode,
-      players: [...this.players.values()].map((p) => ({
-        id: p.id,
-        name: p.name,
-        avatar: p.avatar,
-        color: p.color,
-        connected: p.connected,
-        points: p.points,
-      })),
+      players: [
+        ...[...this.players.values()].map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, color: p.color, connected: p.connected, points: p.points })),
+        ...(this.mode === 'lobby' ? [] : this.bots.map((b) => ({ id: b.id, name: b.name, avatar: b.avatar, color: b.color, connected: true, points: 0, bot: true }))),
+      ],
     };
   }
 
@@ -387,7 +414,7 @@ export class Room {
       case 'lobby':
         return {
           mode: 'lobby',
-          view: { selected: this.selected, length: this.length, adult: this.adult, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
+          view: { selected: this.selected, length: this.length, adult: this.adult, bots: this.botCount, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
         };
       case 'intro':
         return { mode: 'intro', game: this.gameId, view: { deadline: this.introEnds, vip: p?.id === this.vipId } };

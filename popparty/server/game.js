@@ -57,6 +57,18 @@ export class Game {
   onDestroy() {}
 
   // ---- Utilitaires --------------------------------------------------------
+  /** Robot ? (joueur virtuel géré par le serveur) */
+  isBot(p) {
+    return !!(typeof p === 'string' ? this.player(p) : p)?.bot;
+  }
+  get humans() {
+    return this.players.filter((p) => !p.bot);
+  }
+  /** Fait « réfléchir » un robot : exécute fn après un délai humain. */
+  botThink(fn, min = 800, max = 1800) {
+    return this.after(min + Math.random() * (max - min), fn);
+  }
+
   get ids() {
     return this.players.map((p) => p.id);
   }

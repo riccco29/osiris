@@ -200,11 +200,11 @@ function renderLobby() {
   const ranked = [...S.players].sort((a, b) => b.points - a.points);
   const cards = S.catalog
     .map((g) => {
-      const off = n > 0 && (n < g.min || n > g.max);
+      const off = n > 0 && (g.bots ? n > g.max : n < g.min || n > g.max);
       const lock = g.adult && !S.lobbyView?.adult;
       return `<div class="gcard ${g.id === sel.id ? 'sel' : ''} ${off ? 'off' : ''} ${lock ? 'lock' : ''}" style="--c:${g.color}" data-id="${g.id}">
         ${g.adult ? '<span class="ad">🔞</span>' : ''}<div class="em">${g.emoji}</div><div class="nm">${esc(g.name)}</div>
-        <div class="pl">${g.min === g.max ? g.min : `${g.min}–${g.max}`} 👥</div></div>`;
+        <div class="pl">${g.bots ? '🤖 ' : ''}${g.min === g.max ? g.min : `${g.min}–${g.max}`} 👥</div></div>`;
     })
     .join('');
   const vipP = S.pmap[S.vip];

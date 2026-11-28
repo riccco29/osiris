@@ -22,6 +22,7 @@ export default class Cheat extends Game {
     color: '#ff9f1c',
     duration: '7 min',
     tags: ['cartes', 'duo', 'drole'],
+    bots: true,
   };
 
   start() {
@@ -58,12 +59,43 @@ export default class Cheat extends Game {
     this.t0 = Date.now();
     this.deadline = this.t0 + TURN_MS;
     this.cancel(this.timer);
+    if (this.cur.bot) this.botThink(() => this.botTurn(), 1200, 2600);
     this.timer = this.after(TURN_MS, () => {
       // Temps écoulé : on pose une carte au hasard.
       const h = this.hands[this.cur.id];
       this.doPlay(this.cur, [Math.floor(Math.random() * h.length)]);
     });
     this.upd();
+  }
+
+  /** Robot : annonce honnêtement si possible, sinon bluffe. */
+  botTurn() {
+    const p = this.cur;
+    if (!p.bot || this.phase !== 'play') return;
+    const h = this.hands[p.id];
+    const good = h.map((c, i) => i).filter((i) => h[i].r === this.rank);
+    let idx;
+    if (good.length) {
+      idx = good.slice(0, 4);
+      if (idx.length < 4 && h.length > idx.length && Math.random() < 0.3) idx.push(h.map((c, i) => i).filter((i) => !idx.includes(i))[0]);
+    } else {
+      const n = 1 + Math.floor(Math.random() * 2);
+      idx = h.map((c, i) => i).sort(() => Math.random() - 0.5).slice(0, Math.min(n, h.length));
+    }
+    this.doPlay(p, idx);
+  }
+
+  botChallenge() {
+    for (const b of this.players.filter((x) => x.bot && x.id !== this.last.id)) {
+      this.botThink(() => {
+        if (this.phase !== 'challenge') return;
+        const own = this.hands[b.id].filter((c) => c.r === this.last.rank).length;
+        const n = this.last.cards.length;
+        const certain = n + own > 4;
+        const prob = certain ? 1 : Math.min(0.7, 0.1 + 0.13 * (n - 1) + this.pile.length * 0.01);
+        if (Math.random() < prob) this.onAct(b, { a: 'liar' });
+      }, 1500, 5000);
+    }
   }
 
   onAct(p, msg) {
@@ -86,6 +118,7 @@ export default class Cheat extends Game {
     this.deadline = this.t0 + CHALLENGE_MS;
     this.cancel(this.timer);
     this.timer = this.after(CHALLENGE_MS, () => this.afterChallenge(false));
+    this.botChallenge();
     this.upd();
   }
 

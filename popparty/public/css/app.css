@@ -204,3 +204,7 @@ textarea.txt { resize: none; min-height: 6rem; }
 .help-ov { position: fixed; inset: 0; z-index: 80; background: #05051cf2; display: flex; align-items: center; justify-content: center; padding: 3rem; }
 .help-ov .card { max-width: 70rem; background: #14143c; }
 .help-ov h3 { margin: 0.8rem 0 0.2rem; color: var(--yel); }
+
+/* le menu VIP peut dépasser la hauteur : on empêche l'écrasement des blocs */
+.phmain > * { flex-shrink: 0; }
+.phmain > .grow, .phmain > #gphone { flex-shrink: 1; }

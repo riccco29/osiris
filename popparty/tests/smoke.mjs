@@ -50,8 +50,8 @@ function fuzzPayload() {
   return o;
 }
 
-async function testGame(meta) {
-  const n = Math.min(Math.max(meta.min, 4), meta.max);
+async function testGame(meta, solo = false) {
+  const n = solo ? 1 : Math.min(Math.max(meta.min, 4), meta.max);
   const tv = client();
   await tv.open;
   tv.send({ t: 'tv' });
@@ -68,6 +68,7 @@ async function testGame(meta) {
   await sleep(250);
   if (ps.some((p) => !p.hello)) throw new Error('un joueur n’a pas pu rejoindre');
   const vip = ps[0];
+  vip.send({ t: 'lobby:adult', v: true });
   vip.send({ t: 'lobby:select', game: meta.id });
   vip.send({ t: 'lobby:length', v: 'court' });
   await sleep(100);
@@ -87,7 +88,7 @@ async function testGame(meta) {
   // Le bombardement dépasse volontairement la limite anti-flood (120 msg/s) : on laisse la fenêtre se réinitialiser.
   await sleep(1100);
   // Un joueur se déconnecte puis revient (reconnexion par jeton).
-  const victim = ps[1];
+  const victim = ps[1] ?? ps[0];
   const token = victim.hello.token;
   victim.ws.close();
   await sleep(150);
@@ -98,7 +99,7 @@ async function testGame(meta) {
   if (!back.hello || back.hello.id !== victim.hello.id) throw new Error('reconnexion impossible');
   if (back.last?.mode !== 'game') throw new Error(`mode après reconnexion = ${back.last?.mode}`);
   // Retour au menu
-  vip.send({ t: 'game:quit' });
+  (solo ? back : vip).send({ t: 'game:quit' });
   await sleep(200);
   if (tv.last?.mode !== 'lobby') throw new Error(`pas de retour au menu (${tv.last?.mode})`);
   for (const c of [tv, back, ...ps]) c.ws.close();
@@ -116,16 +117,17 @@ for (const m of meta) {
   if (ids.has(m.id)) failures.push(`id en double : ${m.id}`);
   ids.add(m.id);
 }
-if (meta.length !== 20) failures.push(`le catalogue contient ${meta.length} jeux (attendu : 20)`);
+if (meta.length !== 40) failures.push(`le catalogue contient ${meta.length} jeux (attendu : 40)`);
 
+// Chaque jeu est testé avec plusieurs joueurs ; les jeux à robots le sont aussi avec UN seul humain (le reste en robots).
+const jobs = meta.flatMap((m) => [[m, false], ...(m.bots ? [[m, true]] : [])]);
 const results = await Promise.all(
-  meta.map(async (m) => {
-    gameErrors = gameErrors; // les erreurs sont globales ; on les attribue en fin de test
+  jobs.map(async ([m, solo]) => {
     try {
-      await testGame(m);
-      return [m, null];
+      await testGame(m, solo);
+      return [{ ...m, name: solo ? `${m.name} (solo + robots)` : m.name }, null];
     } catch (e) {
-      return [m, e];
+      return [{ ...m, name: solo ? `${m.name} (solo + robots)` : m.name }, e];
     }
   }),
 );

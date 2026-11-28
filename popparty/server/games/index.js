@@ -18,6 +18,26 @@ import Bomb from './bomb.js';
 import Tug from './tug.js';
 import Mole from './mole.js';
 import Simon from './simon.js';
+import Kolor from './kolor.js';
+import Cheat from './cheat.js';
+import Oie from './oie.js';
+import Checkers from './checkers.js';
+import Uttt from './uttt.js';
+import Naval from './naval.js';
+import Ludo from './ludo.js';
+import Race from './race.js';
+import Drag from './drag.js';
+import Artillery from './artillery.js';
+import Hockey from './hockey.js';
+import Darts from './darts.js';
+import Burger from './burger.js';
+import Cooking from './cooking.js';
+import Mastermind from './mastermind.js';
+import Maze from './maze.js';
+import Blackjack from './blackjack.js';
+import TruthDare from './truthdare.js';
+import Never from './never.js';
+import Compat from './compat.js';
 
 // Ordre = ordre d'affichage dans le menu (grille de 5 colonnes × 4 lignes).
 const LIST = [
@@ -25,6 +45,11 @@ const LIST = [
   Brain, Draw, Wolf, Spy, Liar,
   Likely, Code, C4, Tron, Tank,
   Pong, Bomb, Tug, Mole, Simon,
+  // Jeux à deux (des robots complètent si besoin)
+  Kolor, Cheat, Oie, Checkers, Uttt, Naval, Ludo,
+  Race, Drag, Artillery, Hockey, Darts,
+  Burger, Cooking, Mastermind, Maze, Blackjack,
+  TruthDare, Never, Compat,
 ];
 
 // Catégories des 20 premiers jeux (les nouveaux jeux déclarent leurs tags dans leur propre meta).

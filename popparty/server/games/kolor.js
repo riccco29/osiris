@@ -39,6 +39,7 @@ export default class Kolor extends Game {
     color: '#e63946',
     duration: '6 min',
     tags: ['cartes', 'duo'],
+    bots: true,
   };
 
   start() {
@@ -88,7 +89,27 @@ export default class Kolor extends Game {
     this.t0 = Date.now();
     this.deadline = this.t0 + TURN_MS;
     this.timer = this.after(TURN_MS, () => this.autoPlay());
+    if (this.cur.bot) this.botThink(() => this.botMove(), 900, 1900);
     this.upd();
+  }
+
+  bestColor(h) {
+    const counts = {};
+    for (const c of h) if (c.c !== 'w') counts[c.c] = (counts[c.c] ?? 0) + 1;
+    return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? COLORS[rnd(4)];
+  }
+
+  /** Robot : joue une carte (les non-jokers d'abord), sinon pioche. */
+  botMove() {
+    const p = this.cur;
+    if (!p?.bot || this.over || this.phase === 'over') return;
+    const h = this.hands[p.id];
+    if (this.phase === 'drawn') return this.play(p, this.drawnIdx, this.bestColor(h));
+    const opts = h.map((c, i) => i).filter((i) => this.playable(h[i]));
+    if (!opts.length) return this.onAct(p, { a: 'draw' });
+    opts.sort((a, b) => (h[a].c === 'w') - (h[b].c === 'w') || (/^\d$/.test(h[a].v) ? 1 : 0) - (/^\d$/.test(h[b].v) ? 1 : 0));
+    const i = opts[0];
+    this.play(p, i, this.bestColor(h.filter((_, k) => k !== i)));
   }
 
   playable(card) {
@@ -197,7 +218,13 @@ export default class Kolor extends Game {
     }
     if (h.length === 0) return this.end(p);
     if (h.length === 1) {
-      this.callWin = { id: p.id, called: false };
+      this.callWin = { id: p.id, called: p.bot ? Math.random() < 0.8 : false };
+      if (!p.bot) {
+        // Un robot peut surprendre un humain qui oublie de crier KOLOR.
+        for (const b of this.players.filter((x) => x.bot)) {
+          if (Math.random() < 0.65) this.after(1300 + Math.random() * 1200, () => this.onAct(b, { a: 'catch' }));
+        }
+      }
       this.after(CALL_MS, () => {
         if (this.callWin?.id === p.id) {
           this.callWin = null;

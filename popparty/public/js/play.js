@@ -267,13 +267,13 @@ function renderLobby() {
   const sel = S.byId[v.selected];
   let html;
   if (isVip) {
-    const ok = sel && n >= sel.min && n <= sel.max && (!sel.adult || v.adult);
+    const ok = sel && (sel.bots ? n >= 1 && n <= sel.max : n >= sel.min && n <= sel.max) && (!sel.adult || v.adult);
     const f = S.filter ?? 'all';
     const FILTERS = [['all', 'Tous'], ['duo', '👫 À 2'], ['cartes', '🃏 Cartes'], ['plateau', '♟️ Plateau'], ['course', '🏁 Course'], ['strategie', '🧩 Stratégie'], ['cuisine', '🍳 Cuisine'], ['reflexion', '🧠 Réflexion'], ['drole', '😂 Drôle'], ['adulte', '🔞 18+'], ['action', '⚡ Action'], ['quiz', '❓ Quiz'], ['equipe', '👥 Équipes']];
     const shown = S.catalog.filter((g) => f === 'all' || (f === 'duo' ? g.min <= 2 && g.max >= 2 : f === 'adulte' ? g.adult : g.tags?.includes(f)));
     const list = shown
       .map((g) => {
-        const off = n < g.min || n > g.max;
+        const off = g.bots ? n > g.max : n < g.min || n > g.max;
         return `<button class="grow-btn ${g.id === v.selected ? 'sel' : ''} ${off ? 'off' : ''}" style="--c:${g.color}" data-id="${g.id}">
           <span class="em">${g.emoji}</span><span class="grow"><b>${esc(g.name)}${g.adult ? ' 🔞' : ''}</b><small>${esc(g.tagline)}</small></span>
           <span class="pill">${g.min === g.max ? g.min : `${g.min}-${g.max}`} 👥</span></button>`;
@@ -283,6 +283,7 @@ function renderLobby() {
       <div class="chips" id="chips">${FILTERS.map(([k, label]) => `<button data-f="${k}" class="${f === k ? 'sel' : ''}">${label}</button>`).join('')}</div>
       <div class="glist">${list}</div>
       <div><div class="sub" style="margin-bottom:.3rem">Durée de la partie</div>${lengthSeg()}</div>
+      ${sel?.bots ? `<div><div class="sub" style="margin-bottom:.3rem">🤖 Robots en plus (complètent automatiquement à 2)</div><div class="seg" id="segbots">${[0, 1, 2, 3].map((k) => `<button data-v="${k}" class="${(v.bots ?? 0) === k ? 'sel' : ''}">${k}</button>`).join('')}</div></div>` : ''}
       <button class="switch ${v.adult ? 'on' : ''}" id="adult"><span>🔞 Mode 18+ (humour adulte)</span><i></i></button>
       <div class="col gap1"><div class="sub">Joueurs</div><div class="row wrap gap1">${S.players
         .map((x) => `<span class="chip" style="--c:${x.color}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.id !== S.vip ? `<button class="kick" data-id="${x.id}" style="background:none;border:0;font-size:1rem">✕</button>` : ''}</span>`)
@@ -307,6 +308,7 @@ function renderLobby() {
     $$('.grow-btn').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:select', game: b.dataset.id })));
     $$('#chips button').forEach((b) => b.addEventListener('click', () => { S.filter = b.dataset.f; main._html = null; renderLobby(); }));
     $('#adult')?.addEventListener('click', () => link.send({ t: 'lobby:adult', v: !S.lobbyView?.adult }));
+    $$('#segbots button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:bots', v: Number(b.dataset.v) })));
     $$('#seglen button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:length', v: b.dataset.v })));
     $$('.kick').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:kick', id: b.dataset.id })));
     $('#start')?.addEventListener('click', () => { sfx.unlock(); link.send({ t: 'lobby:start' }); });

@@ -1,74 +1,103 @@
 # 🎉 Pop Party
 
-**20 mini-jeux multijoueurs : la TV affiche, les téléphones sont les manettes.**
-Aucune application à installer, aucun compte : on ouvre une page web, on scanne un QR code, on joue.
+**40 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
+Prévu pour jouer **à deux** (avec des **robots** qui complètent s'il faut plus de joueurs, ou si tu es seul), jusqu'à 12 joueurs pour les jeux de groupe.
+Tout tourne **en local sur ton ordinateur** : aucune application à installer, aucun compte, aucune connexion Internet nécessaire.
 
 ```
    📺 TV / PC (écran partagé)            📱 Téléphones (manettes privées)
    ┌─────────────────────────┐           ┌────────────┐ ┌────────────┐
-   │  QR code + code salon   │  ◄─ WS ─► │  Alice 👑  │ │   Bob      │ …
+   │  QR code + code salon   │  ◄─ WS ─► │  Android   │ │  iPhone    │ …
    │  jeu en cours, scores   │           │  boutons   │ │  joystick  │
    └─────────────────────────┘           └────────────┘ └────────────┘
                     ▲
-                    └── serveur Node.js (salons, règles, scores) ──┘
+                    └── serveur Node.js sur ton ordinateur (salons, règles, robots) ──┘
 ```
 
-## Démarrage rapide
+## Démarrage en un clic
 
-```bash
-cd popparty
-npm install
-npm start
-```
+Il faut [Node.js](https://nodejs.org) (version 18 ou plus). Ensuite :
 
-Le terminal affiche les adresses à ouvrir :
+| Ton ordinateur | Lance |
+|---|---|
+| **Windows** | double-clic sur `start.bat` |
+| **Mac** | double-clic sur `start.command` (la 1ʳᵉ fois : clic droit › Ouvrir) |
+| **Linux** | `./start.sh` |
+| Autre | `npm install` puis `npm start` |
 
-1. **Sur la TV** (navigateur de la smart TV, ou PC/Mac relié en HDMI, ou onglet casté avec Chromecast/AirPlay) :
-   `http://<ip-du-serveur>:3000/tv`
-2. **Sur chaque téléphone** : scanner le **QR code** affiché sur la TV (ou aller sur `http://<ip>:3000/play` et saisir le code à 4 lettres).
-3. Le **premier joueur connecté devient le 👑 VIP** : il choisit le jeu, la durée (court / normal / long) et lance la partie depuis son téléphone.
+Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** dans ton navigateur. Les téléphones n'ont qu'à **scanner le QR code** (même Wi-Fi que l'ordinateur).
 
-> Tout le monde doit être sur le **même réseau Wi-Fi**. Si les téléphones n'arrivent pas à se connecter, vérifier que le Wi-Fi n'est pas en « isolation des clients » (réseau invité) et que le pare-feu autorise le port 3000.
+1. Le premier joueur connecté devient le 👑 **VIP** : il choisit le jeu (filtres par catégorie), la durée (court / normal / long), le nombre de robots et lance la partie depuis son téléphone.
+2. Sur la TV, la touche **H** affiche l'aide de diffusion, **F** passe en plein écran, **M** coupe le son.
 
-Touches sur la TV : `F` plein écran · `M` couper le son · flèches + `Entrée` pour choisir/lancer un jeu · `Échap` pour quitter la partie.
+> Si les téléphones n'arrivent pas à se connecter : vérifie que tout le monde est sur le même Wi-Fi (pas de réseau « invité » isolé) et que le pare-feu autorise le port 3000.
 
-## Les 20 jeux
+## Afficher le jeu sur la TV (au choix)
+
+- **Navigateur de la smart TV** : ouvre `http://<ip-de-l-ordinateur>:3000/tv`.
+- **Câble HDMI** : branche l'ordinateur, étends l'écran, ouvre la page TV et appuie sur `F`.
+- **Chromecast / Google TV** : Chrome › menu ⋮ › *Enregistrer, partager et caster* › *Caster…* (onglet).
+- **AirPlay** (Apple TV) : Mac › Centre de contrôle › *Recopie de l'écran*.
+- **Windows sans fil (Miracast)** : touches `Windows + K`.
+
+## Les 40 jeux
+
+🤖 = jouable seul ou à deux humains : des robots complètent automatiquement (réglable : 0 à 3 robots en plus).
 
 | | Jeu | Joueurs | Principe |
 |---|---|---|---|
-| 🧠 | **Quiz Éclair** | 1–12 | QCM de culture générale, points à la vitesse, bonus de série |
-| 🎯 | **Le Juste Chiffre** | 2–12 | Estime un nombre : le plus proche gagne |
-| 🎭 | **Le Faussaire** | 3–12 | Invente de fausses réponses, trouve la vraie (façon Fibbage) |
-| 😂 | **Punchline** | 3–12 | Duels de réponses drôles, le public vote (façon Quiplash) |
-| ✏️ | **Petit Bac** | 2–12 | Une lettre, 5 catégories, validation par les joueurs |
-| ⚡ | **Cerveau Turbo** | 1–12 | Calcul mental, effet Stroop, comptage, suites logiques |
-| 🎨 | **Dessine & Devine** | 2–12 | Dessin au doigt diffusé en direct sur la TV |
-| 🐺 | **Loup-Garou** | 4–12 | Déduction sociale : loups, voyante, sorcière, chasseur |
-| 🕵️ | **L'Imposteur** | 3–12 | Un mot proche (ou aucun mot !) : démasque l'intrus |
-| 🎲 | **Dés Menteurs** | 2–8 | Bluff au Perudo : dés cachés, enchères, « Menteur ! » |
-| 👀 | **Le Plus Susceptible** | 3–12 | Qui est le plus susceptible de… ? Votes et titres |
-| 🗝️ | **Noms de Code** | 4–12 | Deux équipes, chefs espions, grille de 25 mots |
-| 🔴 | **Puissance 4** | 2–12 | Duel (meilleur des 3) ou tournoi à élimination directe |
-| 🏍️ | **Cycles de Lumière** | 2–12 | Tron : traînées lumineuses, bonus turbo/bouclier/ciseaux |
-| 💥 | **Arène de Chars** | 2–12 | Joystick + tir, ricochets, bonus, 3 arènes |
-| 🏓 | **Pong Battle** | 2–4 | Une raquette par côté, balle qui accélère, multi-balles |
-| 💣 | **La Patate Chaude** | 3–12 | Refile la bombe, le bip s'accélère sur la TV |
-| 🪢 | **Tir à la Corde** | 2–12 | Deux équipes, tapote (ou alterne gauche/droite) pour tirer |
-| 🐹 | **Chasse aux Taupes** | 2–12 | Tape la bonne case le premier — attention aux bombes ! |
-| 🎹 | **Mémoire Lumineuse** | 2–12 | Simon en relais : répète la suite puis rallonge-la |
+| 🧠 | **Quiz Éclair** | 1–12 | Culture générale : la vitesse paie ! |
+| 🎯 | **Le Juste Chiffre** | 2–12 | Qui sera le plus proche de la vérité ? |
+| 🎭 | **Le Faussaire** | 3–12 | Invente de fausses réponses… et piège tes amis ! |
+| 😂 | **Punchline** | 3–12 | Sois le plus drôle, le public tranche. |
+| ✏️ | **Petit Bac** | 2–12 | Une lettre, des catégories, un vocabulaire à tester. |
+| ⚡ | **Cerveau Turbo** | 1–12 | Calcul, couleurs, comptage : fais chauffer ton cerveau. |
+| 🎨 | **Dessine & Devine** | 2–12 | Un dessine sur son téléphone, les autres devinent sur la TV. |
+| 🐺 | **Loup-Garou** | 4–12 | Le village dort… les loups se réveillent. |
+| 🕵️ | **L’Imposteur** | 3–12 | Un mot secret, un intrus parmi vous. |
+| 🎲 | **Dés Menteurs** | 2–8 | Bluffe sur tes dés cachés. Menteur ! |
+| 👀 | **Le Plus Susceptible** | 3–12 | Qui est le plus susceptible de… ? Les amis jugent. |
+| 🗝️ | **Noms de Code** | 4–12 | Deux équipes, un indice, 25 mots. |
+| 🔴 | **Puissance 4** | 2–12 | Le classique en tournoi à élimination directe. |
+| 🏍️ | **Cycles de Lumière** | 2–12 | Laisse une traine lumineuse, fais crasher les autres ! |
+| 💥 | **Arène de Chars** | 2–12 | Joystick, bouton de tir, ricochets : le dernier char debout gagne. |
+| 🏓 | **Pong Battle** | 2–4 | Jusqu’à 4 raquettes, une balle qui accélère. |
+| 💣 | **La Patate Chaude** | 3–12 | Refile la bombe avant qu’elle n’explose ! |
+| 🪢 | **Tir à la Corde** | 2–12 | Deux équipes, un doigt, de la sueur. |
+| 🐹 | **Chasse aux Taupes** | 2–12 | Sois le premier à taper la bonne case ! |
+| 🎹 | **Mémoire Lumineuse** | 2–12 | Le Simon en relais : répète… puis rallonge la suite. |
+| 🃏 | **Kolor** | 🤖 2–6 | Le jeu de cartes colorées où l’on se débarrasse de tout. |
+| 🤥 | **Tricheur** | 🤖 2–6 | Pose tes cartes face cachée… et mens comme un arracheur de dents. |
+| 🪿 | **Jeu de l’Oie** | 🤖 2–6 | Le grand classique avec ponts, puits, labyrinthe… et surprises. |
+| ⚪ | **Dames** | 🤖 2 | Prises obligatoires, rafles, dames couronnées. |
+| ❌ | **Morpion Ultime** | 🤖 2 | 9 morpions en un : ta case décide où l’autre joue. |
+| 🚢 | **Bataille Navale** | 🤖 2 | Place ta flotte en secret, coule celle de l’adversaire. |
+| 🐴 | **Petits Chevaux** | 🤖 2–4 | Sors tes chevaux avec un 6 et fais le tour avant les autres. |
+| 🏎️ | **Course Turbo** | 🤖 2–4 | Slalome entre les flaques d’huile, ramasse les turbos, gagne ! |
+| 🚦 | **Drag Race** | 🤖 2 | Réflexes au feu vert, passages de vitesse au rapport parfait. |
+| 💣 | **Artillerie** | 🤖 2–4 | Angle, puissance, vent : creuse le terrain et détruis l’autre char. |
+| 🏒 | **Air Hockey** | 🤖 2 | Glisse ton doigt, frappe le palet, marque dans le but. |
+| 🎯 | **Fléchettes** | 🤖 2–4 | Verrouille le viseur au bon moment et finis à zéro pile. |
+| 🍔 | **Burger Rush** | 🤖 2–4 | Monte la commande exacte plus vite que le chef d’en face. |
+| 👨‍🍳 | **Cuisson Parfaite** | 🤖 2–6 | Retire le plat au moment idéal, ni cru ni cramé. |
+| 🔐 | **Mastermind Duel** | 🤖 2 | Casse le code secret de l’adversaire avant qu’il ne casse le tien. |
+| 🌀 | **Labyrinthe Duel** | 🤖 2–4 | Trouve la sortie du labyrinthe avant les autres. |
+| 🎰 | **Blackjack 21** | 🤖 2–5 | Approche-toi de 21 sans dépasser, bats le croupier. |
+| 🌶️ | **Action ou Vérité 18+** | 🤖 2–8 | Questions osées et gages piquants entre adultes consentants. |
+| 🙈 | **Je n’ai jamais… 18+** | 🤖 2–10 | Avoue ou mens : tout le monde se retrouve nu (au sens figuré). |
+| 💞 | **Test de Compatibilité** | 🤖 2–4 | Plutôt A ou B ? Êtes-vous faits l’un pour l’autre ? |
 
-Chaque jeu explique ses règles sur la TV avant de commencer, gère les égalités, les joueurs qui se déconnectent (ils reviennent automatiquement) et se termine par un **podium**. Les points de chaque partie s'ajoutent à un **classement de la soirée** (10 / 7 / 5 / 3 / 1).
+Les jeux **18+** (🌶️ Action ou Vérité, 🙈 Je n'ai jamais) sont verrouillés tant que le VIP n'active pas l'interrupteur **🔞 Mode 18+** ; il ajoute aussi des questions piquantes au Test de Compatibilité. L'humour est grivois et osé, jamais explicite. Les questions de culture évitent volontairement le football et la politique.
 
-## Fonctionnalités de la plateforme
+Chaque jeu explique ses règles sur la TV avant de commencer, gère les égalités, les joueurs qui se déconnectent (ils reviennent automatiquement) et se termine par un **podium**. Les points de chaque partie s'ajoutent à un **classement de la soirée**.
 
-- **Salons à code court** (4 lettres) + QR code ; plusieurs salons indépendants sur un même serveur.
-- **Reconnexion automatique** : un téléphone en veille ou un rechargement de la TV ne casse pas la partie.
-- **VIP** : seul le 👑 (transféré automatiquement s'il part) choisit, lance, rejoue ou arrête.
-- **Durée réglable** (court / normal / long) pour tous les jeux.
-- **Réactions** 👏😂🔥 envoyées des téléphones vers la TV pendant les pauses.
-- **Sons** générés dans le navigateur (aucun fichier audio), vibrations sur les téléphones.
-- Les joueurs qui arrivent en cours de partie sont **spectateurs**, jusqu'à la suivante.
-- Aucune dépendance côté navigateur, aucune étape de *build* : du JavaScript natif (modules ES + Canvas).
+## Optimisé pour Android et iPhone
+
+- Interface pensée pour le pouce : gros boutons, zones de sécurité (encoche), pas de zoom involontaire ni de rafraîchissement par glissement.
+- La manette peut être ajoutée à l'écran d'accueil (iPhone : Partager › *Sur l'écran d'accueil* ; Android : menu › *Installer*) pour jouer en plein écran.
+- L'écran du téléphone reste allumé pendant les parties (si le navigateur le permet) et la manette se reconnecte toute seule après une mise en veille.
+- Sons générés dans le navigateur de la TV (aucun fichier audio), vibrations sur les téléphones qui le permettent (Android ; iPhone ne vibre pas).
+- Nécessite un téléphone récent (iOS 16.4+ / Android Chrome récent).
 
 ## Configuration
 
@@ -76,6 +105,7 @@ Chaque jeu explique ses règles sur la TV avant de commencer, gère les égalit�
 |---|---|---|
 | `PORT` | Port HTTP/WebSocket | `3000` |
 | `PUBLIC_HOST` | Adresse IP à encoder dans le QR code (utile avec Docker ou plusieurs cartes réseau) | détection automatique |
+| `OPEN_TV` | Ouvre l'écran TV au démarrage (les lanceurs l'activent) | désactivé |
 | `POPPARTY_SPEED` | Accélère tous les minuteurs de jeu (tests uniquement) | `1` |
 
 ### Docker (optionnel)
@@ -92,29 +122,30 @@ docker run --rm -p 3000:3000 -e PUBLIC_HOST=192.168.1.20 popparty   # ailleurs :
 npm test
 ```
 
-Le test de fumée démarre le serveur, lance **chacun des 20 jeux** avec 2 à 8 clients WebSocket, leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
+Le test de fumée démarre le serveur et lance **chacun des 40 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
 
 ## Architecture
 
 ```
 popparty/
+├─ start.bat · start.command · start.sh   lanceurs en un clic
 ├─ server/
 │  ├─ index.js        serveur HTTP (fichiers statiques, /qr) + WebSocket
-│  ├─ room.js         salons : joueurs, VIP, menu, intro, podium, diffusion des vues
-│  ├─ game.js         classe de base des jeux (minuteurs sécurisés, scores, événements)
-│  ├─ games/*.js      les 20 jeux (règles + état côté serveur)
-│  └─ data/*.js       questions, mots, prompts (en français)
+│  ├─ room.js         salons : joueurs, robots, VIP, mode 18+, menu, intro, podium
+│  ├─ game.js         classe de base des jeux (minuteurs sécurisés, scores, robots, événements)
+│  ├─ games/*.js      les 40 jeux (règles + état + IA des robots côté serveur)
+│  └─ data/*.js       questions, mots, cartes, contenus 18+ (en français)
 └─ public/
-   ├─ tv.html · js/tv.js       écran partagé (menu, intro, podium, hôte des jeux)
-   ├─ play.html · js/play.js   manette (rejoindre, menu VIP, hôte des jeux)
-   ├─ js/common.js             WebSocket, horloge synchronisée, sons, composants UI
+   ├─ tv.html · js/tv.js       écran partagé (menu, intro, podium, aide de diffusion)
+   ├─ play.html · js/play.js   manette (rejoindre, menu VIP, filtres, robots, 18+)
+   ├─ js/common.js · cards.js  WebSocket, horloge synchronisée, sons, composants, cartes à jouer
    └─ games/*.js               rendu TV + manette de chaque jeu
 ```
 
-**Principe** : le serveur est la seule source de vérité. Chaque jeu expose deux vues — `tvView()` (public) et `phoneView(player)` (privé : rôle, dés, mot secret…) — que le salon diffuse uniquement quand elles changent. Les jeux temps réel (Tron, Chars, Pong…) envoient en plus des *événements* ciblés vers la TV pour animer le canvas. Les échéances sont transmises en horodatage absolu et chaque client les affiche avec une horloge resynchronisée sur le serveur.
+**Principe** : le serveur est la seule source de vérité. Chaque jeu expose `tvView()` (public) et `phoneView(player)` (privé : main de cartes, flotte, mot secret…), diffusés uniquement quand ils changent. Les jeux temps réel envoient en plus des *événements* vers la TV pour animer le canvas. Les robots sont de simples joueurs virtuels pilotés par le serveur (`botThink`).
 
 ### Ajouter un jeu
 
-1. Créer `server/games/mon-jeu.js` : une classe qui étend `Game`, avec `static meta` (nom, règles, nombre de joueurs…), `start()`, `onAct(player, msg)`, `tvView()` et `phoneView(player)`. Terminer avec `this.finish(classement)`.
-2. Créer `public/games/mon-jeu.js` qui exporte `{ tv: { mount, update, event? }, phone: { mount, update, event? } }`.
-3. L'ajouter à la liste dans `server/games/index.js` — il apparaît dans le menu.
+1. `server/games/mon-jeu.js` : une classe qui étend `Game`, avec `static meta` (nom, règles, joueurs, `tags`, `bots: true` si des robots peuvent jouer, `adult: true` pour le mode 18+), `start()`, `onAct(player, msg)`, `tvView()` et `phoneView(player)`. Terminer avec `this.finish(classement)`.
+2. `public/games/mon-jeu.js` qui exporte `{ tv: { mount, update, event? }, phone: { mount, update, event? } }`.
+3. L'ajouter à la liste dans `server/games/index.js`.
