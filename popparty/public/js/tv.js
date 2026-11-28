@@ -337,8 +337,8 @@ window.addEventListener('keydown', (e) => {
     let i = ids.indexOf(S.selected);
     if (e.key === 'ArrowRight') i++;
     else if (e.key === 'ArrowLeft') i--;
-    else if (e.key === 'ArrowDown') i += 8;
-    else if (e.key === 'ArrowUp') i -= 8;
+    else if (e.key === 'ArrowDown') i += 10;
+    else if (e.key === 'ArrowUp') i -= 10;
     else if (e.key === 'Enter') return link.send({ t: 'lobby:start' });
     else return;
     link.send({ t: 'lobby:select', game: ids[(i + ids.length) % ids.length] });

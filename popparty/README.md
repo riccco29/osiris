@@ -1,6 +1,6 @@
 # 🎉 Pop Party
 
-**40 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
+**50 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
 Prévu pour jouer **à deux** (avec des **robots** qui complètent s'il faut plus de joueurs, ou si tu es seul), jusqu'à 12 joueurs pour les jeux de groupe.
 Tout tourne **en local sur ton ordinateur** : aucune application à installer, aucun compte, aucune connexion Internet nécessaire.
 
@@ -40,7 +40,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **AirPlay** (Apple TV) : Mac › Centre de contrôle › *Recopie de l'écran*.
 - **Windows sans fil (Miracast)** : touches `Windows + K`.
 
-## Les 40 jeux
+## Les 50 jeux
 
 🤖 = jouable seul ou à deux humains : des robots complètent automatiquement (réglable : 0 à 3 robots en plus).
 
@@ -86,8 +86,18 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 | 🌶️ | **Action ou Vérité 18+** | 🤖 2–8 | Questions osées et gages piquants entre adultes consentants. |
 | 🙈 | **Je n’ai jamais… 18+** | 🤖 2–10 | Avoue ou mens : tout le monde se retrouve nu (au sens figuré). |
 | 💞 | **Test de Compatibilité** | 🤖 2–4 | Plutôt A ou B ? Êtes-vous faits l’un pour l’autre ? |
+| 🂡 | **Rami** | 🤖 2–4 | Pioche, pose tes combinaisons (51 points pour ouvrir) et vide ta main. |
+| ♞ | **Échecs** | 🤖 2 | Le roi des jeux de stratégie, avec toutes les règles. |
+| ♠️ | **Poker Texas Hold’em** | 🤖 2–5 | Bluffe, relance, abats ta quinte flush royale. |
+| 🤼 | **Combat de Sumos** | 🤖 2–4 | Pousse ton adversaire hors du ring avec une charge bien placée. |
+| 🤠 | **Duel de Cowboys** | 🤖 2 | Dégaine au signal… pas une seconde avant ! |
+| 🏀 | **Basket Shoot** | 🤖 2 | Le panier bouge : tire au bon moment ! |
+| 🧠 | **Memory Duel** | 🤖 2 | Retrouve les paires avant ton adversaire. |
+| 🍹 | **Bar à Cocktails** | 🤖 2 | Verse chaque ingrédient pile au bon niveau. |
+| 🎡 | **Roulette des Gages 18+** | 🤖 2–4 | Fais tourner la roue : gage, vérité ou petite surprise coquine. |
+| 🎳 | **Bowling Duel** | 🤖 2 | Vise, dose ta puissance, fais tomber toutes les quilles ! |
 
-Les jeux **18+** (🌶️ Action ou Vérité, 🙈 Je n'ai jamais) sont verrouillés tant que le VIP n'active pas l'interrupteur **🔞 Mode 18+** ; il ajoute aussi des questions piquantes au Test de Compatibilité. L'humour est grivois et osé, jamais explicite. Les questions de culture évitent volontairement le football et la politique.
+Les jeux **18+** (🌶️ Action ou Vérité, 🙈 Je n'ai jamais, 🎡 Roulette des Gages) sont verrouillés tant que le VIP n'active pas l'interrupteur **🔞 Mode 18+** ; il ajoute aussi des questions piquantes au Test de Compatibilité. L'humour est grivois et osé, jamais explicite. Les questions de culture évitent volontairement le football et la politique.
 
 Chaque jeu explique ses règles sur la TV avant de commencer, gère les égalités, les joueurs qui se déconnectent (ils reviennent automatiquement) et se termine par un **podium**. Les points de chaque partie s'ajoutent à un **classement de la soirée**.
 
@@ -122,7 +132,7 @@ docker run --rm -p 3000:3000 -e PUBLIC_HOST=192.168.1.20 popparty   # ailleurs :
 npm test
 ```
 
-Le test de fumée démarre le serveur et lance **chacun des 40 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
+Le test de fumée démarre le serveur et lance **chacun des 50 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
 
 ## Architecture
 
@@ -133,7 +143,7 @@ popparty/
 │  ├─ index.js        serveur HTTP (fichiers statiques, /qr) + WebSocket
 │  ├─ room.js         salons : joueurs, robots, VIP, mode 18+, menu, intro, podium
 │  ├─ game.js         classe de base des jeux (minuteurs sécurisés, scores, robots, événements)
-│  ├─ games/*.js      les 40 jeux (règles + état + IA des robots côté serveur)
+│  ├─ games/*.js      les 50 jeux (règles + état + IA des robots côté serveur)
 │  └─ data/*.js       questions, mots, cartes, contenus 18+ (en français)
 └─ public/
    ├─ tv.html · js/tv.js       écran partagé (menu, intro, podium, aide de diffusion)

@@ -38,9 +38,19 @@ import Blackjack from './blackjack.js';
 import TruthDare from './truthdare.js';
 import Never from './never.js';
 import Compat from './compat.js';
+import Rummy from './rummy.js';
+import Chess from './chess.js';
+import Poker from './poker.js';
+import Sumo from './sumo.js';
+import Cowboys from './cowboys.js';
+import Basket from './basket.js';
+import MemoryDuel from './memoryduel.js';
+import Cocktail from './cocktail.js';
+import Roulette from './roulette.js';
+import Bowling from './bowling.js';
 
-// Ordre = ordre d'affichage dans le menu (grille de 5 colonnes × 4 lignes).
-const LIST = [
+// Ordre = ordre d'affichage dans le menu (grille de 10 colonnes × 5 lignes).
+const ALL = [
   Quiz, Estim, Bluff, Quip, Bac,
   Brain, Draw, Wolf, Spy, Liar,
   Likely, Code, C4, Tron, Tank,
@@ -49,8 +59,14 @@ const LIST = [
   Kolor, Cheat, Oie, Checkers, Uttt, Naval, Ludo,
   Race, Drag, Artillery, Hockey, Darts,
   Burger, Cooking, Mastermind, Maze, Blackjack,
-  TruthDare, Never, Compat,
+  TruthDare, Never, Compat, Rummy,
+  Chess, Poker, Sumo, Cowboys, Basket,
+  MemoryDuel, Cocktail, Roulette, Bowling,
 ];
+
+// Catalogue plafonné à 50 jeux.
+const MAX_GAMES = 50;
+const LIST = ALL.slice(0, MAX_GAMES);
 
 // Catégories des 20 premiers jeux (les nouveaux jeux déclarent leurs tags dans leur propre meta).
 const TAGS = {
@@ -59,7 +75,7 @@ const TAGS = {
   code: ['strategie', 'equipe'], c4: ['plateau', 'strategie'], tron: ['action', 'course'], tank: ['action', 'strategie'],
   pong: ['action'], bomb: ['action', 'drole'], tug: ['action', 'equipe'], mole: ['action'], simon: ['reflexion'],
 };
-for (const G of LIST) G.meta.tags ??= TAGS[G.meta.id] ?? [];
+for (const G of ALL) G.meta.tags ??= TAGS[G.meta.id] ?? [];
 
 export const GAMES = Object.fromEntries(LIST.map((G) => [G.meta.id, G]));
 export const CATALOG = LIST.map((G) => G.meta);

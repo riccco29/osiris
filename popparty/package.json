@@ -2,7 +2,7 @@
   "name": "popparty",
   "version": "1.0.0",
   "private": true,
-  "description": "Pop Party — 20 mini-jeux multijoueurs : la TV affiche, les téléphones jouent.",
+  "description": "Pop Party — 50 mini-jeux multijoueurs : la TV affiche, les téléphones jouent.",
   "type": "module",
   "scripts": {
     "start": "node server/index.js",

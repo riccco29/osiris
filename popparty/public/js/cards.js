@@ -12,6 +12,7 @@ injectCSS('playing-cards', `
 .pc .s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.62)}
 .pc.back{background:repeating-linear-gradient(45deg,#3b2a8a 0 .4rem,#4d3aa8 .4rem .8rem);border:calc(var(--w)*.05) solid #fff}
 .pc.back *{display:none}
+.pc.joker{background:linear-gradient(160deg,#fff,#f3dcff);color:#9b2dca}
 .pc.sel{transform:translateY(-.8rem);box-shadow:0 0 1rem var(--yel),0 .25rem .7rem #0009}
 .pc.sm{--w:3.2rem}.pc.lg{--w:7rem}.pc.xl{--w:9rem}
 `);
@@ -19,6 +20,7 @@ injectCSS('playing-cards', `
 /** c = {s: 0..3, r: 0..12} (couleur, rang). Retourne le HTML d'une carte. */
 export function playingCard(c, cls = '', attrs = '') {
   if (!c) return `<div class="pc back ${cls}" ${attrs}></div>`;
+  if (c.j) return `<div class="pc joker ${cls}" ${attrs}><span class="s">🃏</span></div>`;
   const red = c.s === 1 || c.s === 2;
   const r = RANKS[c.r];
   const s = SUITS[c.s];

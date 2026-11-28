@@ -117,7 +117,8 @@ for (const m of meta) {
   if (ids.has(m.id)) failures.push(`id en double : ${m.id}`);
   ids.add(m.id);
 }
-if (meta.length !== 40) failures.push(`le catalogue contient ${meta.length} jeux (attendu : 40)`);
+const expected = 50;
+if (meta.length !== expected) failures.push(`le catalogue contient ${meta.length} jeux (attendu : ${expected})`);
 
 // Chaque jeu est testé avec plusieurs joueurs ; les jeux à robots le sont aussi avec UN seul humain (le reste en robots).
 const jobs = meta.flatMap((m) => [[m, false], ...(m.bots ? [[m, true]] : [])]);
