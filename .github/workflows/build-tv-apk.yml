@@ -1,8 +1,8 @@
 name: Pop Party TV (APK autonome)
 
 # Compile l'application Android TV dans laquelle TOURNE le jeu (Node.js embarqué + serveur + pages) :
-# la télé sert de serveur, les téléphones se connectent dessus. Puis teste l'APK sur un émulateur Android
-# et le publie dans « Releases ».
+# la télé sert de serveur, les téléphones se connectent dessus. Publie l'APK dans « Releases », puis le teste
+# sur un émulateur Android (le résultat du test apparaît à la fin de l'exécution).
 # Lancement manuel : onglet Actions > « Pop Party TV (APK autonome) » > Run workflow.
 on:
   workflow_dispatch:
@@ -61,6 +61,17 @@ jobs:
           name: PopPartyTV-apk
           path: PopPartyTV.apk
 
+      # L'APK est publié AVANT le test sur émulateur (le test, long, tourne ensuite : s'il échoue, l'exécution devient rouge).
+      - name: Publier dans Releases (lien de téléchargement fixe)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tv-apk
+          name: Pop Party TV (APK autonome pour Android TV)
+          body: |
+            Application Android TV de Pop Party : **la télé fait tourner le jeu** (serveur intégré), les téléphones se connectent dessus.
+            Télécharge **PopPartyTV.apk** puis installe-le sur la télé (voir popparty/android/README.md).
+          files: PopPartyTV.apk
+
       - name: Installer les dépendances du test
         working-directory: popparty
         run: npm ci --no-audit --no-fund
@@ -87,13 +98,3 @@ jobs:
           name: test-emulateur
           path: ci-out
           if-no-files-found: ignore
-
-      - name: Publier dans Releases (lien de téléchargement fixe)
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: tv-apk
-          name: Pop Party TV (APK autonome pour Android TV)
-          body: |
-            Application Android TV de Pop Party : **la télé fait tourner le jeu** (serveur intégré), les téléphones se connectent dessus.
-            Télécharge **PopPartyTV.apk** puis installe-le sur la télé (voir popparty/android/README.md).
-          files: PopPartyTV.apk
