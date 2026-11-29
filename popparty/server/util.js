@@ -53,6 +53,11 @@ export function norm(s) {
     .trim();
 }
 
+/** Lettre ou chiffre ? Sans \p{L} (Node pour Android n'a pas ICU : ces expressions y sont une erreur de syntaxe). */
+export function isAlnum(c) {
+  return /[0-9]/.test(c) || c.toLowerCase() !== c.toUpperCase();
+}
+
 export function levenshtein(a, b) {
   if (a === b) return 0;
   const m = a.length;

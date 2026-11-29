@@ -1,5 +1,5 @@
 import { Game } from '../game.js';
-import { sample, shuffle, norm, levenshtein, cleanText, pick } from '../util.js';
+import { sample, shuffle, norm, levenshtein, cleanText, pick, isAlnum } from '../util.js';
 import { DRAW_WORDS } from '../data/draw.js';
 
 const PICK = 12000;
@@ -70,7 +70,7 @@ export default class Draw extends Game {
     this.deadline = this.t0 + DRAW;
     this.timer = this.after(DRAW, () => this.reveal());
     // Indices de lettres révélées au fil du temps.
-    const letters = [...word].map((c, i) => (/[\p{L}\p{N}]/u.test(c) ? i : -1)).filter((i) => i >= 0);
+    const letters = [...word].map((c, i) => (isAlnum(c) ? i : -1)).filter((i) => i >= 0);
     this.hintOrder = shuffle(letters);
     if (letters.length >= 4) this.after(DRAW * 0.45, () => this.hint());
     if (letters.length >= 7) this.after(DRAW * 0.7, () => this.hint());
@@ -92,7 +92,7 @@ export default class Draw extends Game {
   }
 
   mask() {
-    return [...this.word].map((c, i) => (/[\p{L}\p{N}]/u.test(c) ? (this.revealed.has(i) || this.phase === 'reveal' ? c : '_') : c)).join('');
+    return [...this.word].map((c, i) => (isAlnum(c) ? (this.revealed.has(i) || this.phase === 'reveal' ? c : '_') : c)).join('');
   }
 
   guessers() {
