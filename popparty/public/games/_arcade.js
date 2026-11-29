@@ -29,7 +29,7 @@ injectCSS('arc', `
 `);
 
 const FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-const K = 2; // résolution interne du canvas (×2 pour rester net sur la TV)
+let K = 2; // résolution interne du canvas (×2 pour rester net ; ×1 en mode léger pour les télés modestes)
 
 let cfg = { w: 400, h: 600, shared: false, ctl: 'tap' };
 let root = null;
@@ -260,6 +260,7 @@ function overlay(v) {
 }
 
 function common(el, r, ctx) {
+  K = document.documentElement.classList.contains('lite') ? 1 : 2;
   role = r;
   myctx = ctx;
   built = '';
