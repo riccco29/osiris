@@ -1,4 +1,5 @@
 import Quiz from './quiz.js';
+import Train from './train.js';
 import Estim from './estim.js';
 import Bluff from './bluff.js';
 import Quip from './quip.js';
@@ -62,10 +63,11 @@ const ALL = [
   TruthDare, Never, Compat, Rummy,
   Chess, Poker, Sumo, Cowboys, Basket,
   MemoryDuel, Cocktail, Roulette, Bowling,
+  Train,
 ];
 
-// Catalogue plafonné à 50 jeux.
-const MAX_GAMES = 50;
+// Catalogue plafonné (51 jeux).
+const MAX_GAMES = 60;
 const LIST = ALL.slice(0, MAX_GAMES);
 
 // Catégories des 20 premiers jeux (les nouveaux jeux déclarent leurs tags dans leur propre meta).

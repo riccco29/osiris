@@ -14,7 +14,7 @@ statistiques. À confirmer en lisant les avis 1★ et 2★ directement sur le Pl
 | Avantage | Où on le voit | Pop Party |
 |---|---|---|
 | Le téléphone sert de manette, mise en route facile (QR code / code salon) | Jackbox, AirConsole, Netflix | ✅ déjà là |
-| Grande variété de jeux | Jackbox, 2 3 4 Player Mini Games | ✅ 50 jeux |
+| Grande variété de jeux | Jackbox, 2 3 4 Player Mini Games | ✅ 51 jeux |
 | L'humour des questions et des consignes | Jackbox | ✅ + catégories humour et 18+ |
 | Gratuit, sans dépenser | Heads Up!, 2 3 4 Player | ✅ rien à payer |
 | Marche de 2 à beaucoup de joueurs | Heads Up! | ✅ 1 joueur + robots, jusqu'à 12 |

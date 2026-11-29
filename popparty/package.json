@@ -2,12 +2,12 @@
   "name": "popparty",
   "version": "1.0.0",
   "private": true,
-  "description": "Pop Party — 50 mini-jeux multijoueurs : la TV affiche, les téléphones jouent.",
+  "description": "Pop Party — 51 mini-jeux multijoueurs : la TV affiche, les téléphones jouent.",
   "type": "module",
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node tests/no-icu.mjs && node tests/quiz-data.mjs && node tests/features.mjs && node tests/smoke.mjs"
+    "test": "node tests/no-icu.mjs && node tests/quiz-data.mjs && node tests/features.mjs && node tests/train.mjs && node tests/smoke.mjs"
   },
   "engines": { "node": ">=18" },
   "dependencies": {

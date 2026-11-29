@@ -50,7 +50,7 @@ La première fois, Android demande d'autoriser l'installation d'applications « 
 
 - **Redémarrage automatique** : si le serveur intégré plante ou ne répond plus pendant ~30 s, l'appli se relance toute seule dans un nouveau processus (3 fois maximum en 10 minutes).
 - **Journal d'erreurs** : `http://<adresse-de-la-télé>:3000/api/log` affiche les dernières erreurs (utile pour comprendre un incident).
-- Le workflow GitHub teste sur émulateur les **50 jeux** et la relance automatique avant de publier l'APK.
+- Le workflow GitHub teste sur émulateur **tous les jeux** et la relance automatique avant de publier l'APK.
 
 ## Limites à connaître
 

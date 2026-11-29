@@ -4,7 +4,7 @@
 import { WebSocket } from 'ws';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
-const wanted = process.argv[3] ?? 'quiz,kolor,oie,burger,wolf,chess'; // « all » = les 50 jeux
+const wanted = process.argv[3] ?? 'quiz,kolor,oie,burger,wolf,chess'; // « all » = tous les jeux
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function client() {
