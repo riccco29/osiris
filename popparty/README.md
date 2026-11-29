@@ -42,60 +42,60 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 
 ## Les 50 jeux
 
-🤖 = jouable seul ou à deux humains : des robots complètent automatiquement (réglable : 0 à 3 robots en plus).
+🤖 = **tous les jeux se lancent dès 1 joueur** et se jouent à 2 : des robots complètent automatiquement jusqu'au nombre de joueurs requis (réglable : 0 à 3 robots en plus). Les règles s'affichent 40 s sur la TV, ou dès que tout le monde appuie sur « Je suis prêt ».
 
 | | Jeu | Joueurs | Principe |
 |---|---|---|---|
-| 🧠 | **Quiz Éclair** | 1–12 | Culture générale : la vitesse paie ! |
-| 🎯 | **Le Juste Chiffre** | 2–12 | Qui sera le plus proche de la vérité ? |
-| 🎭 | **Le Faussaire** | 3–12 | Invente de fausses réponses… et piège tes amis ! |
-| 😂 | **Punchline** | 3–12 | Sois le plus drôle, le public tranche. |
-| ✏️ | **Petit Bac** | 2–12 | Une lettre, des catégories, un vocabulaire à tester. |
-| ⚡ | **Cerveau Turbo** | 1–12 | Calcul, couleurs, comptage : fais chauffer ton cerveau. |
-| 🎨 | **Dessine & Devine** | 2–12 | Un dessine sur son téléphone, les autres devinent sur la TV. |
-| 🐺 | **Loup-Garou** | 4–12 | Le village dort… les loups se réveillent. |
-| 🕵️ | **L’Imposteur** | 3–12 | Un mot secret, un intrus parmi vous. |
-| 🎲 | **Dés Menteurs** | 2–8 | Bluffe sur tes dés cachés. Menteur ! |
-| 👀 | **Le Plus Susceptible** | 3–12 | Qui est le plus susceptible de… ? Les amis jugent. |
-| 🗝️ | **Noms de Code** | 4–12 | Deux équipes, un indice, 25 mots. |
-| 🔴 | **Puissance 4** | 2–12 | Le classique en tournoi à élimination directe. |
-| 🏍️ | **Cycles de Lumière** | 2–12 | Laisse une traine lumineuse, fais crasher les autres ! |
-| 💥 | **Arène de Chars** | 2–12 | Joystick, bouton de tir, ricochets : le dernier char debout gagne. |
-| 🏓 | **Pong Battle** | 2–4 | Jusqu’à 4 raquettes, une balle qui accélère. |
-| 💣 | **La Patate Chaude** | 3–12 | Refile la bombe avant qu’elle n’explose ! |
-| 🪢 | **Tir à la Corde** | 2–12 | Deux équipes, un doigt, de la sueur. |
-| 🐹 | **Chasse aux Taupes** | 2–12 | Sois le premier à taper la bonne case ! |
-| 🎹 | **Mémoire Lumineuse** | 2–12 | Le Simon en relais : répète… puis rallonge la suite. |
-| 🃏 | **Kolor** | 🤖 2–6 | Le jeu de cartes colorées où l’on se débarrasse de tout. |
-| 🤥 | **Tricheur** | 🤖 2–6 | Pose tes cartes face cachée… et mens comme un arracheur de dents. |
-| 🪿 | **Jeu de l’Oie** | 🤖 2–6 | Le grand classique avec ponts, puits, labyrinthe… et surprises. |
-| ⚪ | **Dames** | 🤖 2 | Prises obligatoires, rafles, dames couronnées. |
-| ❌ | **Morpion Ultime** | 🤖 2 | 9 morpions en un : ta case décide où l’autre joue. |
-| 🚢 | **Bataille Navale** | 🤖 2 | Place ta flotte en secret, coule celle de l’adversaire. |
-| 🐴 | **Petits Chevaux** | 🤖 2–4 | Sors tes chevaux avec un 6 et fais le tour avant les autres. |
-| 🏎️ | **Course Turbo** | 🤖 2–4 | Slalome entre les flaques d’huile, ramasse les turbos, gagne ! |
-| 🚦 | **Drag Race** | 🤖 2 | Réflexes au feu vert, passages de vitesse au rapport parfait. |
-| 💣 | **Artillerie** | 🤖 2–4 | Angle, puissance, vent : creuse le terrain et détruis l’autre char. |
-| 🏒 | **Air Hockey** | 🤖 2 | Glisse ton doigt, frappe le palet, marque dans le but. |
-| 🎯 | **Fléchettes** | 🤖 2–4 | Verrouille le viseur au bon moment et finis à zéro pile. |
-| 🍔 | **Burger Rush** | 🤖 2–4 | Monte la commande exacte plus vite que le chef d’en face. |
-| 👨‍🍳 | **Cuisson Parfaite** | 🤖 2–6 | Retire le plat au moment idéal, ni cru ni cramé. |
-| 🔐 | **Mastermind Duel** | 🤖 2 | Casse le code secret de l’adversaire avant qu’il ne casse le tien. |
-| 🌀 | **Labyrinthe Duel** | 🤖 2–4 | Trouve la sortie du labyrinthe avant les autres. |
-| 🎰 | **Blackjack 21** | 🤖 2–5 | Approche-toi de 21 sans dépasser, bats le croupier. |
-| 🌶️ | **Action ou Vérité 18+** | 🤖 2–8 | Questions osées et gages piquants entre adultes consentants. |
-| 🙈 | **Je n’ai jamais… 18+** | 🤖 2–10 | Avoue ou mens : tout le monde se retrouve nu (au sens figuré). |
-| 💞 | **Test de Compatibilité** | 🤖 2–4 | Plutôt A ou B ? Êtes-vous faits l’un pour l’autre ? |
-| 🂡 | **Rami** | 🤖 2–4 | Pioche, pose tes combinaisons (51 points pour ouvrir) et vide ta main. |
-| ♞ | **Échecs** | 🤖 2 | Le roi des jeux de stratégie, avec toutes les règles. |
-| ♠️ | **Poker Texas Hold’em** | 🤖 2–5 | Bluffe, relance, abats ta quinte flush royale. |
-| 🤼 | **Combat de Sumos** | 🤖 2–4 | Pousse ton adversaire hors du ring avec une charge bien placée. |
-| 🤠 | **Duel de Cowboys** | 🤖 2 | Dégaine au signal… pas une seconde avant ! |
-| 🏀 | **Basket Shoot** | 🤖 2 | Le panier bouge : tire au bon moment ! |
-| 🧠 | **Memory Duel** | 🤖 2 | Retrouve les paires avant ton adversaire. |
-| 🍹 | **Bar à Cocktails** | 🤖 2 | Verse chaque ingrédient pile au bon niveau. |
-| 🎡 | **Roulette des Gages 18+** | 🤖 2–4 | Fais tourner la roue : gage, vérité ou petite surprise coquine. |
-| 🎳 | **Bowling Duel** | 🤖 2 | Vise, dose ta puissance, fais tomber toutes les quilles ! |
+| 🧠 | **Quiz Éclair** | 🤖 1–12 | Culture générale : la vitesse paie ! |
+| 🎯 | **Le Juste Chiffre** | 🤖 1–12 | Qui sera le plus proche de la vérité ? |
+| 🎭 | **Le Faussaire** | 🤖 1–12 | Invente de fausses réponses… et piège tes amis ! |
+| 😂 | **Punchline** | 🤖 1–12 | Sois le plus drôle, le public tranche. |
+| ✏️ | **Petit Bac** | 🤖 1–12 | Une lettre, des catégories, un vocabulaire à tester. |
+| ⚡ | **Cerveau Turbo** | 🤖 1–12 | Calcul, couleurs, comptage : fais chauffer ton cerveau. |
+| 🎨 | **Dessine & Devine** | 🤖 1–12 | Un dessine sur son téléphone, les autres devinent sur la TV. |
+| 🐺 | **Loup-Garou** | 🤖 1–12 | Le village dort… les loups se réveillent. |
+| 🕵️ | **L’Imposteur** | 🤖 1–12 | Un mot secret, un intrus parmi vous. |
+| 🎲 | **Dés Menteurs** | 🤖 1–8 | Bluffe sur tes dés cachés. Menteur ! |
+| 👀 | **Le Plus Susceptible** | 🤖 1–12 | Qui est le plus susceptible de… ? Les amis jugent. |
+| 🗝️ | **Noms de Code** | 🤖 1–12 | Deux équipes, un indice, 25 mots. |
+| 🔴 | **Puissance 4** | 🤖 1–12 | Le classique en tournoi à élimination directe. |
+| 🏍️ | **Cycles de Lumière** | 🤖 1–12 | Laisse une traine lumineuse, fais crasher les autres ! |
+| 💥 | **Arène de Chars** | 🤖 1–12 | Joystick, bouton de tir, ricochets : le dernier char debout gagne. |
+| 🏓 | **Pong Battle** | 🤖 1–4 | Jusqu’à 4 raquettes, une balle qui accélère. |
+| 💣 | **La Patate Chaude** | 🤖 1–12 | Refile la bombe avant qu’elle n’explose ! |
+| 🪢 | **Tir à la Corde** | 🤖 1–12 | Deux équipes, un doigt, de la sueur. |
+| 🐹 | **Chasse aux Taupes** | 🤖 1–12 | Sois le premier à taper la bonne case ! |
+| 🎹 | **Mémoire Lumineuse** | 🤖 1–12 | Le Simon en relais : répète… puis rallonge la suite. |
+| 🃏 | **Kolor** | 🤖 1–6 | Le jeu de cartes colorées où l’on se débarrasse de tout. |
+| 🤥 | **Tricheur** | 🤖 1–6 | Pose tes cartes face cachée… et mens comme un arracheur de dents. |
+| 🪿 | **Jeu de l’Oie** | 🤖 1–6 | Le grand classique en 3D : choisis tes dés, tamponne les autres, relève des défis. |
+| ⚪ | **Dames** | 🤖 1–2 | Prises obligatoires, rafles, dames couronnées. |
+| ❌ | **Morpion Ultime** | 🤖 1–2 | 9 morpions en un : ta case décide où l’autre joue. |
+| 🚢 | **Bataille Navale** | 🤖 1–2 | Place ta flotte en secret, coule celle de l’adversaire. |
+| 🐴 | **Petits Chevaux** | 🤖 1–4 | Sors tes chevaux avec un 6 et fais le tour avant les autres. |
+| 🏎️ | **Course Turbo** | 🤖 1–4 | Slalome entre les flaques d’huile, ramasse les turbos, gagne ! |
+| 🚦 | **Drag Race** | 🤖 1–2 | Réflexes au feu vert, passages de vitesse au rapport parfait. |
+| 💣 | **Artillerie** | 🤖 1–4 | Angle, puissance, vent : creuse le terrain et détruis l’autre char. |
+| 🏒 | **Air Hockey** | 🤖 1–2 | Glisse ton doigt, frappe le palet, marque dans le but. |
+| 🎯 | **Fléchettes** | 🤖 1–4 | Verrouille le viseur au bon moment et finis à zéro pile. |
+| 🍔 | **Burger Rush** | 🤖 1–4 | Monte la commande exacte en 3D plus vite que le chef d’en face (course à 2, chacun son burger). |
+| 👨‍🍳 | **Cuisson Parfaite** | 🤖 1–6 | Jauge de cuisson en direct : retire le plat dans la zone dorée ! |
+| 🔐 | **Mastermind Duel** | 🤖 1–2 | Casse le code secret de l’adversaire avant qu’il ne casse le tien. |
+| 🌀 | **Labyrinthe Duel** | 🤖 1–4 | Trouve la sortie du labyrinthe avant les autres. |
+| 🎰 | **Blackjack 21** | 🤖 1–5 | Approche-toi de 21 sans dépasser, bats le croupier. |
+| 🌶️ | **Action ou Vérité 18+** | 🤖 1–8 | Questions osées et gages piquants entre adultes consentants. |
+| 🙈 | **Je n’ai jamais… 18+** | 🤖 1–10 | Avoue ou mens : tout le monde se retrouve nu (au sens figuré). |
+| 💞 | **Test de Compatibilité** | 🤖 1–4 | Plutôt A ou B ? Êtes-vous faits l’un pour l’autre ? |
+| 🂡 | **Rami** | 🤖 1–4 | Pioche, pose tes combinaisons (51 points pour ouvrir) et vide ta main. |
+| ♞ | **Échecs** | 🤖 1–2 | Le roi des jeux de stratégie, avec toutes les règles. |
+| ♠️ | **Poker Texas Hold’em** | 🤖 1–5 | Bluffe, relance, abats ta quinte flush royale. |
+| 🤼 | **Combat de Sumos** | 🤖 1–4 | Pousse ton adversaire hors du ring avec une charge bien placée. |
+| 🤠 | **Duel de Cowboys** | 🤖 1–2 | Dégaine au signal… pas une seconde avant ! |
+| 🏀 | **Basket Shoot** | 🤖 1–2 | Le panier bouge : tire au bon moment ! |
+| 🧠 | **Memory Duel** | 🤖 1–2 | Retrouve les paires avant ton adversaire. |
+| 🍹 | **Bar à Cocktails** | 🤖 1–2 | Verse chaque ingrédient pile au bon niveau. |
+| 🎡 | **Roulette des Gages 18+** | 🤖 1–4 | Fais tourner la roue : gage, vérité ou petite surprise coquine. |
+| 🎳 | **Bowling Duel** | 🤖 1–2 | Vise, dose ta puissance, fais tomber toutes les quilles ! |
 
 Les jeux **18+** (🌶️ Action ou Vérité, 🙈 Je n'ai jamais, 🎡 Roulette des Gages) sont verrouillés tant que le VIP n'active pas l'interrupteur **🔞 Mode 18+** ; il ajoute aussi des questions piquantes au Test de Compatibilité. L'humour est grivois et osé, jamais explicite. Les questions de culture évitent volontairement le football et la politique.
 
