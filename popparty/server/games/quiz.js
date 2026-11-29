@@ -46,7 +46,7 @@ export default class Quiz extends Game {
     this.timer = this.after(TIME, () => this.reveal());
     this.sfx('whoosh');
     this.cancelBots();
-    for (const p of this.players) if (p.bot) this.botThink(() => this.onAct(p, { a: Math.random() < 0.62 ? this.q.correct : rnd(4) }), 2000, 9500);
+    for (const p of this.players) if (p.bot) this.botThink(() => this.onAct(p, { a: Math.random() < this.byLevel(0.4, 0.62, 0.88) ? this.q.correct : rnd(4) }), 2000, 9500);
     this.upd();
   }
 

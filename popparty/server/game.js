@@ -32,6 +32,8 @@ export class Game {
     this.opts = opts;
     /** Facteur de durée choisi par le VIP : 0.6 / 1 / 1.5 */
     this.factor = opts.factor ?? 1;
+    /** Niveau des robots choisi par le VIP : 0 = facile, 1 = moyen, 2 = difficile. */
+    this.botLevel = [0, 1, 2].includes(opts.botLevel) ? opts.botLevel : 1;
     this.scores = Object.fromEntries(players.map((p) => [p.id, 0]));
     this._timers = new Set();
     this.over = false;
@@ -64,10 +66,19 @@ export class Game {
   get humans() {
     return this.players.filter((p) => !p.bot);
   }
+  /** Choisit une valeur selon le niveau des robots (facile, moyen, difficile). */
+  byLevel(easy, normal, hard) {
+    return [easy, normal, hard][this.botLevel] ?? normal;
+  }
+  /** Facteur de lenteur des robots : plus lents en facile, plus vifs en difficile. */
+  get slow() {
+    return [1.45, 1, 0.75][this.botLevel] ?? 1;
+  }
   /** Fait « réfléchir » un robot : exécute fn après un délai humain (annulé par cancelBots()). */
   botThink(fn, min = 800, max = 1800) {
     const epoch = this._botEpoch ?? 0;
-    return this.after(min + Math.random() * (max - min), () => {
+    const k = this.slow;
+    return this.after((min + Math.random() * (max - min)) * k, () => {
       if ((this._botEpoch ?? 0) === epoch) fn();
     });
   }

@@ -60,7 +60,7 @@ export default class Bac extends Game {
     let last = 3000;
     this.cats.forEach((cat, i) => {
       const words = (BAC_WORDS[cat] ?? []).filter((w) => norm(w)[0] === L);
-      if (!words.length || Math.random() > 0.78) return;
+      if (!words.length || Math.random() > this.byLevel(0.5, 0.78, 0.95)) return;
       const at = rndRange(6000, 38000);
       last = Math.max(last, at);
       this.botThink(() => this.onAct(p, { a: 'ans', i, v: pick(words) }), at, at + 200);

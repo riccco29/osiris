@@ -215,7 +215,7 @@ export default class Chess extends Game {
     let best = [];
     let bv = -Infinity;
     for (const m of ms) {
-      const v = -negamax(apply(this.st, m), 2, -Infinity, Infinity, this.st.turn) + Math.random() * 6;
+      const v = -negamax(apply(this.st, m), this.byLevel(1, 2, 3), -Infinity, Infinity, this.st.turn) + Math.random() * this.byLevel(60, 6, 1);
       if (v > bv) { bv = v; best = [m]; } else if (v === bv) best.push(m);
     }
     this.play(best[rnd(best.length)]);

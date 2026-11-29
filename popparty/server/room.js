@@ -2,7 +2,7 @@ import { COLORS, AVATARS, uid, cleanText, shuffle } from './util.js';
 import { GAMES, CATALOG, CATALOG_BY_ID } from './games/index.js';
 
 const MAX_PLAYERS = 12;
-const INTRO_MS = 40000; // temps pour lire les règles (tout le monde peut appuyer sur « Prêt » pour accélérer)
+const INTRO_MS = 30000; // 30 s pour lire les règles ; on peut passer (bouton « Prêt » : démarre quand tout le monde est prêt)
 const PODIUM_MS = 45000;
 const GAINS = [10, 7, 5, 3];
 const LENGTHS = { court: 0.6, normal: 1, long: 1.5 };
@@ -30,6 +30,7 @@ export class Room {
     this.length = 'normal';
     this.adult = false; // mode 18+ (jeux marqués adult:true)
     this.botCount = 0; // robots ajoutés aux jeux qui les acceptent
+    this.botLevel = 1; // niveau des robots : 0 facile, 1 moyen, 2 difficile
     this.bots = [];
     this.game = null;
     this.gameId = null;
@@ -220,6 +221,12 @@ export class Room {
           this.push();
         }
         return;
+      case 'lobby:botlevel':
+        if (admin && this.mode === 'lobby') {
+          this.botLevel = [0, 1, 2].includes(Number(msg.v)) ? Number(msg.v) : 1;
+          this.push();
+        }
+        return;
       case 'lobby:bots':
         if (admin && this.mode === 'lobby') {
           this.botCount = Math.max(0, Math.min(3, Number(msg.v) || 0));
@@ -342,7 +349,7 @@ export class Room {
     clearTimeout(this.phase);
     const Cls = GAMES[this.gameId];
     const parts = (this.participants ?? []).filter((p) => p.bot || this.players.has(p.id));
-    this.game = new Cls(this, parts, { factor: LENGTHS[this.length], adult: this.adult });
+    this.game = new Cls(this, parts, { factor: LENGTHS[this.length], adult: this.adult, botLevel: this.botLevel });
     this.mode = 'game';
     this.played++;
     this.safe(() => this.game.start());
@@ -431,7 +438,7 @@ export class Room {
       case 'lobby':
         return {
           mode: 'lobby',
-          view: { selected: this.selected, length: this.length, adult: this.adult, bots: this.botCount, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
+          view: { selected: this.selected, length: this.length, adult: this.adult, bots: this.botCount, botLevel: this.botLevel, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
         };
       case 'intro':
         return { mode: 'intro', game: this.gameId, view: { deadline: this.introEnds, vip: p?.id === this.vipId, ready: p ? !!this.ready?.has(p.id) : false, rn: this.ready?.size ?? 0, rt: [...this.players.values()].filter((x) => x.connected).length } };

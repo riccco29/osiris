@@ -77,7 +77,7 @@ export default class Cocktail extends Game {
     this.after(rndRange(900, 1700), () => {
       if (this.phase !== 'pour' || s.done) return;
       this.down(p);
-      const err = rndRange(-5.5, 5.5);
+      const err = rndRange(-5.5, 5.5) * this.byLevel(1.6, 1, 0.45);
       this.after(Math.max(120, (target + err) / RATE), () => {
         this.up(p);
         this.botPour(p, i + 1);

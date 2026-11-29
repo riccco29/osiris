@@ -115,11 +115,11 @@ export default class Tank extends Game {
   botDrive(t, now) {
     const foes = this.tanks.filter((o) => o.alive && o !== t);
     if (!foes.length) { t.in = { x: 0, y: 0, f: 0 }; return; }
-    const s = (t.bs ??= { until: 0, mx: 0, my: 0, lx: t.x, ly: t.y, dodge: 0, aimErr: rndRange(-0.12, 0.12) });
+    const s = (t.bs ??= { until: 0, mx: 0, my: 0, lx: t.x, ly: t.y, dodge: 0, aimErr: rndRange(-0.12, 0.12) * this.byLevel(2.2, 1, 0.3) });
     if (this.ticks % 18 === 0) {
       if (Math.hypot(t.x - s.lx, t.y - s.ly) < 16) { const a = rndRange(0, Math.PI * 2); s.mx = Math.cos(a); s.my = Math.sin(a); s.until = now + 650; }
       s.lx = t.x; s.ly = t.y;
-      s.aimErr = rndRange(-0.14, 0.14);
+      s.aimErr = rndRange(-0.14, 0.14) * this.byLevel(2.2, 1, 0.3);
     }
     if (now < s.until) { t.in = { x: s.mx, y: s.my, f: 0 }; return; }
     const e = foes.reduce((best, o) => (Math.hypot(o.x - t.x, o.y - t.y) < Math.hypot(best.x - t.x, best.y - t.y) ? o : best), foes[0]);

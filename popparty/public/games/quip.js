@@ -69,7 +69,7 @@ export default {
         const t = v.todo[0];
         const changed = setHTML(root, `${head}<div class="sub tc">Question ${v.total - v.todo.length + 1} / ${v.total}</div>
           <div class="card tc h3" style="line-height:1.2">${esc(t.prompt)}</div>
-          <textarea class="txt" id="t" maxlength="90" rows="3" placeholder="Ta réponse drôle…"></textarea>
+          <textarea class="txt" autocorrect="off" spellcheck="false" enterkeyhint="send" id="t" maxlength="90" rows="3" placeholder="Ta réponse drôle…"></textarea>
           <button class="btn block xl" id="ok" style="--c:var(--pink)">Envoyer 😂</button>`);
         if (changed) {
           const send = () => { const x = $('#t', root).value.trim(); if (x) { ctx.vibrate(20); ctx.send({ a: 'answer', k: t.k, text: x }); } };

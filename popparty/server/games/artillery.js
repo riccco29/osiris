@@ -136,15 +136,15 @@ export default class Artillery extends Game {
     const foes = this.tanks.filter((o) => o.alive && o !== t);
     const target = foes.sort((a, b) => Math.abs(a.x - t.x) - Math.abs(b.x - t.x))[0];
     let best = { d: Infinity, angle: 60, power: 60 };
-    for (let k = 0; k < 120; k++) {
+    for (let k = 0; k < this.byLevel(12, 120, 400); k++) {
       const angle = t.x < target.x ? rndRange(25, 80) : rndRange(100, 155);
       const power = rndRange(25, 100);
       const r = this.simulate(t, angle, power);
       const d = r.hit ? Math.hypot(r.hit[0] - target.x, r.hit[1] - (this.groundAt(target.x))) : 9999;
       if (d < best.d) best = { d, angle, power };
     }
-    t.angle = Math.round(best.angle + rndRange(-2.5, 2.5));
-    t.power = Math.round(Math.min(100, best.power + rndRange(-3, 3)));
+    t.angle = Math.round(best.angle + rndRange(-2.5, 2.5) * this.byLevel(3, 1, 0.3));
+    t.power = Math.round(Math.min(100, best.power + rndRange(-3, 3) * this.byLevel(3, 1, 0.3)));
     this.emitTv('aim', { idx: t.idx, angle: t.angle, power: t.power });
     if (t.ammo.big > 0 && Math.random() < 0.25) t.weapon = 'big';
     else if (t.ammo.triple > 0 && Math.random() < 0.2) t.weapon = 'triple';

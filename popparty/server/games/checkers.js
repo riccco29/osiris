@@ -161,7 +161,7 @@ export default class Checkers extends Game {
     let best = [];
     let bv = -Infinity;
     for (const m of moves) {
-      const v = search(applyMove(this.board, side, m), -side, 3, side, -Infinity, Infinity) + Math.random() * 0.05;
+      const v = search(applyMove(this.board, side, m), -side, this.byLevel(1, 3, 4), side, -Infinity, Infinity) + Math.random() * this.byLevel(2, 0.05, 0.01);
       if (v > bv) { bv = v; best = [m]; } else if (Math.abs(v - bv) < 1e-9) best.push(m);
     }
     this.doMove(best[rnd(best.length)] ?? moves[0]);

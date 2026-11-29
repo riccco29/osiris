@@ -157,7 +157,7 @@ export default {
       setHTML(root, `${head}<div class="gs-mask">${esc(v.mask)}</div>
         ${v.found !== null ? `<div class="res-card grow"><div style="font-size:4rem">✅</div><div class="h2">Trouvé ! +${v.found}</div><div class="sub">Attends la fin du tour<span class="dots"></span></div></div>`
           : `<div class="sub tc">${v.last === 'close' ? '🔥 Tout près ! Essaie encore' : v.last === 'no' ? '❌ Ce n’est pas ça…' : 'Regarde la TV et devine le mot !'}</div>
-          <input class="txt" id="gi" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="Ta réponse…" value="${esc(saved)}">
+          <input class="txt" autocorrect="off" spellcheck="false" enterkeyhint="send" id="gi" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="Ta réponse…" value="${esc(saved)}">
           <button class="btn block xl" id="gs" style="--c:var(--org)">Proposer 💡</button>`}`);
       const inp = $('#gi', root);
       if (inp) {

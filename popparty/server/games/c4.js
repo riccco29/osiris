@@ -73,17 +73,17 @@ function search(b, depth, alpha, beta, turn, me, op) {
 }
 
 /** Meilleure colonne pour `me` (légères hésitations pour rester battable). */
-function bestColumn(board, me) {
+function bestColumn(board, me, depth = 3) {
   const op = me === 'red' ? 'yellow' : 'red';
   const b = board.map((c) => c.slice());
   const scored = legalCols(b).map((c) => {
     b[c].push(me);
     const r = b[c].length - 1;
-    const sc = winLine(b, c, r) ? 100000 : search(b, 3, -Infinity, Infinity, op, me, op);
+    const sc = winLine(b, c, r) ? 100000 : search(b, depth, -Infinity, Infinity, op, me, op);
     b[c].pop();
     return { c, sc: sc + Math.random() * 1.5 };
   }).sort((x, y) => y.sc - x.sc);
-  return (Math.random() < 0.07 && scored.length > 1 && scored[0].sc < 50000 ? scored[1] : scored[0]).c;
+  return (Math.random() < (depth <= 1 ? 0.35 : 0.07) && scored.length > 1 && scored[0].sc < 50000 ? scored[1] : scored[0]).c;
 }
 
 export default class C4 extends Game {
@@ -165,7 +165,7 @@ export default class C4 extends Game {
     this.cancel(this.timer);
     this.cancelBots();
     const cur = this.player(this.turnId);
-    if (cur?.bot) this.botThink(() => this.drop(cur.id, bestColumn(this.board, this.colorOf(cur.id))), 900, 1900);
+    if (cur?.bot) this.botThink(() => this.drop(cur.id, bestColumn(this.board, this.colorOf(cur.id), this.byLevel(1, 3, 5))), 900, 1900);
     this.t0 = Date.now();
     this.deadline = this.t0 + TURN;
     this.timer = this.after(TURN, () => {

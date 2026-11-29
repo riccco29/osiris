@@ -75,7 +75,7 @@ export default class Uttt extends Game {
     let best = [];
     let bs = -Infinity;
     for (const [b, i] of this.legal()) {
-      let s = Math.random() * 0.5;
+      let s = Math.random() * this.byLevel(6, 0.5, 0.1);
       const c = this.cells[b].slice();
       c[i] = me;
       if (lineWin(c)) {

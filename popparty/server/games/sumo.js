@@ -42,7 +42,7 @@ export default class Sumo extends Game {
     const n = this.players.length;
     this.s = this.players.map((p, i) => {
       const a = (i / n) * Math.PI * 2 + (this.round % 2) * 0.6;
-      return { id: p.id, idx: i, x: C + Math.cos(a) * 240, y: C + Math.sin(a) * 240, vx: 0, vy: 0, in: { x: 0, y: 0, d: 0 }, dash: 0, alive: true, skill: p.bot ? rndRange(0.8, 1) : 1 };
+      return { id: p.id, idx: i, x: C + Math.cos(a) * 240, y: C + Math.sin(a) * 240, vx: 0, vy: 0, in: { x: 0, y: 0, d: 0 }, dash: 0, alive: true, skill: p.bot ? this.byLevel(rndRange(0.5, 0.7), rndRange(0.8, 1), 1) : 1 };
     });
     this.winner = null;
     this.phase = 'countdown';

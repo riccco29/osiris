@@ -104,7 +104,7 @@ export default class Tron extends Game {
     const l = look((s.dir + 3) % 4);
     const r = look((s.dir + 1) % 4);
     let turn = 0;
-    if (f <= 2 && Math.random() > 0.06) turn = l === r ? (Math.random() < 0.5 ? -1 : 1) : l > r ? -1 : 1;
+    if (f <= this.byLevel(1, 2, 4) && Math.random() > this.byLevel(0.15, 0.06, 0.01)) turn = l === r ? (Math.random() < 0.5 ? -1 : 1) : l > r ? -1 : 1;
     else if (f > 5 && Math.random() < 0.035) turn = Math.random() < 0.5 ? -1 : 1; // petit zigzag pour piéger
     if (turn === -1 && l === 0) turn = 0;
     if (turn === 1 && r === 0) turn = 0;

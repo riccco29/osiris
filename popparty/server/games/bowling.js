@@ -136,8 +136,8 @@ export default class Bowling extends Game {
     const mean = xs.reduce((a, b) => a + b, 0) / (xs.length || 1);
     const full = this.stand.every(Boolean);
     const target = full ? 0.035 : mean;
-    const wantAim = Math.max(-0.9, Math.min(0.9, target / 0.5 + rndRange(-0.2, 0.2)));
-    const wantPow = Math.max(0.4, Math.min(1, 0.85 + rndRange(-0.14, 0.12)));
+    const wantAim = Math.max(-0.9, Math.min(0.9, target / 0.5 + rndRange(-0.2, 0.2) * this.byLevel(1.8, 1, 0.4)));
+    const wantPow = Math.max(0.4, Math.min(1, 0.85 + rndRange(-0.14, 0.12) * this.byLevel(1.6, 1, 0.5)));
     this.botThink(() => this.waitFor(p, 'aim', (dt) => aimAt(dt), wantAim, 0.05, () => {
       this.botThink(() => this.waitFor(p, 'pow', (dt) => powAt(dt), wantPow, 0.04, null), 400, 800);
     }), 700, 1400);

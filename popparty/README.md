@@ -39,10 +39,18 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **Chromecast / Google TV** : Chrome › menu ⋮ › *Enregistrer, partager et caster* › *Caster…* (onglet).
 - **AirPlay** (Apple TV) : Mac › Centre de contrôle › *Recopie de l'écran*.
 - **Windows sans fil (Miracast)** : touches `Windows + K`.
+- **📺 Application Android TV (APK)** : installe `PopPartyTV.apk` directement sur la télé (Android TV, Google TV, box Android) : elle retrouve l'ordinateur toute seule et affiche le jeu en plein écran, sans caster. Voir [`android/README.md`](android/README.md).
+
+## Réglages en jeu
+
+- **🎚️ Niveau des robots** : le VIP choisit *Facile / Moyen / Difficile* dans le menu (visée, mémoire, vitesse de réaction, profondeur de calcul… s'adaptent).
+- **🎵 Musique de fond** : petites musiques générées en direct, adaptées à chaque jeu (🎵 ou touche `N` sur la TV pour couper ; 🔊 ou `M` coupe tous les sons).
+- **📖 Règles** : elles s'affichent 30 s sur la TV ; chacun peut appuyer sur « Je suis prêt » pour passer, le VIP peut lancer tout de suite.
+- **⌨️ Saisie** : le Juste Chiffre a son propre clavier numérique (plus de clavier de téléphone qui bascule).
 
 ## Les 50 jeux
 
-🤖 = **tous les jeux se lancent dès 1 joueur** et se jouent à 2 : des robots complètent automatiquement jusqu'au nombre de joueurs requis (réglable : 0 à 3 robots en plus). Les règles s'affichent 40 s sur la TV, ou dès que tout le monde appuie sur « Je suis prêt ».
+🤖 = **tous les jeux se lancent dès 1 joueur** et se jouent à 2 : des robots complètent automatiquement jusqu'au nombre de joueurs requis (réglable : 0 à 3 robots en plus). Les règles s'affichent 30 s sur la TV (on peut passer).
 
 | | Jeu | Joueurs | Principe |
 |---|---|---|---|
@@ -66,7 +74,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 | 🪢 | **Tir à la Corde** | 🤖 1–12 | Deux équipes, un doigt, de la sueur. |
 | 🐹 | **Chasse aux Taupes** | 🤖 1–12 | Sois le premier à taper la bonne case ! |
 | 🎹 | **Mémoire Lumineuse** | 🤖 1–12 | Le Simon en relais : répète… puis rallonge la suite. |
-| 🃏 | **Kolor** | 🤖 1–6 | Le jeu de cartes colorées où l’on se débarrasse de tout. |
+| 🃏 | **Kolor** | 🤖 1–6 | Le UNO : débarrasse-toi de toutes tes cartes, bluffe avec le +4 et crie KOLOR ! |
 | 🤥 | **Tricheur** | 🤖 1–6 | Pose tes cartes face cachée… et mens comme un arracheur de dents. |
 | 🪿 | **Jeu de l’Oie** | 🤖 1–6 | Le grand classique en 3D : choisis tes dés, tamponne les autres, relève des défis. |
 | ⚪ | **Dames** | 🤖 1–2 | Prises obligatoires, rafles, dames couronnées. |
@@ -78,8 +86,8 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 | 💣 | **Artillerie** | 🤖 1–4 | Angle, puissance, vent : creuse le terrain et détruis l’autre char. |
 | 🏒 | **Air Hockey** | 🤖 1–2 | Glisse ton doigt, frappe le palet, marque dans le but. |
 | 🎯 | **Fléchettes** | 🤖 1–4 | Verrouille le viseur au bon moment et finis à zéro pile. |
-| 🍔 | **Burger Rush** | 🤖 1–4 | Monte la commande exacte en 3D plus vite que le chef d’en face (course à 2, chacun son burger). |
-| 👨‍🍳 | **Cuisson Parfaite** | 🤖 1–6 | Jauge de cuisson en direct : retire le plat dans la zone dorée ! |
+| 🍔 | **Burger Rush** | 🤖 1–4 | Monte la commande exacte plus vite que le chef d’en face. |
+| 👨‍🍳 | **Cuisson Parfaite** | 🤖 1–6 | Retire le plat au moment idéal, ni cru ni cramé. |
 | 🔐 | **Mastermind Duel** | 🤖 1–2 | Casse le code secret de l’adversaire avant qu’il ne casse le tien. |
 | 🌀 | **Labyrinthe Duel** | 🤖 1–4 | Trouve la sortie du labyrinthe avant les autres. |
 | 🎰 | **Blackjack 21** | 🤖 1–5 | Approche-toi de 21 sans dépasser, bats le croupier. |

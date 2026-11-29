@@ -34,7 +34,7 @@ export default class Drag extends Game {
 
   nextRace() {
     this.raceNo++;
-    this.cars = Object.fromEntries(this.ids.map((id) => [id, { gear: 1, r0: 0, tg: 0, v: 0, d: 0, launched: false, rt: null, fs: false, lock: 0, boost: 0, fin: null, msg: '', skill: this.isBot(id) ? rndRange(0.78, 0.95) : 1, shifts: 0 }]));
+    this.cars = Object.fromEntries(this.ids.map((id) => [id, { gear: 1, r0: 0, tg: 0, v: 0, d: 0, launched: false, rt: null, fs: false, lock: 0, boost: 0, fin: null, msg: '', skill: this.isBot(id) ? this.byLevel(rndRange(0.66, 0.78), rndRange(0.78, 0.95), rndRange(0.93, 1)) : 1, shifts: 0 }]));
     this.lights = 0;
     this.green = false;
     this.greenAt = 0;

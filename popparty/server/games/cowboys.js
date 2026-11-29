@@ -48,7 +48,7 @@ export default class Cowboys extends Game {
     const t = rndRange(1800, 4200);
     if (Math.random() < 0.55) this.after(t * 0.45, () => { if (this.phase === 'wait') { this.fake = ['🐦 Un corbeau passe…', '🔔 Une cloche sonne…', '🌵 Le vent se lève…'][rnd(3)]; this.sfx('tick'); this.upd(); } });
     this.after(t, () => this.signal());
-    for (const p of this.players) if (p.bot && Math.random() < 0.04) this.after(t * rndRange(0.3, 0.9), () => this.tap(p));
+    for (const p of this.players) if (p.bot && Math.random() < this.byLevel(0.1, 0.04, 0.005)) this.after(t * rndRange(0.3, 0.9), () => this.tap(p));
   }
 
   signal() {
@@ -57,7 +57,7 @@ export default class Cowboys extends Game {
     this.drawAt = Date.now();
     this.sfx('start');
     this.after(2000, () => this.resolve(null));
-    for (const p of this.players) if (p.bot) this.after(rndRange(230, 430), () => this.tap(p));
+    for (const p of this.players) if (p.bot) this.after(rndRange(230, 430) * this.byLevel(1.6, 1, 0.72), () => this.tap(p));
     this.upd();
   }
 

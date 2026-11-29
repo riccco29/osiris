@@ -66,7 +66,7 @@ export default class Mastermind extends Game {
     this.botThink(() => {
       if (this.phase !== 'play' || this.rows[p.id].length >= MAX) return;
       const c = this.cands[p.id];
-      const g = this.rows[p.id].length === 0 ? [0, 0, 1, 1] : c[rnd(c.length)];
+      const g = this.rows[p.id].length === 0 ? [0, 0, 1, 1] : this.botLevel === 0 && Math.random() < 0.3 ? Array.from({ length: SLOTS }, () => rnd(COLORS)) : c[rnd(c.length)];
       this.guess(p, g);
       this.botTurn(p);
     }, 4200, 8200);

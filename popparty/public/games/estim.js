@@ -17,12 +17,19 @@ injectCSS('estim', `
 .es .rrow.first{background:linear-gradient(90deg,#ffd16655,#ffd16611);outline:2px solid var(--yel)}
 .es .rrow .v{font-weight:900;margin-left:auto}.es .rrow .g{color:var(--grn);font-weight:900;min-width:4.5rem;text-align:right}
 .es .rrow .rk{font-weight:900;color:var(--mut);width:1.6rem;text-align:center}
-.es-in{display:flex;gap:.5rem}
-.es-in input{font-size:2rem;text-align:center}
+.es-disp{display:flex;align-items:baseline;justify-content:center;gap:.6rem;min-height:4.4rem;font-size:2.8rem;font-weight:900;background:#ffffff14;border:2px solid var(--line);border-radius:1rem;padding:.4rem 1rem;word-break:break-all}
+.es-disp small{font-size:1rem;color:var(--yel);font-weight:800}
+.esk{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.esk button{border:0;border-radius:1rem;background:linear-gradient(160deg,#3b3560,#241f45);color:#fff;font-size:2rem;font-weight:900;box-shadow:0 .25rem 0 #0006;touch-action:manipulation;min-height:3.4rem}
+.esk button:active{transform:translateY(.2rem);box-shadow:none;background:#4a4285}
+.esk .wide2{grid-column:span 1;font-size:1.1rem}
+.esk .ok{grid-column:span 2;background:linear-gradient(160deg,#2ec4b6,#1d8f85);font-size:1.4rem}
 `);
 
 const fmt = (n) => (Number.isInteger(n) ? n.toLocaleString('fr-FR') : String(n).replace('.', ','));
 let root;
+let typed = '';
+let padKey = '';
 
 export default {
   tv: {
@@ -63,18 +70,30 @@ export default {
     update(v, ctx) {
       const head = `<div class="row" style="justify-content:space-between"><b>Question ${v.i + 1}/${v.n}</b><span class="h3">${cdHTML(v.deadline)}</span></div>${barHTML(v.t0, v.deadline)}`;
       if (v.phase === 'q') {
+        // Clavier numérique intégré (le clavier du téléphone bascule/se ferme et n'a ni « - » ni « , » partout)
+        const key = `q${v.i}|${v.mine}`;
+        if (padKey !== key) { padKey = key; typed = v.mine !== null ? String(v.mine).replace('.', ',') : ''; }
         const changed = setHTML(root, `${head}<div class="card tc" style="font-size:1.25rem;font-weight:800">${esc(v.text)}</div>
           ${v.mine !== null ? `<div class="tc sub">✅ Ta réponse : <b style="color:#fff">${fmt(v.mine)}</b> — tu peux la modifier</div>` : ''}
-          <div class="es-in"><button class="btn ghost" id="sg" style="flex:none">±</button>
-          <input class="txt" id="val" inputmode="decimal" autocomplete="off" placeholder="Ton estimation${v.unit ? ' (' + esc(v.unit) + ')' : ''}" value="${v.mine ?? ''}"></div>
-          <button class="btn block xl" id="ok" style="--c:var(--teal)">${v.mine !== null ? 'Modifier ✏️' : 'Valider ✔'}</button>`);
+          <div class="es-disp" id="disp"><span id="dv"></span><small>${esc(v.unit ?? '')}</small></div>
+          <div class="esk" id="kp">${['7', '8', '9', '4', '5', '6', '1', '2', '3', '±', '0', ','].map((k) => `<button data-k="${k}">${k}</button>`).join('')}<button data-k="del" class="wide2">⌫ Effacer</button><button data-k="ok" class="ok">${v.mine !== null ? 'Modifier ✏️' : 'Valider ✔'}</button></div>`);
+        const show = () => { $('#dv', root).textContent = typed || '…'; $('#dv', root).style.opacity = typed ? 1 : 0.4; };
         if (changed) {
-          const inp = $('#val', root);
-          const send = () => { if (inp.value.trim()) { ctx.vibrate(20); ctx.send({ v: inp.value }); } };
-          $('#ok', root).onclick = send;
-          inp.onkeydown = (e) => { if (e.key === 'Enter') send(); };
-          $('#sg', root).onclick = () => { inp.value = inp.value.startsWith('-') ? inp.value.slice(1) : `-${inp.value}`; inp.focus(); };
+          $('#kp', root).onpointerdown = (e) => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            e.preventDefault();
+            const k = b.dataset.k;
+            ctx.vibrate(10);
+            if (k === 'ok') { if (typed.trim() && typed !== '-') { ctx.vibrate(20); ctx.send({ v: typed }); } return; }
+            if (k === 'del') typed = typed.slice(0, -1);
+            else if (k === '±') typed = typed.startsWith('-') ? typed.slice(1) : `-${typed}`;
+            else if (k === ',') { if (!typed.includes(',') && typed.replace('-', '')) typed += ','; }
+            else if (typed.replace(/[-,]/g, '').length < 12) typed += k;
+            show();
+          };
         }
+        show();
         return;
       }
       const medal = v.rank === 1 ? '🏆' : v.rank > 0 ? '🎯' : '⌛';

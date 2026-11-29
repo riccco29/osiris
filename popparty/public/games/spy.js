@@ -103,7 +103,7 @@ export default {
           break;
         case 'clues':
           body = v.cur === me
-            ? `<div class="h2 tc" style="color:var(--teal)">À toi de jouer !</div><div class="sub tc">Donne un indice d’UN seul mot.</div><input class="txt" id="ci" maxlength="22" autocomplete="off" placeholder="Ton indice…"><button class="btn block xl" id="cs" style="--c:var(--teal)">Envoyer 🕵️</button>${wordBox}`
+            ? `<div class="h2 tc" style="color:var(--teal)">À toi de jouer !</div><div class="sub tc">Donne un indice d’UN seul mot.</div><input class="txt" autocorrect="off" spellcheck="false" enterkeyhint="send" id="ci" maxlength="22" autocomplete="off" placeholder="Ton indice…"><button class="btn block xl" id="cs" style="--c:var(--teal)">Envoyer 🕵️</button>${wordBox}`
             : `<div class="h3 tc">${esc(pm[v.cur]?.name ?? '')} réfléchit<span class="dots"></span></div>${wordBox}${clues}`;
           break;
         case 'discuss':
@@ -119,7 +119,7 @@ export default {
           break;
         case 'guess':
           body = v.isOut
-            ? `<div class="h2 tc">❓ Tu es démasqué(e) !</div><div class="sub tc">Devine le mot des civils pour gagner quand même !</div><input class="txt" id="gi" maxlength="30" autocomplete="off" placeholder="Le mot des civils…"><button class="btn block xl" id="gs" style="--c:var(--pink)">Deviner 🎯</button>`
+            ? `<div class="h2 tc">❓ Tu es démasqué(e) !</div><div class="sub tc">Devine le mot des civils pour gagner quand même !</div><input class="txt" autocorrect="off" spellcheck="false" enterkeyhint="send" id="gi" maxlength="30" autocomplete="off" placeholder="Le mot des civils…"><button class="btn block xl" id="gs" style="--c:var(--pink)">Deviner 🎯</button>`
             : `<div class="res-card"><div style="font-size:4rem">🤞</div><div class="h2">Mr White tente de deviner…</div></div>`;
           break;
         case 'end':

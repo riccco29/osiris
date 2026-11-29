@@ -58,7 +58,7 @@ export default {
         const changed = setHTML(root, `${head}<div class="card tc" style="font-size:1.2rem;font-weight:800">${esc(v.text)}</div>
           <div class="sub tc">Invente une fausse réponse crédible pour piéger les autres 😈</div>
           ${v.mine ? `<div class="tc sub">✅ Envoyé : <b style="color:#fff">${esc(v.mine)}</b> (modifiable)</div>` : ''}
-          <textarea class="txt" id="t" maxlength="45" rows="2" placeholder="Ton mensonge…">${esc(v.mine ?? '')}</textarea>
+          <textarea class="txt" autocorrect="off" spellcheck="false" enterkeyhint="send" id="t" maxlength="45" rows="2" placeholder="Ton mensonge…">${esc(v.mine ?? '')}</textarea>
           <button class="btn block xl" id="ok" style="--c:var(--vio)">${v.mine ? 'Modifier ✏️' : 'Envoyer 😈'}</button>`);
         if (changed) {
           const send = () => { const t = $('#t', root).value.trim(); if (t) { ctx.vibrate(20); ctx.send({ a: 'fake', text: t }); } };

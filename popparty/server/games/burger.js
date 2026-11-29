@@ -56,14 +56,14 @@ export default class Burger extends Game {
     this.t0 = Date.now();
     this.deadline = this.t0 + ROUND_MS;
     this.timer = this.after(ROUND_MS, () => this.endRound());
-    for (const p of this.players) if (p.bot) this.botStep(p, rndRange(0.85, 1.2));
+    for (const p of this.players) if (p.bot) this.botStep(p, rndRange(0.85, 1.2) * this.slow);
     this.upd();
   }
 
   botStep(p, pace) {
     this.botThink(() => {
       if (this.phase !== 'cook' || this.prog[p.id] >= this.order.length) return;
-      const slip = Math.random() < 0.06;
+      const slip = Math.random() < this.byLevel(0.12, 0.06, 0.02);
       const wrong = MIDDLE[rnd(MIDDLE.length)];
       this.tap(p, slip ? wrong : this.order[this.prog[p.id]]);
       this.botStep(p, pace);

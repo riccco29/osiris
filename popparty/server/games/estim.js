@@ -52,7 +52,7 @@ export default class Estim extends Game {
   botGuess() {
     const { truth, scale } = this.q;
     const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2; // ~ gaussienne dans [-3, 3]
-    let v = truth + g * scale * 0.28;
+    let v = truth + g * scale * this.byLevel(0.5, 0.28, 0.1);
     if (Number.isInteger(truth)) v = Math.round(v);
     else v = Math.round(v * 100) / 100;
     return v;

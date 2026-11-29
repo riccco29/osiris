@@ -78,7 +78,7 @@ export default class Draw extends Game {
     this.cancelBots();
     for (const p of this.guessers()) {
       if (!p.bot) continue;
-      if (Math.random() < 0.55) this.botThink(() => this.onGuess(p, this.word), DRAW * 0.3, DRAW * 0.92);
+      if (Math.random() < this.byLevel(0.35, 0.55, 0.8)) this.botThink(() => this.onGuess(p, this.word), DRAW * 0.3, DRAW * 0.92);
       else this.botThink(() => this.onGuess(p, pick(DRAW_WORDS)), DRAW * 0.2, DRAW * 0.8);
     }
     this.upd();

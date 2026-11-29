@@ -63,7 +63,7 @@ export default class Tug extends Game {
     for (const p of this.players) {
       if (!p.bot) continue;
       let side = 0;
-      this.every(rndRange(150, 235), () => { side ^= 1; this.onAct(p, { a: 'tap', s: side }); });
+      this.every(rndRange(150, 235) * this.slow, () => { side ^= 1; this.onAct(p, { a: 'tap', s: side }); });
     }
     this.after(PLAY_MS, () => this.endRound(Math.abs(this.rope) < 0.03 ? null : this.rope < 0 ? 'red' : 'blue'));
     this.upd();

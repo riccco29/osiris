@@ -74,7 +74,7 @@ export default class Simon extends Game {
       // le robot se trompe de plus en plus quand la suite s'allonge
       this.botThink(() => {
         const right = this.seq[this.pos];
-        const err = Math.random() < Math.max(0, (this.seq.length - 5) * 0.05);
+        const err = Math.random() < Math.max(0, (this.seq.length - 5) * this.byLevel(0.09, 0.05, 0.02));
         this.onAct(cp, { a: 'pad', k: err ? (right + 1 + rnd(3)) % 4 : right });
       }, 450, 900);
     }

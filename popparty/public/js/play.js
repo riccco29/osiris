@@ -283,7 +283,8 @@ function renderLobby() {
       <div class="chips" id="chips">${FILTERS.map(([k, label]) => `<button data-f="${k}" class="${f === k ? 'sel' : ''}">${label}</button>`).join('')}</div>
       <div class="glist">${list}</div>
       <div><div class="sub" style="margin-bottom:.3rem">Durée de la partie</div>${lengthSeg()}</div>
-      ${sel?.bots ? `<div><div class="sub" style="margin-bottom:.3rem">🤖 Robots en plus (complètent automatiquement à 2)</div><div class="seg" id="segbots">${[0, 1, 2, 3].map((k) => `<button data-v="${k}" class="${(v.bots ?? 0) === k ? 'sel' : ''}">${k}</button>`).join('')}</div></div>` : ''}
+      ${sel?.bots ? `<div><div class="sub" style="margin-bottom:.3rem">🤖 Robots en plus (complètent automatiquement à 2)</div><div class="seg" id="segbots">${[0, 1, 2, 3].map((k) => `<button data-v="${k}" class="${(v.bots ?? 0) === k ? 'sel' : ''}">${k}</button>`).join('')}</div></div>
+      <div><div class="sub" style="margin-bottom:.3rem">🎚️ Niveau des robots</div><div class="seg" id="seglvl">${['😌 Facile', '🙂 Moyen', '😈 Difficile'].map((t, k) => `<button data-v="${k}" class="${(v.botLevel ?? 1) === k ? 'sel' : ''}">${t}</button>`).join('')}</div></div>` : ''}
       <button class="switch ${v.adult ? 'on' : ''}" id="adult"><span>🔞 Mode 18+ (humour adulte)</span><i></i></button>
       <div class="col gap1"><div class="sub">Joueurs</div><div class="row wrap gap1">${S.players
         .map((x) => `<span class="chip" style="--c:${x.color}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.id !== S.vip ? `<button class="kick" data-id="${x.id}" style="background:none;border:0;font-size:1rem">✕</button>` : ''}</span>`)
@@ -308,6 +309,7 @@ function renderLobby() {
     $$('.grow-btn').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:select', game: b.dataset.id })));
     $$('#chips button').forEach((b) => b.addEventListener('click', () => { S.filter = b.dataset.f; main._html = null; renderLobby(); }));
     $('#adult')?.addEventListener('click', () => link.send({ t: 'lobby:adult', v: !S.lobbyView?.adult }));
+    $$('#seglvl button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:botlevel', v: Number(b.dataset.v) })));
     $$('#segbots button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:bots', v: Number(b.dataset.v) })));
     $$('#seglen button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:length', v: b.dataset.v })));
     $$('.kick').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:kick', id: b.dataset.id })));

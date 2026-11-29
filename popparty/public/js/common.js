@@ -104,6 +104,10 @@ function ac() {
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
+/** Contexte audio partagé (utilisé par le moteur de musique). */
+export function getAudio() {
+  return ac();
+}
 function tone(freq, dur, { type = 'sine', vol = 0.15, delay = 0, slide = 0 } = {}) {
   const a = ac();
   if (!a || muted) return;

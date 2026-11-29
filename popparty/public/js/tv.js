@@ -1,3 +1,4 @@
+import { music, GAME_MUSIC } from './music.js';
 import { $, esc, createLink, clock, sfx, ui, loadGame, setHTML, avatarHTML, cdHTML, startTicker, toast } from './common.js';
 
 const S = {
@@ -27,7 +28,7 @@ app.innerHTML = `
       <span class="logo">🎉 POP PARTY</span>
       <span class="gname" id="gname"></span>
       <span class="row"><span class="pill" id="sndhint">🔈 Clique ou appuie sur une touche pour activer le son</span><span class="rc" id="rc"></span>
-        <span class="tools"><button id="bhelp" title="Aide diffusion (H)">❓</button><button id="bsnd" title="Son (M)">🔊</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
+        <span class="tools"><button id="bhelp" title="Aide diffusion (H)">❓</button><button id="bsnd" title="Son (M)">🔊</button><button id="bmus" title="Musique de fond (N)">🎵</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
     </div>
     <div class="stage" id="stage"></div>
   </div>`;
@@ -109,20 +110,24 @@ function onScreen(s) {
       S.selected = s.view.selected;
       $('#gname').textContent = '';
       renderLobby();
+      music.play('lobby');
       break;
     case 'intro':
       S.game = s.game;
       $('#gname').textContent = '';
       renderIntro(s.view);
       if (prevMode !== 'intro') sfx.play('start');
+      music.play('lobby');
       break;
     case 'podium':
       S.game = s.game;
       renderPodium(s.view);
       if (prevMode !== 'podium') sfx.play('win');
+      music.play('party');
       break;
     case 'game':
       enterGame(s.game, s.view);
+      music.play(GAME_MUSIC[s.game] ?? 'party');
       break;
     default:
   }
@@ -230,7 +235,7 @@ function renderLobby() {
             <div class="row gap2"><span style="font-size:3.4rem">${sel.emoji}</span>
               <div class="grow"><div class="h2">${esc(sel.name)}</div><div class="sub" style="font-size:1.15rem">${esc(sel.tagline)}</div></div>
               <div class="col" style="align-items:flex-end;gap:.3rem">
-                <span class="pill">👥 ${(sel.bots ? 1 : sel.min) === sel.max ? sel.max : `${sel.bots ? 1 : sel.min} à ${sel.max}`} joueurs${sel.bots ? ' (les robots 🤖 complètent)' : ''}</span>${sel.adult ? `<span class="pill">🔞 ${S.lobbyView?.adult ? 'mode 18+ activé' : 'active le mode 18+'}</span>` : ''}
+                <span class="pill">👥 ${(sel.bots ? 1 : sel.min) === sel.max ? sel.max : `${sel.bots ? 1 : sel.min} à ${sel.max}`} joueurs${sel.bots ? ' (les robots 🤖 complètent)' : ''}</span>${sel.bots ? `<span class="pill">🎚️ robots : ${['facile', 'moyen', 'difficile'][S.lobbyView?.botLevel ?? 1]}</span>` : ''}${sel.adult ? `<span class="pill">🔞 ${S.lobbyView?.adult ? 'mode 18+ activé' : 'active le mode 18+'}</span>` : ''}
                 <span class="pill">⏱ ${esc(sel.duration)}</span></div></div>
             <div style="margin-top:.6rem;font-size:1.1rem;font-weight:700;opacity:.9">${esc(sel.desc)}</div>
           </div>
@@ -333,6 +338,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'h' || e.key === 'H' || e.key === '?') toggleHelp();
   else if (e.key === 'f' || e.key === 'F') toggleFs();
   else if (e.key === 'm' || e.key === 'M') toggleMute();
+  else if (e.key === 'n' || e.key === 'N') toggleMusic();
   else if (S.mode === 'lobby') {
     const ids = S.catalog.map((g) => g.id);
     let i = ids.indexOf(S.selected);
@@ -372,6 +378,13 @@ function toggleMute() {
 $('#bfs').addEventListener('click', toggleFs);
 $('#bhelp').addEventListener('click', toggleHelp);
 $('#bsnd').addEventListener('click', toggleMute);
+function toggleMusic() {
+  music.setEnabled(!music.enabled);
+  $('#bmus').style.opacity = music.enabled ? 1 : 0.35;
+  if (music.enabled) { sfx.unlock(); music.play(GAME_MUSIC[S.game] ?? 'lobby'); }
+}
+$('#bmus').addEventListener('click', toggleMusic);
+$('#bmus').style.opacity = music.enabled ? 1 : 0.35;
 $('#bsnd').textContent = sfx.muted ? '🔇' : '🔊';
 
 startTicker();

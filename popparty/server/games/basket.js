@@ -68,7 +68,7 @@ export default class Basket extends Game {
     if (this.phase !== 'aim' || this.shooter !== p.id) return;
     // le robot vise là où sera le panier à l'arrivée (~900 ms de vol) avec une erreur
     const t = Date.now() - this.base + 900;
-    const err = rndRange(-70, 70) * (this.idx % 3 === 2 ? 2 : 1);
+    const err = rndRange(-70, 70) * (this.idx % 3 === 2 ? 2 : 1) * this.byLevel(1.8, 1, 0.35);
     this.shoot(p.id, Math.max(30, Math.min(970, hoopX(t, this.ph) + err)));
   }
 

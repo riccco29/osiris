@@ -1,0 +1,52 @@
+name: Pop Party TV (APK)
+
+# Compile l'application Android TV (dossier popparty/android) et la publie dans « Releases ».
+# Lancement manuel : onglet Actions > « Pop Party TV (APK) » > Run workflow.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'popparty/android/**'
+      - '.github/workflows/build-tv-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Compiler l'application
+        working-directory: popparty/android
+        run: gradle --no-daemon assembleDebug
+
+      - name: Nommer le fichier
+        run: cp popparty/android/app/build/outputs/apk/debug/app-debug.apk PopPartyTV.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PopPartyTV-apk
+          path: PopPartyTV.apk
+
+      - name: Publier dans Releases (lien de téléchargement fixe)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tv-apk
+          name: Pop Party TV (APK pour Android TV)
+          body: |
+            Application Android TV de Pop Party : affiche l'écran de jeu sur la télé, sans caster.
+            Télécharge **PopPartyTV.apk** puis installe-le sur la télé (voir popparty/android/README.md).
+          files: PopPartyTV.apk

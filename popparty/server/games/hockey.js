@@ -33,8 +33,8 @@ export default class Hockey extends Game {
     this.target = this.factor < 1 ? 3 : this.factor > 1 ? 7 : 5;
     this.score = [0, 0];
     this.m = [
-      { x: 150, y: H / 2, tx: 150, ty: H / 2, vx: 0, vy: 0, skill: this.players[0].bot ? rndRange(0.6, 0.85) : 1 },
-      { x: W - 150, y: H / 2, tx: W - 150, ty: H / 2, vx: 0, vy: 0, skill: this.players[1].bot ? rndRange(0.6, 0.85) : 1 },
+      { x: 150, y: H / 2, tx: 150, ty: H / 2, vx: 0, vy: 0, skill: this.players[0].bot ? this.byLevel(rndRange(0.4, 0.55), rndRange(0.6, 0.85), rndRange(0.9, 1)) : 1 },
+      { x: W - 150, y: H / 2, tx: W - 150, ty: H / 2, vx: 0, vy: 0, skill: this.players[1].bot ? this.byLevel(rndRange(0.4, 0.55), rndRange(0.6, 0.85), rndRange(0.9, 1)) : 1 },
     ];
     this.puck = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
     this.phase = 'countdown';

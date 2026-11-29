@@ -144,7 +144,7 @@ export default class Brain extends Game {
     this.timer = this.after(this.q.time, () => this.reveal());
     this.sfx('whoosh');
     this.cancelBots();
-    for (const p of this.players) if (p.bot) this.botThink(() => this.onAct(p, { a: Math.random() < 0.7 ? this.q.correct : rnd(4) }), 1800, this.q.time * 0.8);
+    for (const p of this.players) if (p.bot) this.botThink(() => this.onAct(p, { a: Math.random() < this.byLevel(0.5, 0.7, 0.93) ? this.q.correct : rnd(4) }), 1800, this.q.time * 0.8);
     this.upd();
   }
 

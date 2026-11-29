@@ -150,11 +150,11 @@ export default class Naval extends Game {
       }
     });
     let i;
-    if (targets.length) i = targets[rnd(targets.length)];
+    if (targets.length && (this.botLevel > 0 || Math.random() < 0.5)) i = targets[rnd(targets.length)];
     else {
       const free = [];
       sh.forEach((v, k) => !v && free.push(k));
-      const par = free.filter((k) => ((k % 10) + Math.floor(k / 10)) % 2 === 0);
+      const par = this.botLevel === 0 ? [] : free.filter((k) => ((k % 10) + Math.floor(k / 10)) % 2 === 0);
       const pool = par.length ? par : free;
       i = pool[rnd(pool.length)];
     }

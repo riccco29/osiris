@@ -69,7 +69,7 @@ export default class Mole extends Game {
     const m = { id: MOLE_ID++, hole, type, until: Date.now() + life };
     this.moles.push(m);
     for (const p of this.players) {
-      if (!p.bot || Math.random() > 0.6 || (m.type === 'b' && Math.random() > 0.08)) continue;
+      if (!p.bot || Math.random() > this.byLevel(0.4, 0.6, 0.85) || (m.type === 'b' && Math.random() > 0.08)) continue;
       this.botThink(() => { if (this.moles.some((x) => x.id === m.id)) this.onAct(p, { a: 'hit', h: hole }); }, 480, Math.min(950, life - 200));
     }
     this.after(life, () => {

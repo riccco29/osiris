@@ -108,7 +108,7 @@ export default class Bluff extends Game {
       this.botThink(() => {
         const ok = this.opts.map((o, k) => ({ o, k })).filter(({ o }) => !o.owners.includes(p.id));
         const truth = ok.find(({ o }) => o.truth);
-        const pick = truth && Math.random() < 0.42 ? truth : ok[Math.floor(Math.random() * ok.length)];
+        const pick = truth && Math.random() < this.byLevel(0.2, 0.42, 0.65) ? truth : ok[Math.floor(Math.random() * ok.length)];
         if (pick) this.onAct(p, { a: 'vote', k: pick.k });
       }, 3000, 14000);
     }

@@ -105,7 +105,7 @@ export default class Race extends Game {
       nitro: 0,
       nitros: 3,
       oil: 0,
-      skill: p.bot ? rndRange(0.86, 0.96) : 1,
+      skill: p.bot ? this.byLevel(rndRange(0.7, 0.8), rndRange(0.86, 0.96), rndRange(0.97, 1.03)) : 1,
       fin: null,
       slip: 0,
     }));

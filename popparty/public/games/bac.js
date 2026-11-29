@@ -85,7 +85,7 @@ export default {
         if (key === k) { patchTimer(root, v); return; }
         const saved = $$('.bf input', root).map((i) => i.value);
         key = k;
-        setHTML(root, `${head}<div class="bf">${v.cats.map((c, i) => `<label>${esc(c)}<input class="txt" data-i="${i}" maxlength="40" autocomplete="off" ${v.done ? 'disabled' : ''} placeholder="${esc(v.letter)}…" value="${esc(saved[i] ?? '')}"></label>`).join('')}</div>
+        setHTML(root, `${head}<div class="bf">${v.cats.map((c, i) => `<label>${esc(c)}<input class="txt" autocorrect="off" spellcheck="false" enterkeyhint="send" data-i="${i}" maxlength="40" autocomplete="off" ${v.done ? 'disabled' : ''} placeholder="${esc(v.letter)}…" value="${esc(saved[i] ?? '')}"></label>`).join('')}</div>
           <div class="bf-foot">${v.done ? '<div class="tc sub">✅ Terminé — on attend les autres<span class="dots"></span></div>' : '<button class="btn block xl" id="fin" style="--c:var(--teal)">Terminé ✔</button>'}</div>`);
         const timers = {};
         $$('.bf input', root).forEach((inp) => {

@@ -212,7 +212,7 @@ export default class Oie extends Game {
       if (o.challenge) s += 1.5;
       const hit = this.ids.find((x) => x !== id && this.pos[x] === o.final && o.final > 0);
       if (hit) s += 3.5;
-      s += Math.random() * 2;
+      s += Math.random() * this.byLevel(8, 2, 0.3);
       if (s > bs) { bs = s; best = o; }
     }
     return best;

@@ -144,7 +144,7 @@ export default class Pong extends Game {
       const dist = p.side === 0 ? b.x : p.side === 1 ? S - b.x : p.side === 2 ? b.y : S - b.y;
       if (toward && dist < bd) { bd = dist; best = b; }
     }
-    p.skill ??= rndRange(0.78, 0.95);
+    p.skill ??= this.byLevel(rndRange(0.55, 0.72), rndRange(0.78, 0.95), rndRange(0.94, 1));
     if (!best) { p.target = 0.5; return; }
     const vAxis = axis === 'y' ? best.vy : best.vx;
     const vAway = p.side < 2 ? best.vx : best.vy;

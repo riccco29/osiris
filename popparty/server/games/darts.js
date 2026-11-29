@@ -57,7 +57,7 @@ export default class Darts extends Game {
   start() {
     this.start0 = this.factor < 1 ? 101 : this.factor > 1 ? 301 : 201;
     this.rem = Object.fromEntries(this.ids.map((id) => [id, this.start0]));
-    this.skill = Object.fromEntries(this.players.filter((p) => p.bot).map((p) => [p.id, rndRange(0.75, 1.1)]));
+    this.skill = Object.fromEntries(this.players.filter((p) => p.bot).map((p) => [p.id, this.byLevel(rndRange(0.5, 0.7), rndRange(0.75, 1.1), rndRange(1.2, 1.6))]));
     this.turn = 0;
     this.history = Object.fromEntries(this.ids.map((id) => [id, []]));
     this.newTurn();

@@ -114,7 +114,7 @@ export default class MemoryDuel extends Game {
     if (this.over || this.lock || this.turn !== p.id) return;
     const hidden = this.cards.map((_, i) => i).filter((i) => this.state[i] === 0 && !this.picked.includes(i));
     if (!hidden.length) return;
-    const recall = 0.62; // chance de se souvenir d'une carte vue
+    const recall = this.byLevel(0.4, 0.62, 0.92); // chance de se souvenir d'une carte vue
     if (this.picked.length === 0) {
       // y a-t-il une paire connue ?
       const bySym = new Map();
