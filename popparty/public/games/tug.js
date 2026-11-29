@@ -59,7 +59,7 @@ export default {
         const banner = v.phase === 'countdown' ? `Manche ${v.round}${v.round > v.R ? ' (décisive !)' : ` / ${v.R}`} — ${v.mode === 'alt' ? 'ALTERNEZ gauche / droite !' : 'TAPEZ TAPEZ TAPEZ !'}`
           : v.phase === 'play' ? (v.mode === 'alt' ? '🔀 Alternez gauche / droite !' : '👆 Tapez le plus vite possible !')
           : v.result ? `🏆 L’équipe ${TEAM[v.result][0]} remporte la manche !` : '🤝 Égalité parfaite !';
-        setHTML(root, `<div class="row" style="justify-content:space-between"><span class="pill">🪢 Manche ${v.round}</span><span class="h1">${v.phase === 'play' ? cdHTML(v.deadline) : v.phase === 'countdown' ? cdHTML(v.deadline) : ''}</span></div>
+        setHTML(root, `<div class="row" style="justify-content:space-between"><span class="pill">🧵 Manche ${v.round}</span><span class="h1">${v.phase === 'play' ? cdHTML(v.deadline) : v.phase === 'countdown' ? cdHTML(v.deadline) : ''}</span></div>
           ${v.phase === 'play' ? barHTML(v.t0, v.deadline) : ''}<div class="banner" style="${v.result ? `color:${TEAM[v.result][1]}` : ''}">${banner}</div>
           <div class="arena">${team('red')}<div class="track"><div class="zone l"></div><div class="zone r"></div><div class="ropeline"></div><div class="mid"></div><div class="flag" id="tflag" style="left:50%">🚩</div></div>${team('blue')}</div>`);
         paint();

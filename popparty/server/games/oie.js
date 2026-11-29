@@ -89,12 +89,12 @@ export default class Oie extends Game {
   static meta = {
     id: 'oie',
     name: 'Jeu de l’Oie',
-    emoji: '🪿',
+    emoji: '🦆',
     tagline: 'Le grand classique : choisis tes dés, tamponne les autres, relève des défis.',
     desc: 'Atteins la case 63 pile ! À chaque tour tu lances deux dés et tu CHOISIS : avancer de la somme ou d’un seul dé, pour viser une oie ou éviter un piège. Tamponne un adversaire pour le faire reculer, et relève les défis des cases « ? » (quiz, tape-tape, timing) pour gagner du terrain.',
     rules: [
       'À ton tour, lance 2 dés puis CHOISIS d’avancer de la somme, ou seulement du premier dé, ou du second. Les cases d’arrivée possibles s’affichent !',
-      '🪿 Oie : tu avances encore du même nombre (une fois) et tu rejoues (2 relances d’affilée maximum). 🌉 Pont (6) : direct case 12. 🏨 Auberge : 1 tour de repos. 🕳️ Puits : 2 tours. ⛓️ Prison : 2 tours. 🌀 Labyrinthe : retour case 30. 💀 Mort : retour case 1.',
+      '🦆 Oie : tu avances encore du même nombre (une fois) et tu rejoues (2 relances d’affilée maximum). 🌉 Pont (6) : direct case 12. 🏨 Auberge : 1 tour de repos. 🕳️ Puits : 2 tours. ⛓️ Prison : 2 tours. 🌀 Labyrinthe : retour case 30. 💀 Mort : retour case 1.',
       'Tu tombes sur une case occupée ? Tu TAMPONNES l’adversaire : il recule de 3 cases ! Les cases ❓ lancent un mini-défi pour gagner (ou perdre) quelques cases.',
       'Il faut arriver PILE sur la case 63 : sinon tu rebondis en arrière. Le premier arrivé gagne !',
     ],
@@ -235,7 +235,7 @@ export default class Oie extends Game {
     this.sfx('pop');
     for (const s of r.steps) {
       if (s.why === 'move') this.say(`${who ? '' : '🎲 '}${this.nm(id)} avance de ${s.n} → case ${s.to}`);
-      else if (s.why === 'goose') this.say(`🪿 Oie ! ${this.nm(id)} avance encore de ${s.n} → case ${s.to}`);
+      else if (s.why === 'goose') this.say(`🦆 Oie ! ${this.nm(id)} avance encore de ${s.n} → case ${s.to}`);
       else if (s.why === 'bridge') this.say(`🌉 Pont ! ${this.nm(id)} file à la case 12`);
       else if (s.why === 'maze') this.say(`🌀 Labyrinthe : ${this.nm(id)} retourne à la case 30`);
       else if (s.why === 'death') this.say(`💀 La Mort ! ${this.nm(id)} repart de la case 1`);

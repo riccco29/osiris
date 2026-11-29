@@ -1,6 +1,6 @@
 import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS, clock, LITE } from '/js/common.js';
 
-const INGR = { bun: '🍞', steak: '🥩', cheese: '🧀', salad: '🥬', tomato: '🍅', bacon: '🥓', onion: '🧅', pickle: '🥒', egg: '🍳' };
+const INGR = { bun: '🍞', steak: '🥩', cheese: '🧀', salad: '🥬', tomato: '🍅', bacon: '🥓', onion: '⭕', pickle: '🥒', egg: '🍳' };
 const NAME = { bun: 'Pain', steak: 'Steak', cheese: 'Fromage', salad: 'Salade', tomato: 'Tomate', bacon: 'Bacon', onion: 'Oignon', pickle: 'Cornichon', egg: 'Œuf' };
 const KEYS = ['bun', 'steak', 'cheese', 'salad', 'tomato', 'bacon', 'onion', 'pickle', 'egg'];
 

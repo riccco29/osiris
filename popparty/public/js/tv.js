@@ -230,7 +230,7 @@ function renderLobby() {
           <div class="h2">Choisis un jeu</div>
           <div class="sub">${vipP ? `${avatarHTML(vipP, 'sm')} <b style="color:#fff">${esc(vipP.name)}</b> choisit sur son téléphone` : 'Rejoins le salon pour choisir un jeu'}</div>
         </div>
-        <div class="gamegrid ${S.catalog.length > 60 ? 'dense' : ''}">${cards}
+        <div class="gamegrid ${S.catalog.length > 60 ? 'dense' : ''}">${cards}</div>
           <div class="card gdetail" style="--c:${sel.color};border-color:${sel.color}">
             <div class="row gap2"><span style="font-size:3.4rem">${sel.emoji}</span>
               <div class="grow"><div class="h2">${esc(sel.name)}</div><div class="sub" style="font-size:1.15rem">${esc(sel.tagline)}</div></div>
@@ -239,7 +239,6 @@ function renderLobby() {
                 <span class="pill">⏱ ${esc(sel.duration)}</span></div></div>
             <div style="margin-top:.6rem;font-size:1.1rem;font-weight:700;opacity:.9">${esc(sel.desc)}</div>
           </div>
-        </div>
         <div class="remote-hint">🎮 Télécommande : <b>◀ ▲ ▼ ▶</b> choisir · <b>OK</b> lancer · <b>↩</b> retour · <b>V</b> changer de VIP · <b>L</b> mode léger</div>
       </div>
       <div class="col gap2" style="min-height:0">
@@ -257,7 +256,12 @@ function renderLobby() {
         }</div>
       </div>
     </div>`;
+  const keepTop = stage.querySelector('.gamegrid')?.scrollTop ?? 0;
   if (setHTML(stage, html)) {
+    // la grille défile si la télé est petite : on garde la position et on garde le jeu choisi à l'écran
+    const gg = stage.querySelector('.gamegrid');
+    if (gg) gg.scrollTop = keepTop;
+    stage.querySelector('.gcard.sel')?.scrollIntoView({ block: 'nearest' });
     $('#newroom')?.addEventListener('click', newRoom);
     stage.querySelectorAll('.gcard').forEach((el) => el.addEventListener('click', () => link.send({ t: 'lobby:select', game: el.dataset.id })));
   }
@@ -383,6 +387,7 @@ function moveSelection(dir) {
     best = cards[(i + (fwd ? 1 : -1) + cards.length) % cards.length];
   }
   sfx.play('tick');
+  best.scrollIntoView({ block: 'nearest' });
   link.send({ t: 'lobby:select', game: best.dataset.id });
 }
 function startFromRemote() {

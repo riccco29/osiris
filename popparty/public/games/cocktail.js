@@ -131,7 +131,7 @@ export default {
       const btn = $('#ckbtn', root);
       const off = v.phase !== 'pour' || s.done;
       btn.disabled = off;
-      btn.textContent = off ? '…' : '🫗 MAINTIENS POUR VERSER';
+      btn.textContent = off ? '…' : '🍹 MAINTIENS POUR VERSER';
       fillGlasses();
     },
   },

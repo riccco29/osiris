@@ -4,7 +4,7 @@ const END = 63;
 const GEESE = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
 const CHAL = [8, 17, 26, 35, 47, 56];
 const FIX = { 6: ['🌉', 'Pont'], 19: ['🏨', 'Auberge'], 31: ['🕳️', 'Puits'], 42: ['🌀', 'Labyrinthe'], 52: ['⛓️', 'Prison'], 58: ['💀', 'Mort'] };
-const TAGICON = { goose: '🪿', bridge: '🌉', inn: '🏨', well: '🕳️', maze: '🌀', prison: '⛓️', death: '💀' };
+const TAGICON = { goose: '🦆', bridge: '🌉', inn: '🏨', well: '🕳️', maze: '🌀', prison: '⛓️', death: '💀' };
 const TAGTXT = { goose: 'Oie : on rejoue !', bridge: 'Pont → case 12', inn: 'Auberge : 1 tour', well: 'Puits : 2 tours', maze: 'Labyrinthe → case 30', prison: 'Prison : 2 tours', death: 'Mort → case 1' };
 const FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 const WALK_MS = 240;
@@ -87,7 +87,7 @@ const SPIRAL = (() => {
 const tileInfo = (n) => {
   if (n === 0) return { c: '#4cc9f0', e: '🏁' };
   if (n === END) return { c: '#f2b705', e: '🏆' };
-  if (GEESE.includes(n)) return { c: '#3fbf8a', e: '🪿' };
+  if (GEESE.includes(n)) return { c: '#3fbf8a', e: '🦆' };
   if (CHAL.includes(n)) return { c: '#e9a23b', e: '❓' };
   if (FIX[n]) return { c: { 6: '#c98b4a', 19: '#d8a24a', 31: '#4a8fc9', 42: '#8a5ac9', 52: '#7d7d8a', 58: '#c93a4a' }[n], e: FIX[n][0] };
   return { c: n % 2 ? '#5a73d1' : '#6e86e2', e: '' };
@@ -502,7 +502,7 @@ export default {
       const mine = v.turn === me;
       const nm = esc(pm[v.turn]?.name ?? '');
       const board = `<div class="prs">${v.ids.map((id) => `<span class="chip" style="--c:${pm[id]?.color}">${avatarHTML(pm[id], 'sm')}<b>${v.pos[id] || '🏁'}</b></span>`).join('')}</div>`;
-      const head = `<div class="row" style="justify-content:space-between"><b>🪿 Case ${v.pos[me] || '🏁'} / ${END}</b><span class="h3">${v.phase === 'roll' || v.phase === 'choose' ? cdHTML(v.deadline) : ''}</span></div>${board}`;
+      const head = `<div class="row" style="justify-content:space-between"><b>🦆 Case ${v.pos[me] || '🏁'} / ${END}</b><span class="h3">${v.phase === 'roll' || v.phase === 'choose' ? cdHTML(v.deadline) : ''}</span></div>${board}`;
       const dice = v.dice && ['rolling', 'choose', 'moving'].includes(v.phase) ? `<div class="dc">${v.dice.map((d) => FACE[d]).join(' ')}</div>` : '';
       let body = '';
       const ch = v.ch;

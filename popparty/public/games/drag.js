@@ -116,7 +116,7 @@ export default {
       view = v;
       const me = ctx.me.id;
       const c = v.cars[me];
-      const label = v.phase === 'lights' ? (c.fs ? '🚫 Faux départ !' : 'Attends le VERT…') : v.phase === 'go' ? (!c.launched ? '🟢 GO !' : c.gear >= 4 ? '🔥 Dernier rapport !' : '⚙️ SHIFT !') : v.phase === 'result' ? (v.winnerRace === me ? '🏆 Gagné !' : v.winnerRace ? '😅 Perdu' : 'Égalité') : 'Prépare-toi…';
+      const label = v.phase === 'lights' ? (c.fs ? '🚫 Faux départ !' : 'Attends le VERT…') : v.phase === 'go' ? (!c.launched ? '✅ GO !' : c.gear >= 4 ? '🔥 Dernier rapport !' : '⚙️ SHIFT !') : v.phase === 'result' ? (v.winnerRace === me ? '🏆 Gagné !' : v.winnerRace ? '😅 Perdu' : 'Égalité') : 'Prépare-toi…';
       const html = `<div class="row" style="justify-content:space-between"><b>Manche ${v.raceNo}/${v.total}</b><span class="pill">🏆 ${v.wins[me]}</span></div>
         <div class="lights ${v.green ? 'go' : ''}">${[1, 2, 3].map((k) => `<i class="${v.green ? '' : v.lights >= k ? 'a' : ''}"></i>`).join('')}</div>
         <div class="tc h3">${esc(c.msg ?? '')}</div>

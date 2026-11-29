@@ -2,7 +2,7 @@ import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS } from '/js
 
 const ROLES = {
   loup: ['🐺', 'Loup-garou', 'Chaque nuit, avec les autres loups, tu dévores un villageois. Le jour, fais semblant d’être innocent !'],
-  villageois: ['🧑‍🌾', 'Villageois', 'Tu n’as aucun pouvoir. Débusque les loups pendant le jour et vote pour les éliminer.'],
+  villageois: ['👨‍🌾', 'Villageois', 'Tu n’as aucun pouvoir. Débusque les loups pendant le jour et vote pour les éliminer.'],
   voyante: ['🔮', 'Voyante', 'Chaque nuit, découvre si un joueur est un loup-garou. Utilise ce savoir avec prudence.'],
   sorciere: ['🧙‍♀️', 'Sorcière', 'Une potion de vie pour sauver la victime des loups, une potion de mort pour éliminer quelqu’un. Une fois chacune.'],
   chasseur: ['🏹', 'Chasseur', 'Si tu meurs, tu emportes immédiatement un joueur de ton choix avec toi.'],

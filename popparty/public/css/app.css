@@ -125,7 +125,8 @@ textarea.txt { resize: none; min-height: 6rem; }
 .qrcard img { width: 100%; display: block; border-radius: 0.6rem; }
 .qrcard .code { font-size: 4.2rem; font-weight: 900; letter-spacing: 0.12em; line-height: 1; margin-top: 0.4rem; }
 .qrcard .url { font-size: 0.95rem; font-weight: 800; opacity: 0.75; word-break: break-all; }
-.gamegrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; align-content: start; overflow: hidden; }
+.gamegrid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 0.4rem; align-content: start; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 0.15rem; }
+.gamegrid::-webkit-scrollbar { display: none; }
 .gcard { --c: var(--pink); position: relative; border-radius: 0.8rem; padding: 0.45rem 0.2rem; text-align: center; background: linear-gradient(160deg, color-mix(in srgb, var(--c) 45%, #1a1a40), #12123a); border: 2px solid transparent; transition: transform 0.15s, border-color 0.15s, opacity 0.2s; }
 .gcard .em { font-size: 1.8rem; line-height: 1.1; }
 .gcard .nm { font-size: 0.7rem; font-weight: 900; line-height: 1.1; margin-top: 0.15rem; min-height: 1.7rem; display: flex; align-items: center; justify-content: center; }
@@ -142,7 +143,7 @@ textarea.txt { resize: none; min-height: 6rem; }
 .gcard.lock { filter: grayscale(0.7); opacity: 0.55; }
 .gcard.sel { transform: scale(1.1); border-color: #fff; z-index: 2; box-shadow: 0 0 2rem color-mix(in srgb, var(--c) 70%, transparent); }
 .gcard.off { opacity: 0.35; }
-.gdetail { margin-top: 0.8rem; grid-column: 1 / -1; }
+.gdetail { margin-top: 0.8rem; flex: none; }
 .plist { display: flex; flex-direction: column; gap: 0.5rem; overflow: hidden; }
 .prow { display: flex; align-items: center; gap: 0.7rem; background: rgba(255, 255, 255, 0.08); border-radius: 99px; padding: 0.25rem 1rem 0.25rem 0.3rem; font-size: 1.15rem; border-left: 0.35rem solid var(--c); }
 .prow.off { opacity: 0.4; }

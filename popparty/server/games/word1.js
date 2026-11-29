@@ -35,10 +35,10 @@ export class Wordle extends Duel {
     name: 'Mot-Mystère',
     emoji: '🔤',
     tagline: 'Trouve le mot de 5 lettres avant l’autre !',
-    desc: 'Le même mot mystère pour les deux joueurs, 6 essais chacun, en même temps. Après chaque proposition, les lettres se colorent : 🟩 bien placée, 🟨 présente ailleurs, ⬛ absente. Le premier à trouver le mot gagne !',
+    desc: 'Le même mot mystère pour les deux joueurs, 6 essais chacun, en même temps. Après chaque proposition, les lettres se colorent : vert = bien placée, jaune = présente ailleurs, gris = absente. Le premier à trouver le mot gagne !',
     rules: [
       'Tape un mot de 5 lettres avec le clavier de ton téléphone, puis valide ✔.',
-      '🟩 lettre bien placée · 🟨 lettre dans le mot mais mal placée · ⬛ lettre absente.',
+      'Vert : lettre bien placée · jaune : lettre dans le mot mais mal placée · gris : lettre absente.',
       'Premier à trouver le mot gagne. L’adversaire voit seulement tes couleurs, pas tes lettres. Si personne ne trouve en 3 minutes, le plus proche gagne.',
     ],
     min: 2,
@@ -161,7 +161,7 @@ export class Hangman extends Duel {
   static meta = {
     id: 'hangman',
     name: 'Pendu',
-    emoji: '🪢',
+    emoji: '🔡',
     tagline: 'Devine le mot lettre par lettre, chacun son tour.',
     desc: 'Le Pendu, mais en duel ! Un mot mystère (avec sa catégorie) s’affiche. À tour de rôle, proposez une lettre : bonne lettre = vous rejouez, mauvaise lettre = vous perdez un cœur. Celui qui place la dernière lettre gagne la manche ; à 0 cœur, vous perdez la manche. Premier à 2 manches !',
     rules: [

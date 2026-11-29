@@ -290,9 +290,9 @@ export const PIC_QUESTIONS = [
   { w: 'machiniste', pic: true, q: 'Ton moyen de transport préféré ?', o: ['🚂', '🚲', '✈️', '🚀'] },
   { w: 'quai', pic: true, q: 'Ta météo idéale ?', o: ['☀️', '🌧️', '❄️', '🌈'] },
   { w: 'premiere', pic: true, q: 'Ton héros intérieur ?', o: ['🦸', '🦹', '🧙', '🤖'] },
-  { w: 'resto', pic: true, q: 'Ta boisson de voyage ?', o: ['☕', '🥤', '🧃', '🍵'] },
+  { w: 'resto', pic: true, q: 'Ta boisson de voyage ?', o: ['☕', '🥤', '🥛', '🍵'] },
   { w: 'quai', pic: true, q: 'Ta saison préférée ?', o: ['🌸', '🌞', '🍂', '⛄'] },
-  { w: 'quai', pic: true, q: 'Si tu étais une couleur ?', o: ['🔴', '🔵', '🟡', '🟢'] },
+  { w: 'quai', pic: true, q: 'Si tu étais une couleur ?', o: ['🔴', '🔵', '💛', '💚'] },
 ];
 
 /** Questions en images piquantes (mode 18+). */

@@ -1,7 +1,7 @@
 import { Game } from '../game.js';
 import { rnd, rndRange } from '../util.js';
 
-export const INGR = { bun: '🍞', steak: '🥩', cheese: '🧀', salad: '🥬', tomato: '🍅', bacon: '🥓', onion: '🧅', pickle: '🥒', egg: '🍳' };
+export const INGR = { bun: '🍞', steak: '🥩', cheese: '🧀', salad: '🥬', tomato: '🍅', bacon: '🥓', onion: '⭕', pickle: '🥒', egg: '🍳' };
 const MIDDLE = ['steak', 'cheese', 'salad', 'tomato', 'bacon', 'onion', 'pickle', 'egg'];
 const ROUND_MS = 32000;
 const GRACE = 5000;

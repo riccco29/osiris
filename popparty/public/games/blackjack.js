@@ -41,7 +41,7 @@ export default {
         const tag = r ? [`${r.label}${r.d ? ` ${r.d > 0 ? '+' : ''}${r.d}` : ''}`, r.d > 0 ? 'w' : r.d < 0 ? 'l' : 'p'] : st ? TAGS[st] : ['', ''];
         return `<div class="seat ${v.acting === id ? 'act' : ''}">${tag[0] ? `<span class="tag ${tag[1]}">${esc(tag[0])}</span>` : ''}<div class="who">${avatarHTML(pm[id], 'sm')}${esc(pm[id]?.name ?? '')}</div>
           <div class="cards">${v.hands[id].map((c) => playingCard(c)).join('')}</div>
-          ${v.hands[id].length ? `<div class="tot">${v.totals[id]}</div>` : ''}<div class="chips">🪙 ${v.chips[id]}${v.bets[id] ? ` • mise ${v.bets[id]}` : ''}${v.phase === 'bet' && !v.bets[id] ? ' ⏳' : ''}</div></div>`;
+          ${v.hands[id].length ? `<div class="tot">${v.totals[id]}</div>` : ''}<div class="chips">💰 ${v.chips[id]}${v.bets[id] ? ` • mise ${v.bets[id]}` : ''}${v.phase === 'bet' && !v.bets[id] ? ' ⏳' : ''}</div></div>`;
       }).join('');
       setHTML(root, `<div class="row" style="justify-content:space-between"><span class="pill">🎰 Main ${v.hand} / ${v.R}</span><span class="h3">${v.phase === 'bet' ? `Placez vos mises ${cdHTML(v.deadline)}` : v.phase === 'act' ? `${esc(pm[v.acting]?.name ?? '')} joue ${cdHTML(v.deadline)}` : v.phase === 'dealer' ? 'Le croupier joue…' : v.phase === 'result' ? 'Résultats' : ''}</span></div>
         <div class="dl"><div class="sub">Croupier</div><div class="cards">${dealer}</div>${v.dealer.length ? `<div class="tot">${v.dealerTotal}</div>` : ''}</div><div class="seats">${seats}</div>`);
@@ -58,9 +58,9 @@ export default {
       const mine = v.acting === me;
       const hand = v.hands[me];
       const r = v.result?.[me];
-      const html = `<div class="row" style="justify-content:space-between"><b>Main ${v.hand}/${v.R}</b><b>🪙 ${v.chips[me]}</b></div>${['bet', 'act'].includes(v.phase) ? barHTML(v.t0, v.deadline) : ''}
+      const html = `<div class="row" style="justify-content:space-between"><b>Main ${v.hand}/${v.R}</b><b>💰 ${v.chips[me]}</b></div>${['bet', 'act'].includes(v.phase) ? barHTML(v.t0, v.deadline) : ''}
         <div class="tc sub">Croupier : ${v.dealer.length ? `${v.dealer[0] ? '' : ''}${v.dealerTotal}${v.phase === 'bet' || v.phase === 'deal' || v.phase === 'act' ? ' + ?' : ''}` : '—'}</div>
-        ${v.phase === 'bet' ? (v.bets[me] ? `<div class="res-card grow"><div style="font-size:3rem">🪙</div><div class="h2">Mise : ${v.bets[me]}</div><div class="sub">On attend les autres<span class="dots"></span></div></div>` : `<div class="h3 tc">Combien tu mises ?</div><div class="chipsrow">${[25, 50, 100, 250].map((c, i) => `<button data-v="${c}" style="--c:${['#2a7de1', '#2ec4b6', '#e63946', '#9b5de5'][i]}" ${v.chips[me] < c ? 'disabled' : ''}>${c}</button>`).join('')}</div>`)
+        ${v.phase === 'bet' ? (v.bets[me] ? `<div class="res-card grow"><div style="font-size:3rem">💰</div><div class="h2">Mise : ${v.bets[me]}</div><div class="sub">On attend les autres<span class="dots"></span></div></div>` : `<div class="h3 tc">Combien tu mises ?</div><div class="chipsrow">${[25, 50, 100, 250].map((c, i) => `<button data-v="${c}" style="--c:${['#2a7de1', '#2ec4b6', '#e63946', '#9b5de5'][i]}" ${v.chips[me] < c ? 'disabled' : ''}>${c}</button>`).join('')}</div>`)
           : `<div class="cards">${hand.map((c) => playingCard(c)).join('')}</div><div class="tc h1">${v.totals[me]}</div>
             <div class="tc h3" style="color:${r ? (r.d > 0 ? 'var(--grn)' : r.d < 0 ? 'var(--pink)' : 'var(--mut)') : '#fff'}">${r ? `${r.label} ${r.d ? (r.d > 0 ? '+' : '') + r.d : ''}` : v.status[me] === 'bust' ? '💥 Dépassé !' : v.status[me] === 'blackjack' ? '🂡 BLACKJACK !' : mine ? '👉 À toi ' + cdHTML(v.deadline) : v.status[me] === 'stand' ? '✋ Tu restes' : 'Patiente…'}</div>
             ${mine ? `<div class="col gap1"><button class="btn block xl" id="hit" style="--c:var(--teal)">🃏 Carte</button><div class="row gap1"><button class="btn grow" id="stand" style="--c:var(--blue)">✋ Rester</button><button class="btn grow ${v.canDouble ? '' : 'dis'}" id="dbl" style="--c:var(--org)" ${v.canDouble ? '' : 'disabled'}>×2 Doubler</button></div></div>` : ''}`}`;

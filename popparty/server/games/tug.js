@@ -8,7 +8,7 @@ export default class Tug extends Game {
   static meta = {
     id: 'tug',
     name: 'Tir à la Corde',
-    emoji: '🪢',
+    emoji: '🧵',
     tagline: 'Deux équipes, un doigt, de la sueur.',
     desc: 'Les joueurs sont répartis en deux équipes. Tapote à toute vitesse sur ton téléphone pour tirer la corde de ton côté ! Certaines manches imposent d’alterner gauche/droite pour compliquer les choses.',
     rules: [

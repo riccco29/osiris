@@ -456,7 +456,7 @@ export class Quixo extends Duel {
   static meta = {
     id: 'quixo',
     name: 'Quixo',
-    emoji: '🧊',
+    emoji: '🧱',
     tagline: 'Pousse les cubes pour aligner 5 symboles.',
     desc: 'Un plateau de 25 cubes qui glissent ! À ton tour, retire un cube du bord (vierge ou à toi), puis repousse-le dans la grille depuis une extrémité de sa rangée ou colonne : il prend ton symbole. Aligne 5 symboles pour gagner. Attention : si tu alignes 5 symboles adverses, c’est lui qui gagne !',
     rules: [

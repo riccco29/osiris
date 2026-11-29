@@ -8,7 +8,7 @@ const LIMIT_MS = 38000;
 const RECIPES = [
   { name: 'Sunrise', e: '🍹', layers: [['Grenadine', 22, '#e63946'], ['Jus d’orange', 38, '#ff9f1c'], ['Citron', 18, '#f7e463']] },
   { name: 'Mojito', e: '🍸', layers: [['Rhum blanc', 20, '#efe9d4'], ['Menthe & sucre', 26, '#2ec4b6'], ['Eau gazeuse', 38, '#bde0fe']] },
-  { name: 'Blue Lagoon', e: '🧊', layers: [['Vodka', 24, '#e8e8f0'], ['Curaçao bleu', 30, '#1e88e5'], ['Limonade', 34, '#fff3b0']] },
+  { name: 'Blue Lagoon', e: '❄️', layers: [['Vodka', 24, '#e8e8f0'], ['Curaçao bleu', 30, '#1e88e5'], ['Limonade', 34, '#fff3b0']] },
   { name: 'Piña Colada', e: '🥥', layers: [['Rhum', 20, '#d9c8a0'], ['Ananas', 36, '#ffd23f'], ['Coco', 30, '#fffaf0']] },
   { name: 'Cosmopolitan', e: '🍷', layers: [['Cranberry', 34, '#c1121f'], ['Triple sec', 22, '#ffe0b2'], ['Citron vert', 20, '#b7e4c7']] },
   { name: 'Virgin Fruité', e: '🍓', layers: [['Fraise', 28, '#ff4d6d'], ['Mangue', 26, '#ffb703'], ['Kiwi', 30, '#80b918']] },

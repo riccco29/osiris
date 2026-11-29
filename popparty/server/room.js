@@ -7,7 +7,7 @@ const PODIUM_MS = 45000;
 const GAINS = [10, 7, 5, 3];
 const LENGTHS = { court: 0.6, normal: 1, long: 1.5 };
 
-const BOT_NAMES = [['Robo Zip', '🤖', '#9aa5b1'], ['Robo Bip', '👾', '#7bd88f'], ['Robo Bop', '🦾', '#f4a261'], ['Robo Zap', '🛸', '#c77dff'], ['Robo Pix', '🦿', '#4cc9f0'], ['Robo Zed', '🧿', '#ffd166']];
+const BOT_NAMES = [['Robo Zip', '🤖', '#9aa5b1'], ['Robo Bip', '👾', '#7bd88f'], ['Robo Bop', '⚙️', '#f4a261'], ['Robo Zap', '🛸', '#c77dff'], ['Robo Pix', '🔧', '#4cc9f0'], ['Robo Zed', '🧿', '#ffd166']];
 function makeBots(n) {
   return Array.from({ length: n }, (_, i) => ({ id: `bot${i + 1}`, name: BOT_NAMES[i][0], avatar: BOT_NAMES[i][1], color: BOT_NAMES[i][2], connected: true, bot: true, points: 0, ws: null }));
 }

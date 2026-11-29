@@ -422,12 +422,12 @@ export class Coins extends Arcade {
   static meta = {
     id: 'coins',
     name: 'Pluie de pièces',
-    emoji: '🪙',
+    emoji: '💰',
     tagline: 'Rattrape les pièces et les diamants, évite les bombes !',
-    desc: 'Glisse ton doigt pour déplacer ton panier et rattraper ce qui tombe du ciel : 🪙 = 1 point, 💎 = 5 points, mais 💣 = −3 points ! Même pluie pour les deux joueurs, 45 secondes chrono.',
+    desc: 'Glisse ton doigt pour déplacer ton panier et rattraper ce qui tombe du ciel : 💰 = 1 point, 💎 = 5 points, mais 💣 = −3 points ! Même pluie pour les deux joueurs, 45 secondes chrono.',
     rules: [
       'Glisse ton doigt sur la zone du bas pour déplacer ton panier 🧺.',
-      '🪙 +1 · 💎 +5 · 💣 −3 (n’attrape pas les bombes !).',
+      '💰 +1 · 💎 +5 · 💣 −3 (n’attrape pas les bombes !).',
       'Le plus haut score après 45 secondes gagne.',
     ],
     min: 2,
@@ -496,7 +496,7 @@ export class Coins extends Arcade {
   scene(s) {
     const p = this.p[s];
     const out = [['r', 0, 0, CW, CH, '#12234d'], ['r', 0, CH - 10, CW, 10, '#2e3b72']];
-    for (const m of p.ms) out.push(['e', R(m.x), R(m.y), 40, m.kind === 'c' ? '🪙' : m.kind === 'g' ? '💎' : '💣']);
+    for (const m of p.ms) out.push(['e', R(m.x), R(m.y), 40, m.kind === 'c' ? '💰' : m.kind === 'g' ? '💎' : '💣']);
     out.push(['e', R(p.x), 548, 64, p.stun ? '😵' : '🧺']);
     if (p.pop && this.clock - p.pop.t < 0.8) out.push(['t', R(p.x), R(500 - (this.clock - p.pop.t) * 60), 34, p.pop.v > 0 ? '#ffd166' : '#ff4d6d', p.pop.v > 0 ? `+${p.pop.v}` : String(p.pop.v)]);
     out.push(['t', CW / 2, 50, 56, '#ffffffaa', String(this.sc[s])]);
@@ -839,7 +839,7 @@ export class Fishing extends Arcade {
     const hx = f.hook ? f.hook.x : f.x;
     const hy = f.hook ? f.hook.y : SEA - 30;
     out.push(['l', R(f.x), SEA - 40, R(hx), R(hy), '#ffffffcc', 2], ['e', R(f.x), SEA - 50, 56, '⛵']);
-    out.push(['e', R(hx), R(hy) + 8, 28, '🪝']);
+    out.push(['o', R(hx), R(hy) + 8, 9, '#ffd166', 4]);
     if (f.pop && this.clock - f.pop.t < 0.9) out.push(['t', R(f.x), SEA - 90 - (this.clock - f.pop.t) * 40, 40, f.pop.v > 0 ? '#ffd166' : '#ff4d6d', f.pop.v > 0 ? `+${f.pop.v}` : String(f.pop.v)]);
     out.push(['t', 50, 40, 44, '#10305a', String(this.sc[s])]);
     return out;

@@ -42,7 +42,7 @@ export default {
         const hc = v.hole[id];
         return `<div class="seat ${v.actor === id ? 'act' : ''} ${v.folded.includes(id) ? 'fold' : ''}">${v.dealer === id ? '<span class="dl">D</span>' : ''}${v.bets[id] ? `<span class="bt">${v.bets[id]}</span>` : ''}
           <div class="who">${avatarHTML(pm[id], 'sm')}${esc(pm[id]?.name ?? '')}</div><div class="cs">${hc ? hc.map((c) => playingCard(c)).join('') : `${backCard()}${backCard()}`}</div>
-          <div class="ch">🪙 ${v.chips[id]}${v.allin.includes(id) ? ' • TAPIS' : ''}${v.folded.includes(id) ? ' • couché' : ''}</div>${v.evals?.[id] ? `<div class="ev">${esc(v.evals[id])}</div>` : ''}</div>`;
+          <div class="ch">💰 ${v.chips[id]}${v.allin.includes(id) ? ' • TAPIS' : ''}${v.folded.includes(id) ? ' • couché' : ''}</div>${v.evals?.[id] ? `<div class="ev">${esc(v.evals[id])}</div>` : ''}</div>`;
       }).join('');
       setHTML(root, `<div class="row" style="justify-content:space-between"><span class="pill">♠️ Main ${v.hand} / ${v.hands} — ${{ preflop: 'avant le flop', flop: 'flop', turn: 'turn', river: 'river', showdown: 'abattage' }[v.stage]}</span><span class="h3">${v.phase === 'act' ? `${esc(pm[v.actor]?.name ?? '')} ${cdHTML(v.deadline)}` : ''}</span></div>${v.phase === 'act' ? barHTML(v.t0, v.deadline) : ''}
         <div class="mid"><div class="pot">Pot : ${v.pot}</div><div class="pkb">${board}</div><div class="h3" style="text-align:center;min-height:2.4rem">${esc(v.log ?? '')}</div></div><div class="seats">${seats}</div>`);
@@ -58,7 +58,7 @@ export default {
       const me = ctx.me.id;
       const pm = ctx.pmap;
       const out = v.folded.includes(me);
-      const html = `<div class="row" style="justify-content:space-between"><b>Main ${v.hand}/${v.hands}</b><b>🪙 ${v.chips[me]}</b></div>${v.phase === 'act' ? barHTML(v.t0, v.deadline) : ''}
+      const html = `<div class="row" style="justify-content:space-between"><b>Main ${v.hand}/${v.hands}</b><b>💰 ${v.chips[me]}</b></div>${v.phase === 'act' ? barHTML(v.t0, v.deadline) : ''}
         <div class="tc"><span class="pill" style="font-size:1.1rem">Pot ${v.pot}</span></div>
         <div class="bd">${[0, 1, 2, 3, 4].map((i) => (v.board[i] ? playingCard(v.board[i]) : '<div class="pc" style="opacity:.15"></div>')).join('')}</div>
         <div class="cards">${v.hole.map((c) => playingCard(c)).join('')}</div>

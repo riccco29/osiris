@@ -1,6 +1,6 @@
 import { $, $$, esc, createLink, clock, sfx, ui, vibrate, loadGame, setHTML, avatarHTML, cdHTML, startTicker, toast } from './common.js';
 
-const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐵', '🐧', '🐶', '🐱', '🐰', '🦉', '🐲', '🦖', '🐝', '🦋', '🐳', '🦈', '🐢', '🦩', '🐨', '🦔', '🦦'];
+const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐵', '🐧', '🐶', '🐱', '🐰', '🦉', '🐲', '🦖', '🐝', '🦋', '🐳', '🦈', '🐢', '🐷', '🐨', '🦔', '🐹'];
 
 const S = {
   code: new URLSearchParams(location.search).get('c')?.toUpperCase() ?? '',

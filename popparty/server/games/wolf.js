@@ -3,7 +3,7 @@ import { shuffle, rnd, pick } from '../util.js';
 
 const ROLES = {
   loup: { name: 'Loup-garou', emoji: '🐺', team: 'loups', desc: 'Chaque nuit, avec les autres loups, tu dévores un villageois. Le jour, fais semblant d’être innocent !' },
-  villageois: { name: 'Villageois', emoji: '🧑‍🌾', team: 'village', desc: 'Tu n’as aucun pouvoir. Débusque les loups pendant le jour et vote pour les éliminer.' },
+  villageois: { name: 'Villageois', emoji: '👨‍🌾', team: 'village', desc: 'Tu n’as aucun pouvoir. Débusque les loups pendant le jour et vote pour les éliminer.' },
   voyante: { name: 'Voyante', emoji: '🔮', team: 'village', desc: 'Chaque nuit, tu peux découvrir si un joueur est un loup-garou. Utilise ce savoir avec prudence.' },
   sorciere: { name: 'Sorcière', emoji: '🧙‍♀️', team: 'village', desc: 'Tu as une potion de vie (sauver la victime des loups) et une potion de mort (éliminer quelqu’un). Une seule fois chacune.' },
   chasseur: { name: 'Chasseur', emoji: '🏹', team: 'village', desc: 'Si tu meurs, tu emportes immédiatement un joueur de ton choix avec toi.' },

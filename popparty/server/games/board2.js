@@ -430,12 +430,12 @@ export class FoxGeese extends Duel {
     id: 'foxgeese',
     name: 'Renard et poules',
     emoji: '🦊',
-    tagline: 'Un renard rusé contre treize oies solidaires.',
-    desc: 'Un joueur est le renard, l’autre mène les oies (rôles tirés au sort). Le renard saute par-dessus une oie pour la manger. Les oies avancent ensemble pour l’encercler : si le renard ne peut plus bouger, les oies gagnent !',
+    tagline: 'Un renard rusé contre treize poules solidaires.',
+    desc: 'Un joueur est le renard, l’autre mène les poules (rôles tirés au sort). Le renard saute par-dessus une poule pour la manger. Les poules avancent ensemble pour l’encercler : si le renard ne peut plus bouger, les poules gagnent !',
     rules: [
-      'Le renard 🦊 se déplace d’une case dans toutes les directions et peut sauter par-dessus une oie voisine (vers une case vide) pour la capturer.',
-      'Les oies 🪿 avancent d’une case vers le haut ou sur le côté (jamais en arrière) : elles doivent rester groupées.',
-      'Le renard gagne en capturant 6 oies (ou si les oies n’ont pas piégé le renard en 100 coups) ; les oies gagnent si le renard est bloqué.',
+      'Le renard 🦊 se déplace d’une case dans toutes les directions et peut sauter par-dessus une poule voisine (vers une case vide) pour la capturer.',
+      'Les poules 🐔 avancent d’une case vers le haut ou sur le côté (jamais en arrière) : elles doivent rester groupées.',
+      'Le renard gagne en capturant 6 poules (ou si les poules n’ont pas piégé le renard en 100 coups) ; les poules gagnent si le renard est bloqué.',
     ],
     min: 2,
     max: 2,
@@ -492,7 +492,7 @@ export class FoxGeese extends Duel {
     return out;
   }
 
-  /** Surface atteignable par le renard sans franchir d'oie (plus elle est petite, plus il est coincé). */
+  /** Surface atteignable par le renard sans franchir de poule (plus elle est petite, plus il est coincé). */
   area(from, geese) {
     const seen = new Set([from]);
     const st = [from];
@@ -528,8 +528,8 @@ export class FoxGeese extends Duel {
       this.geese.delete(m.cap);
       this.caught++;
       this.sfxAll('hit');
-      this.say(`${this.name(s)} mange une oie ! (${this.caught}/6)`);
-      if (this.caught >= 6) return this.conclude(s, `Le renard a mangé 6 oies : ${this.name(s)} gagne !`);
+      this.say(`${this.name(s)} mange une poule ! (${this.caught}/6)`);
+      if (this.caught >= 6) return this.conclude(s, `Le renard a mangé 6 poules : ${this.name(s)} gagne !`);
     } else this.sfxAll('place');
     this.sel = -1;
     this.finishTurn(s);
@@ -545,14 +545,14 @@ export class FoxGeese extends Duel {
     this.gmoves++;
     this.sfxAll('place');
     if (!this.foxMoves().length) return this.conclude(s, `Le renard est piégé : ${this.name(s)} gagne !`);
-    if (this.gmoves >= GOOSE_LIMIT) return this.conclude(1 - s, `Les oies ont tourné en rond : ${this.name(1 - s)} (renard) gagne !`);
+    if (this.gmoves >= GOOSE_LIMIT) return this.conclude(1 - s, `Les poules ont tourné en rond : ${this.name(1 - s)} (renard) gagne !`);
     this.next();
     return true;
   }
 
   finishTurn(s) {
     if (this.isFox(s)) {
-      if (!this.anyGooseMove()) return this.conclude(s, 'Les oies sont bloquées : le renard gagne !');
+      if (!this.anyGooseMove()) return this.conclude(s, 'Les poules sont bloquées : le renard gagne !');
     } else if (!this.foxMoves().length) return this.conclude(s, `Le renard est piégé : ${this.name(s)} gagne !`);
     this.next();
   }
@@ -586,7 +586,7 @@ export class FoxGeese extends Duel {
     const all = [];
     for (const g of this.geese) for (const t of this.gooseMoves(g)) all.push([g, t]);
     if (!all.length) return;
-    // Petite recherche : coup d'oie, réponse du renard, (coup d'oie, réponse) pour les niveaux supérieurs.
+    // Petite recherche : coup de poule, réponse du renard, (coup de poule, réponse) pour les niveaux supérieurs.
     const depth = this.byLevel(1, 2, 3);
     const evalPos = (geese, fox, caught) => {
       const threats = this.foxMoves(fox, geese).filter((x) => x.cap !== undefined).length;
@@ -653,7 +653,7 @@ export class FoxGeese extends Duel {
           continue;
         }
         cells.push({
-          g: i === this.fox ? '🦊' : this.geese.has(i) ? '🪿' : '',
+          g: i === this.fox ? '🦊' : this.geese.has(i) ? '🐔' : '',
           bg: (r + c) % 2 ? '#5d4a8a' : '#6e5a9e',
           sel: i === this.sel,
           last: i === this.last,
@@ -662,9 +662,9 @@ export class FoxGeese extends Duel {
         });
       }
     }
-    const glyphs = [this.isFox(0) ? '🦊' : '🪿', this.isFox(1) ? '🦊' : '🪿'];
-    const scores = [this.isFox(0) ? `${this.caught}/6` : `${this.geese.size} oies`, this.isFox(1) ? `${this.caught}/6` : `${this.geese.size} oies`];
-    return [...this.head(role, side, { glyphs, scores }), U.grid({ rows: FN, cols: FN, cells, click: mine }), U.text(this.isFox(side) ? `Oies restantes : ${this.geese.size}` : `Coups d’oies : ${this.gmoves}/${GOOSE_LIMIT}`, { size: 'sm' }), U.log(this.msgs.slice(-1))];
+    const glyphs = [this.isFox(0) ? '🦊' : '🐔', this.isFox(1) ? '🦊' : '🐔'];
+    const scores = [this.isFox(0) ? `${this.caught}/6` : `${this.geese.size} poules`, this.isFox(1) ? `${this.caught}/6` : `${this.geese.size} poules`];
+    return [...this.head(role, side, { glyphs, scores }), U.grid({ rows: FN, cols: FN, cells, click: mine }), U.text(this.isFox(side) ? `Poules restantes : ${this.geese.size}` : `Coups de poules : ${this.gmoves}/${GOOSE_LIMIT}`, { size: 'sm' }), U.log(this.msgs.slice(-1))];
   }
 }
 
