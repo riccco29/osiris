@@ -3,7 +3,7 @@
 # son serveur Node.js intégré, puis joue quelques jeux depuis l'extérieur via le réseau de l'émulateur.
 set -uxo pipefail
 APK="${1:-PopPartyTV-emulator.apk}"
-OUT="${2:-ci-out}"
+OUT="$(realpath -m "${2:-ci-out}")"  # chemin absolu : le script change de dossier plus bas
 mkdir -p "$OUT"
 FILTER='PopParty|fr\.popparty|FATAL EXCEPTION|UnsatisfiedLink|Fatal signal|SIGSEGV|SIGABRT|libnode|libc\+\+|backtrace|#0[0-9] pc|Process .* has died|ActivityManager.*popparty|ANR in'
 
