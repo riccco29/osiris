@@ -187,3 +187,117 @@ export const BOT_CONFESS = [
   'Mon plat signature : l’eau chaude, avec confiance.',
   'Je me trompe de wagon, et de vie, régulièrement.',
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Fonctions inspirées du jeu « That's You! » (PlayLink, 2017) : cartes de personnalité, « qui est le plus susceptible de… »,
+// questions en images, jokers, finale où l'on dessine sur le selfie des autres. Tous les textes ci-dessous sont originaux.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Cartes de personnalité (une par joueur, choisie à l'embarquement). */
+export const ARCHETYPES = [
+  { id: 'explo', e: '🧭', n: 'L’Explorateur', d: 'Descend à chaque gare « juste pour voir ».' },
+  { id: 'bouffon', e: '🃏', n: 'Le Bouffon du wagon', d: 'Une blague par minute, dont une bonne.' },
+  { id: 'sage', e: '🧘', n: 'Le Sage du siège 12', d: 'Médite les yeux fermés, ronfle un peu.' },
+  { id: 'gentleman', e: '🎩', n: 'Le Gentleman de première classe', d: 'Lève le petit doigt, même pour son sandwich.' },
+  { id: 'gardien', e: '🛡️', n: 'Le Gardien des règles', d: 'Ranger sa valise ? Obligatoire.' },
+  { id: 'artiste', e: '🎨', n: 'L’Artiste des vitres embuées', d: 'Dessine des cœurs sur la buée.' },
+  { id: 'voisin', e: '🤝', n: 'Le Gentil voisin', d: 'Partage son sandwich et sa vie.' },
+  { id: 'mystere', e: '🕵️', n: 'Le Mystérieux', d: 'Personne ne sait où il descend.' },
+  { id: 'dormeur', e: '💤', n: 'Le Dormeur professionnel', d: 'Champion du monde de sieste ferroviaire.' },
+  { id: 'fetard', e: '🎉', n: 'Le Fêtard du wagon-bar', d: 'Arrive en dansant, repart en chantant.' },
+  { id: 'valises', e: '🧳', n: 'Le Voyageur surchargé', d: 'Huit valises pour un week-end.' },
+  { id: 'mecano', e: '🔧', n: 'Le Mécano du dimanche', d: 'Sait mieux que le conducteur.' },
+];
+
+/** « Qui est le plus susceptible de… » : la phrase complète « Qui est le plus susceptible de… ». */
+export const WHO = [
+  's’endormir dès que le train démarre',
+  'rater son arrêt en regardant par la fenêtre',
+  'devenir le meilleur ami du contrôleur',
+  'oublier son billet… dans l’autre veste',
+  'mettre les pieds sur la banquette d’en face',
+  'raconter sa vie à un inconnu pendant tout le trajet',
+  'ronfler si fort que tout le wagon se retourne',
+  'monter dans le mauvais train avec une confiance totale',
+  'manger le sandwich d’un autre par erreur',
+  'arriver trois heures en avance et attendre sur le quai',
+  'perdre sa valise… alors qu’il la tient à la main',
+  'pleurer devant un film de voyage',
+  'chanter à tue-tête avec ses écouteurs sans s’en rendre compte',
+  'dire « je suis presque arrivé » depuis son canapé',
+  'se perdre dans une gare avec un plan à la main',
+  'se déguiser pour un trajet ordinaire',
+  'réserver la mauvaise date, la mauvaise ville et la mauvaise année',
+  'faire une sieste dans un wagon bondé',
+  'partager ses chips avec tout le wagon',
+  'se faire un nouvel ami en trois minutes',
+  'tomber amoureux de son voisin de siège',
+  'gagner un concours de grimaces dans un train',
+  'inventer une histoire de voyage et finir par y croire',
+  'demander son chemin à quelqu’un alors que le GPS est dans sa main',
+  'être le dernier à descendre du train',
+  'emporter huit valises pour une seule journée',
+  'applaudir à l’arrivée du train',
+  'survivre quatre heures sans réseau',
+  'dire « c’est moi qui conduis » en s’asseyant à l’avant',
+  'devenir célèbre grâce à une vidéo prise dans le train',
+];
+
+/** Phrases plus piquantes (mode 18+). */
+export const ADULT_WHO = [
+  'draguer quelqu’un au wagon-bar avec une blague nulle',
+  'dire « je ne bois jamais » un verre à la main',
+  'envoyer un message gênant à la mauvaise personne',
+  'croiser son ex dans la même gare',
+  'finir la soirée en chantant au karaoké du wagon-bar',
+  'tomber amoureux d’un(e) inconnu(e) dans le train de nuit',
+  'se réveiller dans le mauvais wagon après une soirée',
+  'donner un faux numéro de téléphone avec le sourire',
+  'cacher un secret très embarrassant dans son téléphone',
+  'oublier le prénom de la personne avec qui il parle',
+  'danser sur la table du wagon-restaurant',
+  'tout avouer après un verre de trop',
+];
+
+/** Consignes de la finale : « Transforme {nom} en… » (dessin sur le selfie d'un autre joueur). */
+export const PORTRAITS = [
+  'un chef de gare complètement dépassé',
+  'un pirate du rail',
+  'une licorne qui a raté son train',
+  'un contrôleur qui a perdu son sifflet',
+  'un monstre des toilettes du wagon',
+  'une vedette du cinéma muet',
+  'un super-héros des retards',
+  'un cuisinier du wagon-restaurant',
+  'un fantôme de la gare de nuit',
+  'un roi (ou une reine) de la sieste',
+  'un robot qui annonce les arrêts',
+  'un chevalier avec un billet pour bouclier',
+  'un magicien qui fait disparaître les valises',
+  'un dragon qui souffle sur la buée',
+  'un astronaute en retard',
+  'un touriste perdu à la montagne',
+  'un chat qui conduit le train',
+  'un champion de saut de valise',
+];
+
+/** Questions en images (les choix sont des emojis). Mêlées aux autres questions. */
+export const PIC_QUESTIONS = [
+  { w: 'quai', pic: true, q: 'Ton humeur ce matin, en un emoji ?', o: ['😴', '😎', '🤯', '🥳'] },
+  { w: 'quai', pic: true, q: 'Ton animal totem ?', o: ['🐢', '🦊', '🐙', '🦁'] },
+  { w: 'resto', pic: true, q: 'Ton en-cas de voyage idéal ?', o: ['🥪', '🍕', '🍫', '🥐'] },
+  { w: 'bagage', pic: true, q: 'Ta destination de rêve ?', o: ['🏝️', '🏔️', '🏙️', '🏕️'] },
+  { w: 'machiniste', pic: true, q: 'Ton moyen de transport préféré ?', o: ['🚂', '🚲', '✈️', '🚀'] },
+  { w: 'quai', pic: true, q: 'Ta météo idéale ?', o: ['☀️', '🌧️', '❄️', '🌈'] },
+  { w: 'premiere', pic: true, q: 'Ton héros intérieur ?', o: ['🦸', '🦹', '🧙', '🤖'] },
+  { w: 'resto', pic: true, q: 'Ta boisson de voyage ?', o: ['☕', '🥤', '🧃', '🍵'] },
+  { w: 'quai', pic: true, q: 'Ta saison préférée ?', o: ['🌸', '🌞', '🍂', '⛄'] },
+  { w: 'quai', pic: true, q: 'Si tu étais une couleur ?', o: ['🔴', '🔵', '🟡', '🟢'] },
+];
+
+/** Questions en images piquantes (mode 18+). */
+export const ADULT_PIC_QUESTIONS = [
+  { w: 'bar', pic: true, q: 'Ton emoji de soirée ?', o: ['🍸', '💃', '🤫', '😘'] },
+  { w: 'bar', pic: true, q: 'Ton emoji de séduction ?', o: ['😏', '🔥', '😉', '🥂'] },
+  { w: 'bar', pic: true, q: 'Ton emoji après un verre de trop ?', o: ['🤪', '😭', '🥴', '🤭'] },
+];

@@ -108,7 +108,18 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 | 🍹 | **Bar à Cocktails** | 🤖 1–2 | Verse chaque ingrédient pile au bon niveau. |
 | 🎡 | **Roulette des Gages 18+** | 🤖 1–4 | Fais tourner la roue : gage, vérité ou petite surprise coquine. |
 | 🎳 | **Bowling Duel** | 🤖 1–2 | Vise, dose ta puissance, fais tomber toutes les quilles ! |
-| 🚂 | **Le Train des Révélations** | 🤖 1–8 | Un voyage en train, des questions « profondes » sur vous et beaucoup d'humour : réponds sur toi, devine les autres, fais rire le wagon, passe le contrôle des billets. |
+| 🚂 | **Le Train des Révélations** | 🤖 1–8 | Un voyage en train, des questions « profondes » sur vous et beaucoup d'humour (voir ci-dessous). |
+
+### 🚂 Le Train des Révélations (dès 2 joueurs, idéal à 3–6)
+
+Inspiré de l'esprit du jeu de soirée *That's You!* (PlayLink, 2017) — les règles reprennent ses fonctions, **tous les textes sont originaux** :
+
+- **Embarquement** : chaque joueur choisit une **carte de personnalité** (12 « voyageurs » : l'Explorateur, le Bouffon du wagon…) et peut prendre un **selfie** (sinon il garde son avatar). Les selfies ne sont jamais enregistrés : ils restent en mémoire le temps de la partie.
+- **Gares** : chaque gare est un wagon décoré avec 2 questions : un **pronostic** (réponds sur toi en secret, puis devine ce que le voyageur sous les projecteurs a répondu ; certaines questions sont **en images**) et un **« Qui est le plus susceptible de… ? »**.
+- **Points au consensus** : on marque en votant ou en répondant **comme les autres** (plus vous êtes nombreux, plus c'est payant). Chaque joueur a **2 jokers 🃏** qui doublent les points d'une question.
+- **Wagon-bar** : une confession drôle à écrire, les autres votent pour la meilleure. **Contrôle des billets** : qui a répondu quoi pendant le voyage ?
+- **Finale « portrait »** : chacun **dessine sur le selfie d'un autre joueur** (« transforme-le en pirate du rail… ») ; vote pour le portrait le plus réussi.
+- **Mode duo** : à 2 joueurs, on peut voter pour soi-même et le podium annonce la **complicité du duo** en %. Le mode 18+ ajoute des questions plus piquantes ; les robots complètent à volonté.
 
 Les jeux **18+** (🌶️ Action ou Vérité, 🙈 Je n'ai jamais, 🎡 Roulette des Gages) sont verrouillés tant que le VIP n'active pas l'interrupteur **🔞 Mode 18+** ; il ajoute aussi des questions piquantes au Test de Compatibilité. L'humour est grivois et osé, jamais explicite. Les questions de culture évitent volontairement le football et la politique.
 
