@@ -8,7 +8,11 @@ Cette appli (un fichier **PopPartyTV.apk**) s'installe directement sur une tél�
 
 ## 1. Obtenir l'APK
 
-Le fichier est fabriqué automatiquement par GitHub (aucun outil à installer) :
+Le fichier **`PopPartyTV.apk`** est déjà fourni dans ce dossier (et dans le zip du jeu). Il est fabriqué automatiquement par GitHub (aucun outil à installer) et publié ici :
+
+`https://github.com/riccco29/osiris/releases/download/tv-apk/PopPartyTV.apk`
+
+Pour le régénérer après une modification :
 
 1. Sur GitHub : onglet **Actions** › **Pop Party TV (APK)** › **Run workflow** (≈ 5 minutes).
 2. Récupère **PopPartyTV.apk** dans **Releases** › *Pop Party TV (APK pour Android TV)*
