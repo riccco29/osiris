@@ -35,7 +35,7 @@ export default class Draw extends Game {
     this.order = [];
     for (let k = 0; k < turns; k++) this.order.push(...shuffle(draws));
     this.turn = -1;
-    this.words = sample(DRAW_WORDS, this.order.length * 3);
+    this.words = this.fresh('draw', DRAW_WORDS, this.order.length * 3);
     this.nextTurn();
   }
 

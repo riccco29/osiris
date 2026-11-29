@@ -25,7 +25,7 @@ export default class Likely extends Game {
   };
 
   start() {
-    this.qs = sample(LIKELY, this.rounds(10));
+    this.qs = this.fresh('likely', LIKELY, this.rounds(10));
     this.i = -1;
     this.crowns = Object.fromEntries(this.ids.map((id) => [id, 0]));
     this.next();

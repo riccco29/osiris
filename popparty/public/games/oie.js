@@ -1,4 +1,4 @@
-import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS, clock } from '/js/common.js';
+import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS, clock, LITE } from '/js/common.js';
 
 const END = 63;
 const GEESE = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
@@ -13,6 +13,12 @@ const JUMP_MS = 850;
 injectCSS('oie', `
 .oi{position:relative;height:100%;border-radius:1.6rem;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#27406b,#0c1226 80%)}
 .oi canvas.gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.oi .flat{position:absolute;left:21rem;right:21rem;top:13.2rem;bottom:5.8rem;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:.25rem}
+.oi .flat .ft{position:relative;background:var(--t);border-radius:.5rem;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.oi .flat .ft i{position:absolute;left:.3rem;top:.1rem;font-style:normal;font-weight:900;font-size:.8rem;opacity:.85}
+.oi .flat .ft span{font-size:1.5rem;opacity:.9}
+.oi .flat .pw{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1rem}
+.oi .flat .pw b{font-size:1.5rem;line-height:1;border-radius:50%;background:#000b;border:.2rem solid var(--c);padding:.05rem}
 .oi .hud{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-columns:19rem 1fr 19rem;grid-template-rows:1fr auto;padding:1rem;gap:1rem}
 .oi .players{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:.5rem;align-self:start}
 .oi .pr{display:flex;align-items:center;gap:.5rem;background:#0009;border-radius:99px;padding:.25rem 1rem .25rem .3rem;font-weight:900;font-size:1.15rem;border:3px solid transparent;border-left:.5rem solid var(--c)}
@@ -305,7 +311,30 @@ function syncPawns(v, pm) {
   }
 }
 
+// Plateau à plat (mode léger ou 3D indisponible) : 8 × 8 cases en serpentin, pions = avatars.
+function render2DBoard(v, pm) {
+  const el = $('#oiflat', root);
+  if (!el || !v) return;
+  const cols = 8;
+  const at = {};
+  (v.ids ?? []).forEach((id) => { (at[v.pos?.[id] ?? 0] ??= []).push(id); });
+  let h = '';
+  for (let n = 0; n <= END; n++) {
+    const row = Math.floor(n / cols);
+    const col = row % 2 ? cols - 1 - (n % cols) : n % cols;
+    const { c, e } = tileInfo(n);
+    const pawns = (at[n] ?? []).map((id) => `<b style="--c:${pm[id]?.color ?? '#fff'}">${esc(pm[id]?.avatar ?? '🙂')}</b>`).join('');
+    h += `<div class="ft" style="grid-row:${cols - row};grid-column:${col + 1};--t:${c}"><i>${n || ''}</i><span>${e}</span><div class="pw">${pawns}</div></div>`;
+  }
+  setHTML(el, h);
+}
+
 async function ensure3D(stage) {
+  if (LITE) {
+    fallback = true;
+    if (lastView) render2DBoard(lastView, ctxTv.pmap);
+    return;
+  }
   try {
     T = T ?? (await import('/vendor/three.module.min.js'));
     if (!root || !stage.isConnected) return;
@@ -314,6 +343,7 @@ async function ensure3D(stage) {
   } catch (err) {
     console.warn('3D indisponible', err);
     fallback = true;
+    if (lastView) render2DBoard(lastView, ctxTv.pmap);
   }
 }
 
@@ -380,7 +410,7 @@ export default {
   tv: {
     mount(el, ctx) {
       ctxTv = ctx;
-      el.innerHTML = '<div class="oi" id="oi"><canvas class="gl"></canvas><div class="hud"><div class="players" id="oip1"></div><div class="center" id="oic"></div><div class="logbox" id="oil"></div><div class="opts" id="oio"></div></div></div>';
+      el.innerHTML = '<div class="oi" id="oi"><canvas class="gl"></canvas><div class="flat" id="oiflat"></div><div class="hud"><div class="players" id="oip1"></div><div class="center" id="oic"></div><div class="logbox" id="oil"></div><div class="opts" id="oio"></div></div></div>';
       root = $('#oi', el);
       lastView = null;
       fallback = false;
@@ -431,6 +461,7 @@ export default {
         if (!dd) box.innerHTML = '';
       }
       if (G) syncPawns(v, pm);
+      if (fallback) render2DBoard(v, pm);
     },
   },
 

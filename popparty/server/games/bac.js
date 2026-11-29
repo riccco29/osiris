@@ -30,7 +30,7 @@ export default class Bac extends Game {
   start() {
     this.R = this.rounds(3);
     this.round = 0;
-    this.letters = sample(BAC_LETTERS, this.R);
+    this.letters = this.fresh('bacl', BAC_LETTERS, this.R);
     this.nextRound();
   }
 
@@ -38,7 +38,7 @@ export default class Bac extends Game {
     this.round++;
     if (this.round > this.R) return this.finish(this.rankByScore(), { title: 'Petit Bac — résultats' });
     this.letter = this.letters[this.round - 1] ?? pick(BAC_LETTERS);
-    this.cats = sample(BAC_CATS, 5);
+    this.cats = this.fresh('bacc', BAC_CATS, 5);
     this.answers = Object.fromEntries(this.ids.map((id) => [id, ['', '', '', '', '']]));
     this.finished = new Set();
     this.rej = {}; // id du relecteur → Set("catIdx:pid")

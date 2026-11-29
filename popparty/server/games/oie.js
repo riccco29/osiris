@@ -277,7 +277,7 @@ export default class Oie extends Game {
     this.t0 = Date.now();
     this.ch = { kind, id, done: false, result: null };
     if (kind === 'quiz') {
-      const [, text, ...opts] = pick(QUESTIONS);
+      const [, text, ...opts] = this.fresh('quiz', QUESTIONS, 1)[0];
       const order = shuffle([0, 1, 2, 3]);
       this.ch.q = text;
       this.ch.opts = order.map((k) => opts[k]);

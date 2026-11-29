@@ -1,4 +1,4 @@
-import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS, clock } from '/js/common.js';
+import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS, clock, LITE } from '/js/common.js';
 
 const INGR = { bun: '🍞', steak: '🥩', cheese: '🧀', salad: '🥬', tomato: '🍅', bacon: '🥓', onion: '🧅', pickle: '🥒', egg: '🍳' };
 const NAME = { bun: 'Pain', steak: 'Steak', cheese: 'Fromage', salad: 'Salade', tomato: 'Tomate', bacon: 'Bacon', onion: 'Oignon', pickle: 'Cornichon', egg: 'Œuf' };
@@ -500,6 +500,11 @@ function sync3D(v) {
 }
 
 async function ensure3D(stage) {
+  if (LITE) {
+    fallback = true;
+    if (lastView) render2D(lastView);
+    return;
+  }
   try {
     T = T ?? (await import('/vendor/three.module.min.js'));
     if (!root || !stage.isConnected) return;

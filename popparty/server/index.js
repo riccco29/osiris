@@ -12,6 +12,27 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 const PORT = Number(process.env.PORT) || 3000;
 
+// Journal des erreurs dans un fichier (LOG_FILE, fourni par l'appli Android) : sur une télé il n'y a pas de console.
+const LOG_FILE = process.env.LOG_FILE;
+let logCount = 0;
+function logLine(level, args) {
+  if (!LOG_FILE) return;
+  try {
+    const text = args.map((a) => (a instanceof Error ? a.stack : typeof a === 'string' ? a : JSON.stringify(a))).join(' ');
+    fs.appendFileSync(LOG_FILE, `${new Date().toISOString()} ${level} ${text}\n`);
+    if (++logCount % 50 === 0 && fs.statSync(LOG_FILE).size > 400000) fs.renameSync(LOG_FILE, `${LOG_FILE}.1`);
+  } catch {
+    /* journal indisponible : on ne bloque jamais le jeu pour ça */
+  }
+}
+for (const level of ['error', 'warn']) {
+  const orig = console[level].bind(console);
+  console[level] = (...a) => {
+    logLine(level.toUpperCase(), a);
+    orig(...a);
+  };
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -111,6 +132,20 @@ const server = http.createServer(async (req, res) => {
     if (p === '/api/info') {
       res.writeHead(200, { 'content-type': MIME['.json'], 'cache-control': 'no-store' });
       res.end(JSON.stringify(mgr.info()));
+      return;
+    }
+    if (p === '/api/log') {
+      // Dernières lignes du journal d'erreurs (pour comprendre un incident sur la télé).
+      let text = '(journal désactivé)';
+      if (LOG_FILE) {
+        try {
+          text = fs.readFileSync(LOG_FILE, 'utf8').split('\n').slice(-200).join('\n') || '(journal vide)';
+        } catch {
+          text = '(journal vide)';
+        }
+      }
+      res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(text);
       return;
     }
     if (p === '/qr') {

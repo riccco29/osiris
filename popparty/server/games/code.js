@@ -33,7 +33,7 @@ export default class Code extends Game {
     ps.forEach((p, i) => (this.team[p.id] = i < half ? 'red' : 'blue'));
     this.spy = { red: ps.find((p) => this.team[p.id] === 'red').id, blue: ps.find((p) => this.team[p.id] === 'blue').id };
     this.first = Math.random() < 0.5 ? 'red' : 'blue';
-    const words = sample([...new Set(CODE_WORDS)], 25);
+    const words = this.fresh('code', [...new Set(CODE_WORDS)], 25);
     const kinds = shuffle([...Array(9).fill(this.first), ...Array(8).fill(this.first === 'red' ? 'blue' : 'red'), ...Array(7).fill('neutral'), 'assassin']);
     this.cards = words.map((w, i) => ({ w, kind: kinds[i], open: false }));
     this.turn = this.first;

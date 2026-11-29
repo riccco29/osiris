@@ -7,6 +7,27 @@ export const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/**
+ * Mode léger : pas de 3D, effets réduits, musique coupée par défaut. Pour les télés à peu de mémoire.
+ * Ordre de priorité : choix de l'utilisateur (touche L sur la TV, mémorisé) > conseil de l'appli Android
+ * (?liteHint=1 quand la télé a peu de RAM) > mémoire annoncée par le navigateur (≤ 1 Go).
+ */
+export const LITE = (() => {
+  try {
+    const saved = localStorage.getItem('pp_lite');
+    if (saved === '1' || saved === '0') return saved === '1';
+    const hint = new URLSearchParams(location.search).get('liteHint');
+    if (hint === '1' || hint === '0') return hint === '1';
+  } catch { /* stockage indisponible */ }
+  return typeof navigator.deviceMemory === 'number' && navigator.deviceMemory <= 1;
+})();
+if (LITE) document.documentElement.classList.add('lite');
+/** Bascule le mode léger (mémorisé) et recharge la page. */
+export function toggleLite() {
+  try { localStorage.setItem('pp_lite', LITE ? '0' : '1'); } catch { /* ignoré */ }
+  location.reload();
+}
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

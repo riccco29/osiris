@@ -38,8 +38,31 @@ curl -fsS -m 5 http://127.0.0.1:3000/play | head -c 120
 
 # Parties de test (un joueur + robots)
 cd "$(dirname "$0")/.."
-node tests/remote-check.mjs http://127.0.0.1:3000 quiz,kolor,oie,burger,wolf,chess,poker
+node tests/remote-check.mjs http://127.0.0.1:3000 all
 status=$?
+
+# Redémarrage automatique : l'appli se relance toute seule (nouveau processus) et le serveur répond de nouveau
+echo "--- test du redémarrage automatique ---"
+adb shell am force-stop fr.popparty.tv
+sleep 2
+adb shell am start -n fr.popparty.tv/.MainActivity --ez restarttest true
+for i in $(seq 1 40); do curl -fsS -m 2 http://127.0.0.1:3000/api/info > /dev/null && break; sleep 1; done
+pid1=$(adb shell pidof fr.popparty.tv | awk '{print $1}')
+echo "pid avant la relance : $pid1"
+restarted=0
+for i in $(seq 1 60); do
+  sleep 2
+  pid2=$(adb shell pidof fr.popparty.tv | awk '{print $1}')
+  if [ -n "$pid2" ] && [ "$pid2" != "$pid1" ] && curl -fsS -m 2 http://127.0.0.1:3000/api/info > /dev/null; then restarted=1; break; fi
+done
+if [ "$restarted" = 1 ]; then
+  echo "✅ l'appli s'est relancée toute seule (pid $pid1 → $pid2) et le serveur répond"
+  node tests/remote-check.mjs http://127.0.0.1:3000 quiz,oie || status=1
+else
+  echo "❌ l'appli ne s'est pas relancée"
+  adb logcat -d | grep -E "$FILTER|redémarrage|Restart" | tail -40
+  status=1
+fi
 
 sleep 6
 # Mémoire réellement utilisée par l'appli (serveur Node + WebView + jeux) : utile pour les télés à peu de RAM

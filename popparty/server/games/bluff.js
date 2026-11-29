@@ -26,7 +26,7 @@ export default class Bluff extends Game {
   };
 
   start() {
-    this.qs = sample(BLUFF, this.rounds(6));
+    this.qs = this.fresh('bluff', BLUFF, this.rounds(6));
     this.i = -1;
     this.next();
   }

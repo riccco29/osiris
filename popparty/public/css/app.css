@@ -208,3 +208,12 @@ textarea.txt { resize: none; min-height: 6rem; }
 /* le menu VIP peut dépasser la hauteur : on empêche l'écrasement des blocs */
 .phmain > * { flex-shrink: 0; }
 .phmain > .grow, .phmain > #gphone { flex-shrink: 1; }
+
+/* ---- mode léger (télés à peu de mémoire) : moins d'effets coûteux ---- */
+.lite .card, .lite .modal, .lite .help-ov { backdrop-filter: none !important; }
+.lite .card, .lite .btn, .lite .gcard, .lite .qrcard, .lite .pod { box-shadow: none !important; }
+.lite *, .lite *::before, .lite *::after { text-shadow: none !important; }
+
+/* ---- aide télécommande (menu de la TV) ---- */
+.remote-hint { margin-top: 0.5rem; text-align: center; font-size: 0.95rem; font-weight: 700; opacity: 0.75; }
+.remote-hint b { color: var(--yel); }

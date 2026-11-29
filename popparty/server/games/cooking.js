@@ -36,7 +36,7 @@ export default class Cooking extends Game {
   start() {
     this.R = this.rounds(5);
     this.round = 0;
-    this.menu = sample(DISHES, Math.min(DISHES.length, this.R));
+    this.menu = this.fresh('dishes', DISHES, Math.min(DISHES.length, this.R));
     this.skill = Object.fromEntries(this.players.filter((p) => p.bot).map((p) => [p.id, this.byLevel(rndRange(0.45, 0.7), rndRange(0.7, 1.2), rndRange(1.3, 1.8))]));
     this.nextRound();
   }

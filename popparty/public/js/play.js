@@ -279,7 +279,8 @@ function renderLobby() {
           <span class="pill">${(g.bots ? 1 : g.min) === g.max ? g.max : `${g.bots ? 1 : g.min}-${g.max}`} 👥</span></button>`;
       })
       .join('') || '<div class="card tc sub">Aucun jeu dans cette catégorie</div>';
-    html = `<div class="card tc" style="border-color:var(--yel)"><b>👑 Tu es le VIP</b> — choisis le jeu et lance la partie<div class="sub">${n} joueur${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}</div></div>
+    html = `<div class="card tc" style="border-color:var(--yel)"><b>👑 Tu es le VIP</b> — choisis le jeu et lance la partie<div class="sub">${n} joueur${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}</div>
+        <button class="btn ghost vipx" style="--c:var(--yel);margin-top:.5rem">🔁 Passer le VIP à un autre joueur</button></div>
       <div class="chips" id="chips">${FILTERS.map(([k, label]) => `<button data-f="${k}" class="${f === k ? 'sel' : ''}">${label}</button>`).join('')}</div>
       <div class="glist">${list}</div>
       <div><div class="sub" style="margin-bottom:.3rem">Durée de la partie</div>${lengthSeg()}</div>
@@ -313,6 +314,7 @@ function renderLobby() {
     $$('#segbots button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:bots', v: Number(b.dataset.v) })));
     $$('#seglen button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:length', v: b.dataset.v })));
     $$('.kick').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:kick', id: b.dataset.id })));
+    $$('.vipx').forEach((b) => b.addEventListener('click', openVipTransfer));
     $('#start')?.addEventListener('click', () => { sfx.unlock(); link.send({ t: 'lobby:start' }); });
   }
 }
@@ -340,11 +342,27 @@ function renderPodium() {
     <div class="h2">${r ? (r.rank === 1 ? 'Victoire !' : `${r.rank}${r.rank === 1 ? 'er' : 'e'} place`) : 'Partie terminée'}</div>
     ${r ? `<div class="h3" style="color:var(--yel)">+${r.gain} points</div>` : ''}
     <div class="sub">${r?.score !== undefined && r ? `Score : ${esc(String(r.score))} ${esc(r.note)}` : ''}</div></div>
-    ${isVip ? `<div class="col gap1"><button class="btn block xl" id="replay" style="--c:var(--teal)">🔁 Rejouer</button><button class="btn block" id="menu" style="--c:var(--blue)">📋 Menu des jeux</button></div>` : '<div class="sub tc">Le 👑 choisit la suite…</div>'}
+    ${isVip ? `<div class="col gap1"><button class="btn block xl" id="replay" style="--c:var(--teal)">🔁 Rejouer</button><button class="btn block" id="menu" style="--c:var(--blue)">📋 Menu des jeux</button><button class="btn ghost vipx" style="--c:var(--yel);margin-top:.5rem">🔁 Passer le VIP à un autre joueur</button></div>` : '<div class="sub tc">Le 👑 choisit la suite…</div>'}
     ${reactsHTML()}`);
   bindReacts();
   $('#replay')?.addEventListener('click', () => link.send({ t: 'podium:replay' }));
   $('#menu')?.addEventListener('click', () => link.send({ t: 'podium:menu' }));
+  $$('.vipx').forEach((b) => b.addEventListener('click', openVipTransfer));
+}
+
+// ------------------------------------------------- passer le rôle de VIP
+function openVipTransfer() {
+  const others = S.players.filter((x) => x.connected && !x.bot && x.id !== S.me?.id);
+  const d = document.createElement('div');
+  d.className = 'modal';
+  d.innerHTML = others.length
+    ? `<div class="card col gap2 tc"><div class="h3">👑 Passer le rôle de VIP à…</div>
+        <div class="col gap1">${others.map((x) => `<button class="btn block" data-id="${x.id}" style="--c:${x.color}">${esc(x.avatar ?? '')} ${esc(x.name)}</button>`).join('')}</div>
+        <button class="btn block ghost" id="n">Annuler</button></div>`
+    : `<div class="card col gap2 tc"><div class="h3">Personne d'autre dans le salon</div><div class="sub">Un autre joueur doit d'abord rejoindre avec le QR code.</div><button class="btn block ghost" id="n">OK</button></div>`;
+  document.body.appendChild(d);
+  d.querySelectorAll('button[data-id]').forEach((b) => { b.onclick = () => { link.send({ t: 'vip:transfer', to: b.dataset.id }); d.remove(); }; });
+  d.querySelector('#n').onclick = () => d.remove();
 }
 
 // --------------------------------------------------------------- menu VIP
@@ -352,8 +370,9 @@ $('#fab').addEventListener('click', () => {
   const d = document.createElement('div');
   d.className = 'modal';
   d.innerHTML = `<div class="card col gap2 tc"><div class="h3">Arrêter la partie ?</div><div class="sub">Tout le monde reviendra au menu.</div>
-    <button class="btn block" id="y" style="--c:var(--pink)">Oui, retour au menu</button><button class="btn block ghost" id="n">Non, continuer</button></div>`;
+    <button class="btn block" id="y" style="--c:var(--pink)">Oui, retour au menu</button><button class="btn block ghost" id="v" style="--c:var(--yel)">🔁 Passer le VIP à un autre joueur</button><button class="btn block ghost" id="n">Non, continuer</button></div>`;
   document.body.appendChild(d);
+  d.querySelector('#v').onclick = () => { d.remove(); openVipTransfer(); };
   d.querySelector('#y').onclick = () => { link.send({ t: 'game:quit' }); d.remove(); };
   d.querySelector('#n').onclick = () => d.remove();
 });

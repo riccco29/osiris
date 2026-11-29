@@ -10,6 +10,8 @@
  * Les jeux temps réel peuvent en plus pousser des événements (emitTv / emitAll)
  * qui ne passent pas par le diff des vues.
  */
+import { sample } from './util.js';
+
 // POPPARTY_SPEED > 1 accélère tous les minuteurs de jeu (utile pour tester des parties entières).
 const SPEED = Number(process.env.POPPARTY_SPEED) || 1;
 
@@ -99,6 +101,10 @@ export class Game {
   /** Joueurs actuellement connectés. */
   get live() {
     return this.players.filter((p) => p.connected);
+  }
+  /** Tire n éléments d'une banque sans reposer ceux déjà sortis dans ce salon (voir Room.fresh). */
+  fresh(key, pool, n = 1) {
+    return this.room?.fresh ? this.room.fresh(key, pool, n) : sample(pool, n);
   }
   /** Nombre de rounds ajusté par la durée choisie (au moins 1). */
   rounds(n) {

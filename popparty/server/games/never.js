@@ -28,7 +28,7 @@ export default class Never extends Game {
 
   start() {
     this.n = this.rounds(12);
-    this.list = sample(NEVER, this.n);
+    this.list = this.fresh('never', NEVER, this.n);
     this.i = -1;
     this.admits = Object.fromEntries(this.ids.map((id) => [id, 0]));
     this.next();

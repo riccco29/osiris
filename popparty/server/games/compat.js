@@ -28,7 +28,7 @@ export default class Compat extends Game {
   start() {
     const pool = PLUTOT.filter((q) => this.opts.adult || !q[3]);
     this.n = this.rounds(10);
-    this.qs = sample(pool, Math.min(this.n, pool.length));
+    this.qs = this.fresh(this.opts.adult ? 'compat18' : 'compat', pool, Math.min(this.n, pool.length));
     this.n = this.qs.length;
     this.i = -1;
     this.matches = 0;

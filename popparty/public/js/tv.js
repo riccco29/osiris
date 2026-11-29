@@ -1,5 +1,5 @@
 import { music, GAME_MUSIC } from './music.js';
-import { $, esc, createLink, clock, sfx, ui, loadGame, setHTML, avatarHTML, cdHTML, startTicker, toast } from './common.js';
+import { $, esc, createLink, clock, sfx, ui, loadGame, setHTML, avatarHTML, cdHTML, startTicker, toast, LITE, toggleLite } from './common.js';
 
 const S = {
   code: null,
@@ -28,7 +28,7 @@ app.innerHTML = `
       <span class="logo">🎉 POP PARTY</span>
       <span class="gname" id="gname"></span>
       <span class="row"><span class="pill" id="sndhint">🔈 Clique ou appuie sur une touche pour activer le son</span><span class="rc" id="rc"></span>
-        <span class="tools"><button id="bhelp" title="Aide diffusion (H)">❓</button><button id="bsnd" title="Son (M)">🔊</button><button id="bmus" title="Musique de fond (N)">🎵</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
+        <span class="tools"><button id="blite" title="Mode léger pour les télés peu puissantes (L)">⚡</button><button id="bhelp" title="Aide diffusion (H)">❓</button><button id="bsnd" title="Son (M)">🔊</button><button id="bmus" title="Musique de fond (N)">🎵</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
     </div>
     <div class="stage" id="stage"></div>
   </div>`;
@@ -240,6 +240,7 @@ function renderLobby() {
             <div style="margin-top:.6rem;font-size:1.1rem;font-weight:700;opacity:.9">${esc(sel.desc)}</div>
           </div>
         </div>
+        <div class="remote-hint">🎮 Télécommande : <b>◀ ▲ ▼ ▶</b> choisir · <b>OK</b> lancer · <b>↩</b> retour · <b>V</b> changer de VIP · <b>L</b> mode léger</div>
       </div>
       <div class="col gap2" style="min-height:0">
         <div class="h3">🏆 Joueurs <span class="pill">${n}</span></div>
@@ -335,22 +336,83 @@ const unlock = () => { sfx.unlock(); $('#sndhint')?.remove(); };
 window.addEventListener('pointerdown', unlock);
 window.addEventListener('keydown', (e) => {
   unlock();
-  if (e.key === 'h' || e.key === 'H' || e.key === '?') toggleHelp();
-  else if (e.key === 'f' || e.key === 'F') toggleFs();
-  else if (e.key === 'm' || e.key === 'M') toggleMute();
-  else if (e.key === 'n' || e.key === 'N') toggleMusic();
+  const k = e.key;
+  if (k === 'h' || k === 'H' || k === '?') toggleHelp();
+  else if (k === 'f' || k === 'F') toggleFs();
+  else if (k === 'm' || k === 'M') toggleMute();
+  else if (k === 'n' || k === 'N') toggleMusic();
+  else if (k === 'l' || k === 'L') toggleLite();
+  else if (k === 'v' || k === 'V') passVip();
   else if (S.mode === 'lobby') {
-    const ids = S.catalog.map((g) => g.id);
-    let i = ids.indexOf(S.selected);
-    if (e.key === 'ArrowRight') i++;
-    else if (e.key === 'ArrowLeft') i--;
-    else if (e.key === 'ArrowDown') i += 10;
-    else if (e.key === 'ArrowUp') i -= 10;
-    else if (e.key === 'Enter') return link.send({ t: 'lobby:start' });
-    else return;
-    link.send({ t: 'lobby:select', game: ids[(i + ids.length) % ids.length] });
-  } else if (e.key === 'Escape') link.send({ t: 'game:quit' });
+    if (k.startsWith('Arrow')) { e.preventDefault(); moveSelection(k); }
+    else if (k === 'Enter') startFromRemote();
+  } else if (S.mode === 'intro') {
+    if (k === 'Enter') link.send({ t: 'intro:skip' });
+    else if (k === 'Escape') askQuit();
+  } else if (S.mode === 'podium') {
+    if (k === 'Enter') link.send({ t: 'podium:replay' });
+    else if (k === 'Escape') link.send({ t: 'podium:menu' });
+  } else if (k === 'Escape') askQuit();
 });
+
+// ---- Télécommande : les flèches choisissent le jeu (case la plus proche dans la direction), OK lance la partie.
+function moveSelection(dir) {
+  const cards = [...stage.querySelectorAll('.gcard')];
+  if (!cards.length) return;
+  const cur = cards.find((c) => c.dataset.id === S.selected) ?? cards[0];
+  const r0 = cur.getBoundingClientRect();
+  const cx = r0.left + r0.width / 2;
+  const cy = r0.top + r0.height / 2;
+  let best = null;
+  let bestScore = Infinity;
+  for (const c of cards) {
+    if (c === cur) continue;
+    const r = c.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - cx;
+    const dy = r.top + r.height / 2 - cy;
+    const horiz = dir === 'ArrowRight' || dir === 'ArrowLeft';
+    const along = dir === 'ArrowRight' ? dx : dir === 'ArrowLeft' ? -dx : dir === 'ArrowDown' ? dy : -dy;
+    if (along < 4) continue;
+    const score = along + Math.abs(horiz ? dy : dx) * 2.5;
+    if (score < bestScore) { bestScore = score; best = c; }
+  }
+  if (!best) {
+    // au bord de la grille : on repart de l'autre côté
+    const i = cards.indexOf(cur);
+    const fwd = dir === 'ArrowRight' || dir === 'ArrowDown';
+    best = cards[(i + (fwd ? 1 : -1) + cards.length) % cards.length];
+  }
+  sfx.play('tick');
+  link.send({ t: 'lobby:select', game: best.dataset.id });
+}
+function startFromRemote() {
+  if (!S.players.some((p) => p.connected)) return toast('📱 Scanne le QR code avec un téléphone pour pouvoir jouer !');
+  sfx.play('pop');
+  link.send({ t: 'lobby:start' });
+}
+function passVip() {
+  if (S.players.filter((p) => p.connected).length < 2) return toast('Il faut au moins 2 joueurs connectés pour passer le rôle de VIP.');
+  link.send({ t: 'vip:transfer' });
+}
+// Retour / Échap pendant une partie : une première pression demande confirmation, la seconde arrête la partie.
+let quitAt = 0;
+function askQuit() {
+  const now = Date.now();
+  if (now - quitAt < 3000) {
+    quitAt = 0;
+    link.send({ t: 'game:quit' });
+  } else {
+    quitAt = now;
+    toast('↩ Appuie encore sur Retour pour arrêter la partie');
+  }
+}
+// Appelé par l'appli Android (touche Retour de la télécommande) : vrai si la page a géré l'appui.
+window.ppBack = () => {
+  if (S.mode === 'lobby') return false;
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  return true;
+};
+
 function toggleHelp() {
   const ex = $('#helpov');
   if (ex) return ex.remove();
@@ -376,6 +438,9 @@ function toggleMute() {
   $('#bsnd').textContent = sfx.muted ? '🔇' : '🔊';
 }
 $('#bfs').addEventListener('click', toggleFs);
+$('#blite').addEventListener('click', toggleLite);
+$('#blite').style.opacity = LITE ? 1 : 0.35;
+if (LITE) $('#blite').title = 'Mode léger activé — cliquer (ou L) pour le désactiver';
 $('#bhelp').addEventListener('click', toggleHelp);
 $('#bsnd').addEventListener('click', toggleMute);
 function toggleMusic() {

@@ -31,7 +31,7 @@ export default class Spy extends Game {
   };
 
   start() {
-    const [civ, imp] = pick(SPY_PAIRS);
+    const [civ, imp] = this.fresh('spy', SPY_PAIRS, 1)[0];
     const swap = Math.random() < 0.5;
     this.words = swap ? { civ: imp, und: civ } : { civ, und: imp };
     const n = this.players.length;

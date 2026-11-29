@@ -30,9 +30,9 @@ export default class Quiz extends Game {
     if (this.opts.adult) {
       // Mode 18+ : environ 40 % de devinettes et blagues pour adultes mélangées aux questions classiques.
       const na = Math.min(ADULT_QUESTIONS.length, Math.max(1, Math.round(n * 0.4)));
-      this.qs = shuffle([...sample(ADULT_QUESTIONS, na), ...sample(QUESTIONS, n - na)]);
+      this.qs = shuffle([...this.fresh('quiz18', ADULT_QUESTIONS, na), ...this.fresh('quiz', QUESTIONS, n - na)]);
     } else {
-      this.qs = sample(QUESTIONS, n);
+      this.qs = this.fresh('quiz', QUESTIONS, n);
     }
     this.i = -1;
     this.streak = Object.fromEntries(this.ids.map((id) => [id, 0]));

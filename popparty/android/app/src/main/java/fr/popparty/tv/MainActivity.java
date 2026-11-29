@@ -1,7 +1,10 @@
 package fr.popparty.tv;
 
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.LinkAddress;
 import android.net.LinkProperties;
@@ -15,11 +18,14 @@ import android.os.Process;
 import android.system.Os;
 import android.util.Log;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.ValueCallback;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
@@ -63,23 +69,9 @@ public class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
         hostFile = new File(getFilesDir(), "host.txt");
 
-        web = new WebView(this);
-        web.setBackgroundColor(0xFF0B0B1A);
+        web = buildWebView();
         setContentView(web);
-        WebSettings s = web.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false); // sons et musiques sans clic
-        web.setWebChromeClient(new WebChromeClient());
-        web.setWebViewClient(new WebViewClient() {
-            @Override
-            @SuppressWarnings("deprecation")
-            public void onReceivedError(WebView v, int code, String desc, String failingUrl) {
-                if (serverReady && failingUrl != null && failingUrl.contains("/tv")) {
-                    splash("Le serveur ne répond plus", "Redémarre l'application (" + desc + ")");
-                }
-            }
-        });
+        markRunning();
 
         splash("Démarrage du jeu…", "Préparation du serveur sur la télé");
         new Thread(new Runnable() {
@@ -109,7 +101,10 @@ public class MainActivity extends Activity {
         alive = false;
         super.onDestroy();
         // Node ne peut pas être redémarré dans le même processus : on termine proprement le processus.
-        if (isFinishing()) Process.killProcess(Process.myPid());
+        if (isFinishing()) {
+            new File(getFilesDir(), "running.flag").delete();
+            Process.killProcess(Process.myPid());
+        }
     }
 
     @Override
@@ -126,16 +121,194 @@ public class MainActivity extends Activity {
                         | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
-    /** Retour : quitte la partie en cours (comme la touche Échap) ; deux fois de suite : ferme l'application. */
+    /**
+     * Retour : la page gère d'abord (pendant une partie : confirmation puis retour au menu).
+     * Dans le menu des jeux, deux appuis de suite ferment l'application.
+     */
     @Override
     public void onBackPressed() {
-        long now = System.currentTimeMillis();
-        if (serverReady && now - lastBack > 1500) {
-            lastBack = now;
-            web.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))", null);
-            Toast.makeText(this, "Appuie encore sur Retour pour quitter l'application", Toast.LENGTH_SHORT).show();
-        } else {
+        if (!serverReady) {
             finish();
+            return;
+        }
+        web.evaluateJavascript("(window.ppBack ? window.ppBack() : false)", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String handled) {
+                if ("true".equals(handled)) return;
+                long now = System.currentTimeMillis();
+                if (now - lastBack > 2000) {
+                    lastBack = now;
+                    Toast.makeText(MainActivity.this, "Appuie encore sur Retour pour quitter l'application", Toast.LENGTH_SHORT).show();
+                } else {
+                    finish();
+                }
+            }
+        });
+    }
+
+    // ------------------------------------------------------------ robustesse
+
+    private WebView buildWebView() {
+        WebView w = new WebView(this);
+        w.setBackgroundColor(0xFF0B0B1A);
+        WebSettings s = w.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false); // sons et musiques sans clic
+        w.setWebChromeClient(new WebChromeClient());
+        w.setWebViewClient(new WebViewClient() {
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onReceivedError(WebView v, int code, String desc, String failingUrl) {
+                if (serverReady && failingUrl != null && failingUrl.contains("/tv")) {
+                    restartApp("la page TV ne se charge plus (" + desc + ")");
+                }
+            }
+
+            // Sur une télé à peu de mémoire, Android peut arrêter le moteur d'affichage : on le recrée et on recharge.
+            @Override
+            @TargetApi(26)
+            public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                Log.e(TAG, "moteur d'affichage arrêté (plantage : " + detail.didCrash() + ") : on le recrée");
+                ui.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        recreateWebView();
+                    }
+                });
+                return true;
+            }
+        });
+        return w;
+    }
+
+    private void recreateWebView() {
+        if (!alive) return;
+        try {
+            ViewGroup parent = (ViewGroup) web.getParent();
+            if (parent != null) parent.removeView(web);
+            web.destroy();
+        } catch (Throwable ignored) {
+            // déjà détruit
+        }
+        web = buildWebView();
+        setContentView(web);
+        if (serverReady) loadTv();
+        else splash("Démarrage du jeu…", "Préparation du serveur sur la télé");
+    }
+
+    private void loadTv() {
+        boolean lite = lowMemory();
+        Log.i(TAG, "mode léger conseillé : " + lite);
+        web.loadUrl("http://127.0.0.1:" + PORT + "/tv?liteHint=" + (lite ? "1" : "0"));
+    }
+
+    /** Témoin d'exécution : s'il existe au démarrage, la session précédente s'est arrêtée de façon inattendue. */
+    private void markRunning() {
+        File flag = new File(getFilesDir(), "running.flag");
+        if (flag.exists()) {
+            Log.w(TAG, "la session précédente s'est arrêtée de façon inattendue");
+            Toast.makeText(this, "Le jeu a redémarré après un arrêt inattendu", Toast.LENGTH_LONG).show();
+        }
+        try {
+            flag.createNewFile();
+        } catch (Exception ignored) {
+            // sans importance
+        }
+    }
+
+    /** Vérifie régulièrement que le serveur répond ; s'il reste muet trois fois de suite, l'application se relance. */
+    private void startWatchdog() {
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                int fails = 0;
+                while (alive) {
+                    try {
+                        Thread.sleep(8000);
+                    } catch (InterruptedException e) {
+                        return;
+                    }
+                    if (pingServer()) fails = 0;
+                    else if (++fails >= 3) {
+                        restartApp("le serveur ne répond plus");
+                        return;
+                    }
+                }
+            }
+        }, "popparty-watchdog");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    private boolean pingServer() {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL("http://127.0.0.1:" + PORT + "/api/info").openConnection();
+            c.setConnectTimeout(2500);
+            c.setReadTimeout(2500);
+            return c.getResponseCode() == 200;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    /** Relance l'application dans un nouveau processus (3 fois maximum en 10 minutes, pour ne pas tourner en boucle). */
+    private void restartApp(final String why) {
+        if (!alive) return;
+        Log.e(TAG, "redémarrage automatique : " + why);
+        SharedPreferences sp = getSharedPreferences("popparty", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        long since = sp.getLong("restartsSince", 0);
+        int n = sp.getInt("restarts", 0);
+        if (now - since > 600000L) {
+            n = 0;
+            since = now;
+        }
+        if (n >= 3) {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    splash("Le jeu a rencontré un problème", why + " — relance l'application");
+                }
+            });
+            return;
+        }
+        sp.edit().putInt("restarts", n + 1).putLong("restartsSince", since).commit();
+        alive = false;
+        new File(getFilesDir(), "running.flag").delete();
+        ui.post(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Intent i = new Intent(MainActivity.this, RestartActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(i);
+                } catch (Throwable t) {
+                    Log.e(TAG, "relance impossible", t);
+                }
+                ui.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        Process.killProcess(Process.myPid());
+                    }
+                }, 400);
+            }
+        });
+    }
+
+    /** Vrai si la télé a peu de mémoire (≤ 1,5 Go environ) : le jeu passe alors en « mode léger » (sans 3D). */
+    private boolean lowMemory() {
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            Log.i(TAG, "mémoire totale : " + (mi.totalMem / 1048576) + " Mo, appareil à faible mémoire : " + am.isLowRamDevice());
+            return am.isLowRamDevice() || mi.totalMem < 1600000000L;
+        } catch (Throwable t) {
+            return false;
         }
     }
 
@@ -152,9 +325,15 @@ public class MainActivity extends Activity {
             ui.post(new Runnable() {
                 @Override
                 public void run() {
-                    web.loadUrl("http://127.0.0.1:" + PORT + "/tv");
+                    loadTv();
                 }
             });
+            startWatchdog();
+            if (getIntent().getBooleanExtra("restarttest", false)) {
+                // Test automatique (CI) : on provoque une relance pour vérifier que le serveur repart.
+                Thread.sleep(3000);
+                restartApp("test automatique du redémarrage");
+            }
         } catch (Throwable t) {
             Log.e(TAG, "démarrage impossible", t);
             final String msg = String.valueOf(t);
@@ -216,12 +395,14 @@ public class MainActivity extends Activity {
         Os.setenv("HOME", getFilesDir().getAbsolutePath(), true);
         Os.setenv("TMPDIR", getCacheDir().getAbsolutePath(), true);
         Os.setenv("NODE_ENV", "production", true);
+        Os.setenv("LOG_FILE", new File(getFilesDir(), "popparty.log").getAbsolutePath(), true);
         final String[] args = {"node", new File(root, "server/index.js").getAbsolutePath()};
         Thread t = new Thread(null, new Runnable() {
             @Override
             public void run() {
                 int code = NodeRunner.startNode(args);
                 Log.e(TAG, "Node.js s'est arrêté (code " + code + ")");
+                restartApp("Node.js s'est arrêté (code " + code + ")");
             }
         }, "node", 8L * 1024 * 1024);
         t.start();

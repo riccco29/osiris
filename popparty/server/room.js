@@ -1,4 +1,4 @@
-import { COLORS, AVATARS, uid, cleanText, shuffle } from './util.js';
+import { COLORS, AVATARS, uid, cleanText, shuffle, sample } from './util.js';
 import { GAMES, CATALOG, CATALOG_BY_ID } from './games/index.js';
 
 const MAX_PLAYERS = 12;
@@ -19,6 +19,7 @@ function send(ws, obj) {
 /** Un salon = un écran TV + des téléphones + une partie en cours (ou le menu). */
 export class Room {
   constructor(code, mgr) {
+    this.seen = {}; // contenus déjà sortis dans ce salon, par banque (voir fresh)
     this.code = code;
     this.mgr = mgr;
     this.tv = null;
@@ -183,6 +184,25 @@ export class Room {
     }
   }
 
+  /**
+   * Tire n éléments de la banque sans reposer ceux déjà sortis dans ce salon (même d'un jeu à l'autre).
+   * Quand la banque est épuisée, on garde ce qui reste puis on repart à zéro.
+   */
+  fresh(key, pool, n = 1) {
+    const seen = (this.seen[key] ??= new Set());
+    const left = pool.filter((x) => !seen.has(x));
+    let picked;
+    if (left.length >= n) {
+      picked = sample(left, n);
+    } else {
+      seen.clear();
+      for (const x of left) seen.add(x);
+      picked = [...left, ...sample(pool.filter((x) => !seen.has(x)), n - left.length)];
+    }
+    for (const x of picked) seen.add(x);
+    return shuffle(picked);
+  }
+
   get connectedCount() {
     let n = 0;
     for (const p of this.players.values()) if (p.connected) n++;
@@ -264,6 +284,19 @@ export class Room {
           }
         }
         return;
+      case 'vip:transfer': {
+        // Le VIP (ou la TV) passe le rôle à un autre joueur connecté (celui indiqué, sinon le suivant dans la liste).
+        if (!admin) return;
+        const humans = [...this.players.values()].filter((x) => x.connected);
+        const to = msg.to ? this.players.get(msg.to) : humans[(humans.findIndex((x) => x.id === this.vipId) + 1) % humans.length];
+        if (!to || !to.connected || to.id === this.vipId) return;
+        this.vipId = to.id;
+        clearTimeout(this.vipTimer);
+        this.rosterDirty = true;
+        this.toastAll(`👑 ${to.name} est maintenant le VIP`);
+        this.push();
+        return;
+      }
       case 'game:quit':
         if (admin && this.mode !== 'lobby') this.toLobby();
         return;

@@ -4,7 +4,7 @@
 import { WebSocket } from 'ws';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:3000';
-const games = (process.argv[3] ?? 'quiz,kolor,oie,burger,wolf,chess').split(',');
+const wanted = process.argv[3] ?? 'quiz,kolor,oie,burger,wolf,chess'; // « all » = les 50 jeux
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function client() {
@@ -36,6 +36,7 @@ await p.open;
 p.send({ t: 'join', code, name: 'Testeur', avatar: '🦊' });
 await sleep(300);
 if (!p.hello) throw new Error('le joueur n’a pas pu rejoindre');
+const games = wanted === 'all' ? tv.hello.catalog.map((g) => g.id) : wanted.split(',');
 let failed = 0;
 for (const id of games) {
   p.send({ t: 'lobby:adult', v: true });
@@ -54,6 +55,17 @@ for (const id of games) {
   await sleep(500);
 }
 for (const c of [tv, p]) c.ws.close();
+// Le journal d'erreurs du serveur (appli Android) ne doit contenir aucune erreur de jeu.
+try {
+  const log = await (await fetch(`${base}/api/log`)).text();
+  const bad = log.split('\n').filter((l) => /erreur dans le jeu|vue (tv|player)|Erreur non interceptée|Promesse rejetée/.test(l));
+  if (bad.length) {
+    console.error(`✗ ${bad.length} erreur(s) dans le journal du serveur :\n${bad.slice(0, 8).join('\n')}`);
+    failed++;
+  } else console.log(`✓ journal du serveur sans erreur (${log.split('\n').length} lignes)`);
+} catch (e) {
+  console.log('journal indisponible :', e.message);
+}
 if (failed) {
   console.error(`${failed} jeu(x) en échec`);
   process.exit(1);

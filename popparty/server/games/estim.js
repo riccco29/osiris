@@ -26,7 +26,7 @@ export default class Estim extends Game {
   };
 
   start() {
-    this.qs = sample(ESTIM, this.rounds(8));
+    this.qs = this.fresh('estim', ESTIM, this.rounds(8));
     this.i = -1;
     this.next();
   }

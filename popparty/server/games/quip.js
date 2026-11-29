@@ -49,7 +49,7 @@ export default class Quip extends Game {
     if (this.round > this.R) return this.finish(this.rankByScore(), { title: 'Punchline — résultats' });
     const ps = shuffle(this.players);
     const n = ps.length;
-    const prompts = sample(QUIP, n);
+    const prompts = this.fresh('quip', QUIP, n);
     this.duels = prompts.map((prompt, j) => ({
       prompt,
       authors: [ps[j].id, ps[(j + 1) % n].id],

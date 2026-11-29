@@ -39,7 +39,10 @@ function rng(seed) {
 }
 
 let enabled = true;
-try { enabled = localStorage.getItem('pp_music') !== '0'; } catch { /* stockage indisponible */ }
+try {
+  const saved = localStorage.getItem('pp_music');
+  enabled = saved === null ? !document.documentElement.classList.contains('lite') : saved !== '0';
+} catch { /* stockage indisponible */ }
 
 let cur = null; // { name, spec, timer, next, step, out, melody }
 let noiseBuf = null;
