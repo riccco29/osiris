@@ -26,6 +26,7 @@ export default class Pong extends Game {
     max: 4,
     color: '#4cc9f0',
     duration: '4 min',
+    bots: true,
   };
 
   start() {
@@ -88,6 +89,7 @@ export default class Pong extends Game {
     if (this.phase !== 'play') return;
     this.ticks++;
     const alive = this.paddles.filter((p) => p.lives > 0);
+    for (const p of alive) if (this.isBot(p.id)) this.botAim(p);
     // Raquettes
     for (const p of this.paddles) {
       const d = p.target - p.pos;
@@ -129,6 +131,28 @@ export default class Pong extends Game {
       void sp;
     }
     this.emitTv('tick', { b: this.balls.map((b) => [Math.round(b.x), Math.round(b.y), b.wait > 0 ? 1 : 0]), p: this.paddles.map((p) => [p.side, Math.round(p.pos * 1000) / 1000, p.lives]) });
+  }
+
+  /** Robot : suit la balle qui arrive (trajectoire prédite avec rebonds) avec une marge d'erreur. */
+  botAim(p) {
+    const axis = p.side < 2 ? 'y' : 'x';
+    let best = null;
+    let bd = Infinity;
+    for (const b of this.balls) {
+      if (b.wait > 0) continue;
+      const toward = p.side === 0 ? b.vx < 0 : p.side === 1 ? b.vx > 0 : p.side === 2 ? b.vy < 0 : b.vy > 0;
+      const dist = p.side === 0 ? b.x : p.side === 1 ? S - b.x : p.side === 2 ? b.y : S - b.y;
+      if (toward && dist < bd) { bd = dist; best = b; }
+    }
+    p.skill ??= rndRange(0.78, 0.95);
+    if (!best) { p.target = 0.5; return; }
+    const vAxis = axis === 'y' ? best.vy : best.vx;
+    const vAway = p.side < 2 ? best.vx : best.vy;
+    let c = best[axis] + vAxis * (bd / Math.max(80, Math.abs(vAway)));
+    c = ((c % (2 * S)) + 2 * S) % (2 * S);
+    if (c > S) c = 2 * S - c;
+    if (this.ticks % 10 === 0 || p.err === undefined) p.err = rndRange(-1, 1) * 150 * (1 - p.skill);
+    p.target = Math.max(0, Math.min(1, ((c + p.err) / S - 0.1) / 0.8));
   }
 
   bounce(b, p, axis, off, dir) {

@@ -1,5 +1,5 @@
 import { Game } from '../game.js';
-import { sample, shuffle } from '../util.js';
+import { sample, shuffle, rnd } from '../util.js';
 import { QUESTIONS, CATS } from '../data/quiz.js';
 
 const TIME = 15000;
@@ -21,6 +21,7 @@ export default class Quiz extends Game {
     max: 12,
     color: '#4cc9f0',
     duration: '5 min',
+    bots: true,
   };
 
   start() {
@@ -44,6 +45,8 @@ export default class Quiz extends Game {
     this.deadline = this.t0 + TIME;
     this.timer = this.after(TIME, () => this.reveal());
     this.sfx('whoosh');
+    this.cancelBots();
+    for (const p of this.players) if (p.bot) this.botThink(() => this.onAct(p, { a: Math.random() < 0.62 ? this.q.correct : rnd(4) }), 2000, 9500);
     this.upd();
   }
 
@@ -60,6 +63,7 @@ export default class Quiz extends Game {
   reveal() {
     if (this.phase !== 'q') return;
     this.cancel(this.timer);
+    this.cancelBots();
     this.phase = 'reveal';
     for (const p of this.players) {
       const ans = this.answers[p.id];

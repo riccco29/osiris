@@ -64,9 +64,16 @@ export class Game {
   get humans() {
     return this.players.filter((p) => !p.bot);
   }
-  /** Fait « réfléchir » un robot : exécute fn après un délai humain. */
+  /** Fait « réfléchir » un robot : exécute fn après un délai humain (annulé par cancelBots()). */
   botThink(fn, min = 800, max = 1800) {
-    return this.after(min + Math.random() * (max - min), fn);
+    const epoch = this._botEpoch ?? 0;
+    return this.after(min + Math.random() * (max - min), () => {
+      if ((this._botEpoch ?? 0) === epoch) fn();
+    });
+  }
+  /** Annule les décisions de robots encore en attente (à appeler à chaque changement de phase). */
+  cancelBots() {
+    this._botEpoch = (this._botEpoch ?? 0) + 1;
   }
 
   get ids() {

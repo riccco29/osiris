@@ -19,6 +19,7 @@ export default class Bomb extends Game {
     max: 12,
     color: '#e63946',
     duration: '4 min',
+    bots: true,
   };
 
   start() {
@@ -45,6 +46,7 @@ export default class Bomb extends Game {
       this.sfx('start');
       this.heat = this.every(250, () => this.tickHeat());
       this.watch = this.after(this.fuse - Date.now(), () => this.explode());
+      this.botHold();
     });
     this.upd();
   }
@@ -70,11 +72,27 @@ export default class Bomb extends Game {
     this.sfx('whoosh');
     this.emitTv('pass', { from: p.id, to: t });
     this.upd();
+    this.botHold();
+  }
+
+  /** Si la patate est chez un robot, il la refile au bout de 1 à 3 s (jamais à celui qui vient de la lui passer si possible). */
+  botHold() {
+    const h = this.player(this.holder);
+    if (!h?.bot) return;
+    this.cancelBots();
+    this.botThink(() => {
+      if (this.phase !== 'play' || this.holder !== h.id) return;
+      const opts = this.alive.filter((x) => x !== h.id);
+      const fresh = opts.filter((x) => x !== this.prevHolder);
+      const pool = fresh.length ? fresh : opts;
+      this.onAct(h, { a: 'pass', id: pool[Math.floor(Math.random() * pool.length)] });
+    }, MIN_HOLD + 500, 3000);
   }
 
   explode() {
     if (this.phase !== 'play') return;
     this.cancel(this.heat);
+    this.cancelBots();
     const id = this.holder;
     this.alive = this.alive.filter((x) => x !== id);
     this.out.push(id);

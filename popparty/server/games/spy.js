@@ -8,6 +8,9 @@ const VOTE = 35000;
 const RESULT = 7000;
 const GUESS = 25000;
 
+// Indices « prudents » des robots : vagues mais crédibles (ils ne comprennent pas vraiment les mots 😅).
+const BOT_CLUES = ['classique', 'utile', 'courant', 'agréable', 'simple', 'rapide', 'populaire', 'pratique', 'ancien', 'moderne', 'léger', 'célèbre', 'quotidien', 'familier', 'rond', 'chaud', 'froid', 'doux', 'rare', 'commun', 'plaisir', 'habitude', 'souvenir', 'confort', 'nature', 'maison', 'fête', 'énergie', 'couleur', 'voyage'];
+
 export default class Spy extends Game {
   static meta = {
     id: 'spy',
@@ -24,6 +27,7 @@ export default class Spy extends Game {
     max: 12,
     color: '#2ec4b6',
     duration: '10 min',
+    bots: true,
   };
 
   start() {
@@ -77,17 +81,38 @@ export default class Spy extends Game {
       this.nextSpeaker();
     });
     this.sfx('whoosh');
+    this.cancelBots();
+    const sp = this.player(id);
+    if (sp?.bot) {
+      const used = new Set(Object.values(this.clues).flat());
+      const free = BOT_CLUES.filter((c) => !used.has(c));
+      this.botThink(() => this.onAct(sp, { a: 'clue', text: pick(free.length ? free : BOT_CLUES) }), 2500, 9000);
+    }
   }
 
   startDiscuss() {
     this.skip = new Set();
     this.cur = null;
+    this.cancelBots();
     this.setPhase('discuss', DISCUSS, () => this.startVote());
+    // les robots n'ont rien à débattre : ils passent au vote après un moment (l'humain peut aussi passer)
+    for (const p of this.aliveList()) if (p.bot) this.botThink(() => this.onAct(p, { a: 'skip' }), 22000, 38000);
   }
 
   startVote() {
     this.votes = {};
+    this.cancelBots();
     this.setPhase('vote', VOTE, () => this.tally());
+    for (const p of this.aliveList()) {
+      if (!p.bot) continue;
+      this.botThink(() => {
+        const others = this.aliveList().filter((x) => x.id !== p.id);
+        // un robot imposteur évite de voter contre un autre imposteur
+        const pool = this.role[p.id] === 'civ' ? others : others.filter((x) => this.role[x.id] === 'civ');
+        const t = pick(pool.length ? pool : others);
+        if (t) this.onAct(p, { a: 'vote', id: t.id });
+      }, 4000, 16000);
+    }
   }
 
   onAct(p, msg) {
@@ -119,6 +144,7 @@ export default class Spy extends Game {
 
   tally() {
     this.cancel(this.timer);
+    this.cancelBots();
     const c = {};
     for (const [vid, tid] of Object.entries(this.votes)) if (this.alive.has(vid)) c[tid] = (c[tid] ?? 0) + 1;
     let best = [];
@@ -141,6 +167,7 @@ export default class Spy extends Game {
   afterResult() {
     if (this.out && this.outRole === 'white') {
       this.setPhase('guess', GUESS, () => this.resolveGuess(''));
+      if (this.player(this.out)?.bot) this.botThink(() => this.resolveGuess(Math.random() < 0.25 ? this.words.civ : 'chose'), 3000, 9000);
       return;
     }
     this.checkEnd();

@@ -19,6 +19,7 @@ export default class Simon extends Game {
     max: 12,
     color: '#b388ff',
     duration: '5 min',
+    bots: true,
   };
 
   start() {
@@ -67,6 +68,16 @@ export default class Simon extends Game {
     this.t0 = Date.now();
     this.deadline = this.t0 + 7000 + Math.min(this.seq.length, 10) * 400;
     this.timer = this.after(this.deadline - this.t0, () => this.fail());
+    const cp = this.player(this.current);
+    if (cp?.bot) {
+      this.cancelBots();
+      // le robot se trompe de plus en plus quand la suite s'allonge
+      this.botThink(() => {
+        const right = this.seq[this.pos];
+        const err = Math.random() < Math.max(0, (this.seq.length - 5) * 0.05);
+        this.onAct(cp, { a: 'pad', k: err ? (right + 1 + rnd(3)) % 4 : right });
+      }, 450, 900);
+    }
     this.upd();
   }
 
@@ -86,6 +97,7 @@ export default class Simon extends Game {
         this.t0 = Date.now();
         this.deadline = this.t0 + 9000;
         this.timer = this.after(9000, () => this.add(rnd(4)));
+        if (p.bot) this.botThink(() => this.onAct(p, { a: 'pad', k: rnd(4) }), 700, 1600);
         this.sfx('ok');
         this.upd();
       } else this.armInput();

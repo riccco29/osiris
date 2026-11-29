@@ -24,12 +24,16 @@ export default class Draw extends Game {
     max: 12,
     color: '#ff6b35',
     duration: '10 min',
+    bots: true,
   };
 
   start() {
-    const turns = this.rounds(1);
+    // Les robots devinent mais ne dessinent pas : seuls les humains passent au crayon (plus de tours si peu d'humains).
+    const humans = this.players.filter((p) => !p.bot);
+    const draws = humans.length ? humans : this.players;
+    const turns = Math.max(1, Math.round((draws.length === 1 ? 3 : draws.length === 2 ? 2 : 1) * this.factor));
     this.order = [];
-    for (let k = 0; k < turns; k++) this.order.push(...shuffle(this.players));
+    for (let k = 0; k < turns; k++) this.order.push(...shuffle(draws));
     this.turn = -1;
     this.words = sample(DRAW_WORDS, this.order.length * 3);
     this.nextTurn();
@@ -71,6 +75,12 @@ export default class Draw extends Game {
     if (letters.length >= 4) this.after(DRAW * 0.45, () => this.hint());
     if (letters.length >= 7) this.after(DRAW * 0.7, () => this.hint());
     this.sfx('start');
+    this.cancelBots();
+    for (const p of this.guessers()) {
+      if (!p.bot) continue;
+      if (Math.random() < 0.55) this.botThink(() => this.onGuess(p, this.word), DRAW * 0.3, DRAW * 0.92);
+      else this.botThink(() => this.onGuess(p, pick(DRAW_WORDS)), DRAW * 0.2, DRAW * 0.8);
+    }
     this.upd();
   }
 
@@ -164,6 +174,7 @@ export default class Draw extends Game {
   reveal() {
     if (this.phase !== 'draw') return;
     this.cancel(this.timer);
+    this.cancelBots();
     this.phase = 'reveal';
     this.deadline = this.dl(REVEAL);
     this.after(REVEAL, () => this.nextTurn());

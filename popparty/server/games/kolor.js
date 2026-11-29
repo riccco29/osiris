@@ -28,11 +28,13 @@ export default class Kolor extends Game {
     name: 'Kolor',
     emoji: '🃏',
     tagline: 'Le jeu de cartes colorées où l’on se débarrasse de tout.',
-    desc: 'Pose une carte de la même couleur ou du même symbole que celle du dessus. Cartes spéciales : passe-tour, inversion, +2, joker et +4. N’oublie pas de crier KOLOR quand il te reste une seule carte… ou l’adversaire te fera piocher !',
+    desc: 'Le jeu de cartes colorées par excellence : chacun reçoit 7 cartes et le premier à se débarrasser de toutes les siennes gagne. Pose une carte de la même couleur ou du même chiffre/symbole que celle du dessus, utilise les cartes spéciales pour embêter l’autre, et crie KOLOR quand il ne te reste qu’une carte !',
     rules: [
-      'Pose une carte de la même couleur ou du même chiffre/symbole que celle du dessus de la défausse.',
-      'Cartes spéciales : ⛔ passe ton tour, 🔄 inversion, +2, 🌈 joker (tu choisis la couleur) et +4.',
-      'Quand il te reste 1 carte, appuie vite sur KOLOR ! Sinon l’adversaire peut te faire piocher 2 cartes.',
+      'But : être le premier à poser toutes ses cartes (7 au départ). À ton tour, pose une carte de la MÊME COULEUR ou du MÊME CHIFFRE/SYMBOLE que celle du dessus de la défausse.',
+      'Aucune carte jouable ? Tu piches 1 carte : si elle peut se jouer, tu peux la poser tout de suite, sinon tu passes.',
+      'Cartes spéciales : ⛔ le joueur suivant passe son tour · 🔄 le sens s’inverse (à 2 joueurs, tu rejoues) · +2 : le suivant pioche 2 cartes ET passe son tour.',
+      '🌈 Joker : à poser quand tu veux, tu choisis la nouvelle couleur. +4 : le suivant pioche 4 cartes et passe, mais tu ne peux le jouer que si tu n’as AUCUNE carte de la couleur en cours !',
+      'Il te reste 1 seule carte ? Appuie vite sur KOLOR ! Si l’adversaire te surprend avant, tu piches 2 cartes. Les points des cartes restantes vont au vainqueur (chiffre = sa valeur, spéciale = 20, joker = 50).',
     ],
     min: 2,
     max: 6,
@@ -53,13 +55,27 @@ export default class Kolor extends Game {
     this.discard = [first];
     this.color = first.c;
     this.dir = 1;
-    this.turn = rnd(this.players.length);
     this.phase = 'play';
     this.log = [];
     this.callWin = null;
     this.drawnIdx = -1;
-    this.afterTop(first);
-    this.armTurn();
+    // Effet de la première carte retournée : comme si le donneur venait de la jouer.
+    const n = this.players.length;
+    const dealer = rnd(n);
+    this.turn = dealer;
+    let steps = 1;
+    this.say(`Première carte : ${this.label(first)}`);
+    if (first.v === 'skip') { steps = 2; this.say('⛔ Le premier joueur passe son tour'); }
+    else if (first.v === 'rev') {
+      this.dir = -1;
+      if (n === 2) steps = 2;
+      this.say('🔄 Le sens est inversé');
+    } else if (first.v === '+2') {
+      this.draw(this.players[(dealer + 1) % n].id, 2);
+      steps = 2;
+      this.say('+2 : le premier joueur pioche 2 cartes et passe');
+    }
+    this.advance(steps);
     this.sfx('start');
   }
 
@@ -68,11 +84,6 @@ export default class Kolor extends Game {
   }
   get cur() {
     return this.players[this.turn];
-  }
-
-  afterTop(first) {
-    // Les effets de la première carte retournée sont ignorés pour garder un départ simple.
-    void first;
   }
 
   say(t) {
@@ -105,14 +116,16 @@ export default class Kolor extends Game {
     if (!p?.bot || this.over || this.phase === 'over') return;
     const h = this.hands[p.id];
     if (this.phase === 'drawn') return this.play(p, this.drawnIdx, this.bestColor(h));
-    const opts = h.map((c, i) => i).filter((i) => this.playable(h[i]));
+    const opts = h.map((c, i) => i).filter((i) => this.playable(h[i], h));
     if (!opts.length) return this.onAct(p, { a: 'draw' });
     opts.sort((a, b) => (h[a].c === 'w') - (h[b].c === 'w') || (/^\d$/.test(h[a].v) ? 1 : 0) - (/^\d$/.test(h[b].v) ? 1 : 0));
     const i = opts[0];
     this.play(p, i, this.bestColor(h.filter((_, k) => k !== i)));
   }
 
-  playable(card) {
+  /** Carte jouable ? Le +4 n'est permis que si l'on n'a aucune carte de la couleur en cours (règle officielle). */
+  playable(card, hand = []) {
+    if (card.v === '+4') return !hand.some((c) => c.c === this.color);
     if (card.c === 'w') return true;
     if (card.c === this.color) return true;
     return this.top.c !== 'w' && card.v === this.top.v;
@@ -142,7 +155,7 @@ export default class Kolor extends Game {
   autoPlay() {
     const p = this.cur;
     const h = this.hands[p.id];
-    const i = h.findIndex((c) => this.playable(c));
+    const i = h.findIndex((c) => this.playable(c, h));
     if (i >= 0 && this.phase === 'play') {
       const counts = {};
       for (const c of h) if (c.c !== 'w') counts[c.c] = (counts[c.c] ?? 0) + 1;
@@ -183,7 +196,7 @@ export default class Kolor extends Game {
       this.draw(p.id, 1);
       this.say(`${p.name} pioche`);
       const i = this.hands[p.id].length - 1;
-      if (this.playable(this.hands[p.id][i])) {
+      if (this.playable(this.hands[p.id][i], this.hands[p.id])) {
         this.phase = 'drawn';
         this.drawnIdx = i;
         this.armTurn();
@@ -195,7 +208,7 @@ export default class Kolor extends Game {
   play(p, i, color) {
     const h = this.hands[p.id];
     const card = h[i];
-    if (!card || !this.playable(card)) return this.toast(p, 'Cette carte ne peut pas être jouée');
+    if (!card || !this.playable(card, h)) return this.toast(p, card?.v === '+4' ? 'Le +4 est interdit tant que tu as une carte de la couleur en cours' : 'Cette carte ne peut pas être jouée');
     if (this.phase === 'drawn' && i !== this.drawnIdx) return this.toast(p, 'Joue la carte piochée ou passe');
     if (card.c === 'w' && !COLORS.includes(color)) return this.toast(p, 'Choisis une couleur');
     h.splice(i, 1);
@@ -280,7 +293,7 @@ export default class Kolor extends Game {
       turn: this.cur.id,
       mine: this.cur.id === p.id,
       hand,
-      ok: hand.map((c, i) => this.playable(c) && (this.phase !== 'drawn' || i === this.drawnIdx)),
+      ok: hand.map((c, i) => this.playable(c, hand) && (this.phase !== 'drawn' || i === this.drawnIdx)),
       drawnIdx: this.drawnIdx,
       players: this.players.map((x) => ({ id: x.id, n: this.hands[x.id].length })),
       call: this.callWin ? { id: this.callWin.id, called: this.callWin.called } : null,

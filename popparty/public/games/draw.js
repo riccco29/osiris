@@ -163,7 +163,7 @@ export default {
       if (inp) {
         const send = () => { const t = inp.value.trim(); if (t) { ctx.send({ a: 'guess', text: t }); inp.value = ''; } };
         $('#gs', root).onclick = send;
-        inp.onkeydown = (e) => e.key === 'Enter' && send();
+        inp.onkeydown = (e) => { if (e.key === 'Enter') send(); };
         if (saved) inp.focus();
       }
     },

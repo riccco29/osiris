@@ -2,12 +2,12 @@ import { COLORS, AVATARS, uid, cleanText, shuffle } from './util.js';
 import { GAMES, CATALOG, CATALOG_BY_ID } from './games/index.js';
 
 const MAX_PLAYERS = 12;
-const INTRO_MS = 9000;
+const INTRO_MS = 40000; // temps pour lire les règles (tout le monde peut appuyer sur « Prêt » pour accélérer)
 const PODIUM_MS = 45000;
 const GAINS = [10, 7, 5, 3];
 const LENGTHS = { court: 0.6, normal: 1, long: 1.5 };
 
-const BOT_NAMES = [['Robo Zip', '🤖', '#9aa5b1'], ['Robo Bip', '👾', '#7bd88f'], ['Robo Bop', '🦾', '#f4a261'], ['Robo Zap', '🛸', '#c77dff']];
+const BOT_NAMES = [['Robo Zip', '🤖', '#9aa5b1'], ['Robo Bip', '👾', '#7bd88f'], ['Robo Bop', '🦾', '#f4a261'], ['Robo Zap', '🛸', '#c77dff'], ['Robo Pix', '🦿', '#4cc9f0'], ['Robo Zed', '🧿', '#ffd166']];
 function makeBots(n) {
   return Array.from({ length: n }, (_, i) => ({ id: `bot${i + 1}`, name: BOT_NAMES[i][0], avatar: BOT_NAMES[i][1], color: BOT_NAMES[i][2], connected: true, bot: true, points: 0, ws: null }));
 }
@@ -263,6 +263,13 @@ export class Room {
       case 'intro:skip':
         if (admin && this.mode === 'intro') this.beginGame();
         return;
+      case 'intro:ready':
+        if (this.mode === 'intro' && p) {
+          this.ready ??= new Set();
+          this.ready.add(p.id);
+          this.checkReady();
+        }
+        return;
       case 'podium:replay':
         if (admin && this.mode === 'podium') {
           this.toLobby();
@@ -295,6 +302,7 @@ export class Room {
       this.mode = 'intro';
       this.gameId = meta.id;
       this.introEnds = Date.now() + INTRO_MS;
+      this.ready = new Set();
       clearTimeout(this.phase);
       this.phase = setTimeout(() => this.beginGame(), INTRO_MS);
       this.rosterDirty = true;
@@ -314,10 +322,19 @@ export class Room {
     this.mode = 'intro';
     this.gameId = meta.id;
     this.introEnds = Date.now() + INTRO_MS;
+    this.ready = new Set();
     clearTimeout(this.phase);
     this.phase = setTimeout(() => this.beginGame(), INTRO_MS);
     this.rosterDirty = true;
     this.push();
+  }
+
+  /** Tout le monde (humains connectés) a appuyé sur « Prêt » → on démarre sans attendre la fin du décompte. */
+  checkReady() {
+    if (this.mode !== 'intro') return;
+    const humans = [...this.players.values()].filter((p) => p.connected);
+    if (humans.length && humans.every((p) => this.ready?.has(p.id))) this.beginGame();
+    else this.push();
   }
 
   beginGame() {
@@ -417,7 +434,7 @@ export class Room {
           view: { selected: this.selected, length: this.length, adult: this.adult, bots: this.botCount, vip: p?.id === this.vipId, n: this.connectedCount, min: meta.min, max: meta.max },
         };
       case 'intro':
-        return { mode: 'intro', game: this.gameId, view: { deadline: this.introEnds, vip: p?.id === this.vipId } };
+        return { mode: 'intro', game: this.gameId, view: { deadline: this.introEnds, vip: p?.id === this.vipId, ready: p ? !!this.ready?.has(p.id) : false, rn: this.ready?.size ?? 0, rt: [...this.players.values()].filter((x) => x.connected).length } };
       case 'podium':
         return { mode: 'podium', game: this.podium.game, view: { ...this.podium, vip: p?.id === this.vipId } };
       case 'game': {

@@ -20,6 +20,7 @@ export default class Mole extends Game {
     max: 12,
     color: '#8d5a3b',
     duration: '3 min',
+    bots: true,
   };
 
   start() {
@@ -67,6 +68,10 @@ export default class Mole extends Game {
     const life = type === 'g' ? 1150 : type === 'b' ? 1900 : 1700 - pr * 750;
     const m = { id: MOLE_ID++, hole, type, until: Date.now() + life };
     this.moles.push(m);
+    for (const p of this.players) {
+      if (!p.bot || Math.random() > 0.6 || (m.type === 'b' && Math.random() > 0.08)) continue;
+      this.botThink(() => { if (this.moles.some((x) => x.id === m.id)) this.onAct(p, { a: 'hit', h: hole }); }, 480, Math.min(950, life - 200));
+    }
     this.after(life, () => {
       const k = this.moles.findIndex((x) => x.id === m.id);
       if (k >= 0) {

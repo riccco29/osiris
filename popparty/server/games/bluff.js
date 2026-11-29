@@ -22,6 +22,7 @@ export default class Bluff extends Game {
     max: 12,
     color: '#b388ff',
     duration: '8 min',
+    bots: true,
   };
 
   start() {
@@ -44,6 +45,10 @@ export default class Bluff extends Game {
     this.deadline = this.t0 + WRITE;
     this.timer = this.after(WRITE, () => this.toVote());
     this.sfx('whoosh');
+    this.cancelBots();
+    // les robots piochent un faux plausible dans la banque de leurres
+    const pool = shuffle(decoys);
+    this.players.filter((p) => p.bot).forEach((p, i) => this.botThink(() => this.onAct(p, { a: 'fake', text: pool[i % pool.length] }), 4000, 22000));
     this.upd();
   }
 
@@ -97,12 +102,23 @@ export default class Bluff extends Game {
     this.deadline = this.t0 + VOTE;
     this.timer = this.after(VOTE, () => this.reveal());
     this.sfx('whoosh');
+    this.cancelBots();
+    for (const p of this.players) {
+      if (!p.bot) continue;
+      this.botThink(() => {
+        const ok = this.opts.map((o, k) => ({ o, k })).filter(({ o }) => !o.owners.includes(p.id));
+        const truth = ok.find(({ o }) => o.truth);
+        const pick = truth && Math.random() < 0.42 ? truth : ok[Math.floor(Math.random() * ok.length)];
+        if (pick) this.onAct(p, { a: 'vote', k: pick.k });
+      }, 3000, 14000);
+    }
     this.upd();
   }
 
   reveal() {
     if (this.phase !== 'vote') return;
     this.cancel(this.timer);
+    this.cancelBots();
     this.opts.forEach((o) => (o.voters = []));
     for (const [id, k] of Object.entries(this.votes)) this.opts[k].voters.push(id);
     for (const o of this.opts) {

@@ -72,7 +72,7 @@ export default {
           const inp = $('#val', root);
           const send = () => { if (inp.value.trim()) { ctx.vibrate(20); ctx.send({ v: inp.value }); } };
           $('#ok', root).onclick = send;
-          inp.onkeydown = (e) => e.key === 'Enter' && send();
+          inp.onkeydown = (e) => { if (e.key === 'Enter') send(); };
           $('#sg', root).onclick = () => { inp.value = inp.value.startsWith('-') ? inp.value.slice(1) : `-${inp.value}`; inp.focus(); };
         }
         return;

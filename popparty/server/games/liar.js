@@ -31,6 +31,7 @@ export default class Liar extends Game {
     max: 8,
     color: '#e63946',
     duration: '10 min',
+    bots: true,
   };
 
   start() {
@@ -74,7 +75,31 @@ export default class Liar extends Game {
     this.t0 = Date.now();
     this.deadline = this.t0 + TURN;
     this.timer = this.after(TURN, () => this.timeout());
+    this.cancelBots();
+    const tp = this.player(this.turn);
+    if (tp?.bot && this.phase === 'bid') this.botThink(() => this.botBid(tp), 1500, 3800);
     this.upd();
+  }
+
+  /** Robot : estime combien de dés de chaque valeur existent (ses dés + probabilités) et enchérit ou crie « Menteur ! ». */
+  botBid(p) {
+    if (this.phase !== 'bid' || this.turn !== p.id) return;
+    const mine = this.dice[p.id] ?? [];
+    const others = this.total - mine.length;
+    const exp = (f) => mine.filter((d) => d === f || (f !== 1 && d === 1)).length + others * (f === 1 ? 1 / 6 : 1 / 3);
+    const bid = this.bid;
+    if (bid && bid.qty > exp(bid.face) + 0.7 + Math.random() * 1.1) return this.callLiar(p.id);
+    let best = null;
+    let bs = -Infinity;
+    for (let f = 1; f <= 6; f++) {
+      for (let q = 1; q <= this.total; q++) {
+        if (!validBid(bid, q, f, this.total)) continue;
+        const score = -Math.abs(q - Math.round(exp(f))) - (bid ? 0.35 * (q - bid.qty) : 0) + Math.random() * 1.3;
+        if (score > bs) { bs = score; best = { q, f }; }
+      }
+    }
+    if (!best) return bid ? this.callLiar(p.id) : this.placeBid(p.id, 1, 1 + rnd(6));
+    this.placeBid(p.id, best.q, best.f);
   }
 
   timeout() {
@@ -104,6 +129,7 @@ export default class Liar extends Game {
 
   callLiar(caller) {
     this.cancel(this.timer);
+    this.cancelBots();
     const { qty, face, by } = this.bid;
     let actual = 0;
     for (const id of this.aliveIds()) for (const d of this.dice[id]) if (d === face || (face !== 1 && d === 1)) actual++;

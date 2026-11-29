@@ -21,6 +21,7 @@ export default class Likely extends Game {
     max: 12,
     color: '#f77f00',
     duration: '5 min',
+    bots: true,
   };
 
   start() {
@@ -44,6 +45,18 @@ export default class Likely extends Game {
     this.deadline = this.t0 + VOTE;
     this.timer = this.after(VOTE, () => this.reveal());
     this.sfx('whoosh');
+    this.cancelBots();
+    for (const p of this.players) {
+      if (!p.bot) continue;
+      this.botThink(() => {
+        const others = this.players.filter((x) => x.id !== p.id);
+        // les robots suivent un peu la foule : ils votent plutôt pour le joueur déjà le plus voté
+        const counts = {};
+        for (const t of Object.values(this.votes)) counts[t] = (counts[t] ?? 0) + 1;
+        const fav = others.sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0) + (Math.random() - 0.5) * 1.5)[0];
+        this.onAct(p, { id: fav.id });
+      }, 2500, 11000);
+    }
     this.upd();
   }
 
@@ -60,6 +73,7 @@ export default class Likely extends Game {
   reveal() {
     if (this.phase !== 'vote') return;
     this.cancel(this.timer);
+    this.cancelBots();
     const counts = {};
     for (const t of Object.values(this.votes)) counts[t] = (counts[t] ?? 0) + 1;
     const top = Math.max(0, ...Object.values(counts));

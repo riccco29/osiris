@@ -1,6 +1,7 @@
 import { Game } from '../game.js';
 import { shuffle, sample, norm, cleanText } from '../util.js';
 import { CODE_WORDS } from '../data/code.js';
+import { CODE_CATS } from '../data/codebot.js';
 
 const CLUE_T = 90000;
 const GUESS_T = 150000;
@@ -22,6 +23,7 @@ export default class Code extends Game {
     max: 12,
     color: '#ff4d6d',
     duration: '12 min',
+    bots: true,
   };
 
   start() {
@@ -50,6 +52,55 @@ export default class Code extends Game {
     this.deadline = this.t0 + ms;
     this.timer = ms && next ? this.after(ms, next) : null;
     this.upd();
+    this.botPhase();
+  }
+
+  /** Robots : le chef donne le nom d'un thème comme indice, les équipiers devinent les mots de ce thème. */
+  botPhase() {
+    this.cancelBots();
+    if (this.phase === 'clue') {
+      const sp = this.player(this.spy[this.turn]);
+      if (sp?.bot) this.botThink(() => this.botClue(sp), 3000, 8000);
+    } else if (this.phase === 'guess') {
+      for (const p of this.ops(this.turn)) if (p.bot) this.botThink(() => this.botGuess(p), 3500, 9000);
+    }
+  }
+
+  botClue(sp) {
+    if (this.phase !== 'clue' || this.spy[this.turn] !== sp.id) return;
+    const team = this.team[sp.id];
+    const opp = team === 'red' ? 'blue' : 'red';
+    const open = this.cards.filter((c) => !c.open);
+    let best = null;
+    let bs = -Infinity;
+    for (const cat of CODE_CATS) {
+      if (open.some((c) => norm(c.w) === cat.name)) continue; // l'indice ne doit pas être un mot de la grille
+      const inCat = open.filter((c) => cat.set.has(norm(c.w)));
+      const mine = inCat.filter((c) => c.kind === team).length;
+      if (!mine) continue;
+      const bad = inCat.filter((c) => c.kind === opp).length + inCat.filter((c) => c.kind === 'neutral').length * 0.4 + (inCat.some((c) => c.kind === 'assassin') ? 3 : 0);
+      const sc = Math.min(mine, 3) * 2 - bad * 2.2 + Math.random();
+      if (sc > bs) { bs = sc; best = { name: cat.name, n: Math.min(mine, 3) }; }
+    }
+    if (!best) best = { name: 'hasard', n: 1 };
+    this.onAct(sp, { a: 'clue', word: best.name, n: best.n });
+  }
+
+  botGuess(p) {
+    if (this.phase !== 'guess' || this.turn !== this.team[p.id] || !this.clue) return;
+    const key = norm(this.clue.word);
+    const cat = CODE_CATS.find((c) => c.name === key || c.alias.includes(key));
+    const open = this.cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.open);
+    // choix déterministe : tous les robots d'une équipe désignent la même carte (il faut une majorité pour la retourner)
+    const h = (i) => (i * 2654435761 + key.length * 97 + this.clue.left * 31) % 1009;
+    let pick = null;
+    if (cat) pick = open.filter(({ c }) => cat.set.has(norm(c.w))).sort((a, b) => a.i - b.i)[0] ?? null;
+    if (!pick) {
+      const firstGuess = this.clue.left >= (this.clue.n === 0 ? 99 : this.clue.n + 1);
+      if (firstGuess && open.length) pick = [...open].sort((a, b) => h(a.i) - h(b.i))[0];
+    }
+    if (pick) this.onAct(p, { a: 'pick', i: pick.i });
+    else this.onAct(p, { a: 'end' });
   }
 
   remaining(team) {

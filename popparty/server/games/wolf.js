@@ -37,6 +37,7 @@ export default class Wolf extends Game {
     max: 12,
     color: '#8d6fd1',
     duration: '15 min',
+    bots: true,
   };
 
   start() {
@@ -60,6 +61,61 @@ export default class Wolf extends Game {
     this.deadline = this.t0 + ms;
     if (next) this.timer = this.after(ms, next);
     this.upd();
+    this.botPhase();
+  }
+
+  /** Planifie les actions des robots selon la phase (nuit : voyante / loups / sorcière, jour : débat puis vote, chasseur). */
+  botPhase() {
+    this.cancelBots();
+    const aliveBots = this.aliveList().filter((p) => p.bot);
+    const others = (p) => this.aliveList().filter((x) => x.id !== p.id);
+    this.know ??= {};
+    if (this.phase === 'night') {
+      if (this.sub === 'voyante') {
+        const p = this.withRole('voyante');
+        if (p?.bot && this.alive.has(p.id)) {
+          this.botThink(() => {
+            const cand = others(p).filter((x) => this.know[x.id] === undefined);
+            const t = pick(cand.length ? cand : others(p));
+            if (!t) return;
+            this.onAct(p, { a: 'see', id: t.id });
+            this.know[t.id] = this.role[t.id] === 'loup';
+          }, 2500, 8000);
+        }
+      } else if (this.sub === 'loups') {
+        for (const w of aliveBots.filter((x) => this.role[x.id] === 'loup')) {
+          this.botThink(() => {
+            const t = pick(this.aliveList().filter((x) => this.role[x.id] !== 'loup'));
+            if (t) this.onAct(w, { a: 'wolf', id: t.id });
+          }, 3000, 12000);
+        }
+      } else if (this.sub === 'sorciere') {
+        const p = this.withRole('sorciere');
+        if (p?.bot && this.alive.has(p.id)) {
+          this.botThink(() => {
+            if (this.potions.heal && this.n.victim && Math.random() < 0.65) return this.onAct(p, { a: 'heal' });
+            const wolf = others(p).find((x) => this.know[x.id] === true);
+            if (this.potions.poison && (wolf || Math.random() < 0.12)) return this.onAct(p, { a: 'poison', id: (wolf ?? pick(others(p))).id });
+            this.onAct(p, { a: 'pass' });
+          }, 3500, 10000);
+        }
+      }
+    } else if (this.phase === 'hunter') {
+      const h = this.player(this.hunter);
+      if (h?.bot) this.botThink(() => this.shoot((this.aliveList().find((x) => this.know[x.id] === true) ?? pick(this.aliveList())).id), 3000, 8000);
+    } else if (this.phase === 'discuss') {
+      for (const p of aliveBots) this.botThink(() => this.onAct(p, { a: 'skip' }), 20000, 42000);
+    } else if (this.phase === 'vote') {
+      for (const p of aliveBots) {
+        this.botThink(() => {
+          const o = others(p);
+          const knownWolf = this.role[p.id] === 'voyante' ? o.find((x) => this.know[x.id] === true) : null;
+          const pool = this.role[p.id] === 'loup' ? o.filter((x) => this.role[x.id] !== 'loup') : o;
+          const t = knownWolf ?? pick(pool.length ? pool : o);
+          if (t) this.onAct(p, { a: 'vote', id: t.id });
+        }, 3500, 16000);
+      }
+    }
   }
 
   wolves() {
@@ -78,9 +134,8 @@ export default class Wolf extends Game {
     this.n = { wolfVotes: {}, victim: null, healed: false, poisoned: null, seen: null, acted: false };
     this.deaths = [];
     this.sfx('moon');
-    this.setPhase('night', T.voyante, () => this.subLoups());
     this.sub = 'voyante';
-    this.upd();
+    this.setPhase('night', T.voyante, () => this.subLoups());
   }
   subLoups() {
     this.sub = 'loups';

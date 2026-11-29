@@ -211,7 +211,21 @@ export function vibrate(p) {
 export function setHTML(el, html) {
   if (el._html === html) return false;
   el._html = html;
+  // Si le joueur est en train de taper dans un champ, on le retrouve après le rendu (texte, focus, curseur conservés)
+  const a = document.activeElement;
+  let keep = null;
+  if (a && a !== document.body && el.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'range' && (a.id || a.dataset.i !== undefined)) {
+    keep = { id: a.id, i: a.dataset.i, tag: a.tagName.toLowerCase(), v: a.value, s: a.selectionStart, e: a.selectionEnd };
+  }
   el.innerHTML = html;
+  if (keep) {
+    const n = keep.id ? el.querySelector(`#${CSS.escape(keep.id)}`) : el.querySelector(`${keep.tag}[data-i="${keep.i}"]`);
+    if (n && !n.disabled) {
+      if (keep.v && n.value !== keep.v) n.value = keep.v;
+      n.focus({ preventScroll: true });
+      try { n.setSelectionRange(keep.s, keep.e); } catch { /* type sans sélection */ }
+    }
+  }
   return true;
 }
 

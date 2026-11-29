@@ -1,6 +1,7 @@
 import { Game } from '../game.js';
-import { sample, pick, norm, cleanText } from '../util.js';
+import { sample, pick, norm, cleanText, rndRange } from '../util.js';
 import { BAC_CATS, BAC_LETTERS } from '../data/bac.js';
+import { BAC_WORDS } from '../data/bacbot.js';
 
 const WRITE = 75000;
 const GRACE = 10000; // temps restant une fois qu'un joueur a terminé
@@ -23,6 +24,7 @@ export default class Bac extends Game {
     max: 12,
     color: '#80ed99',
     duration: '8 min',
+    bots: true,
   };
 
   start() {
@@ -47,7 +49,23 @@ export default class Bac extends Game {
     this.graceStarted = false;
     this.timer = this.after(WRITE, () => this.toReview());
     this.sfx('start');
+    this.cancelBots();
+    for (const p of this.players) if (p.bot) this.botWrite(p);
     this.upd();
+  }
+
+  /** Robot : remplit les catégories où il connaît un mot commençant par la lettre, puis valide. */
+  botWrite(p) {
+    const L = this.letter.toLowerCase();
+    let last = 3000;
+    this.cats.forEach((cat, i) => {
+      const words = (BAC_WORDS[cat] ?? []).filter((w) => norm(w)[0] === L);
+      if (!words.length || Math.random() > 0.78) return;
+      const at = rndRange(6000, 38000);
+      last = Math.max(last, at);
+      this.botThink(() => this.onAct(p, { a: 'ans', i, v: pick(words) }), at, at + 200);
+    });
+    this.botThink(() => this.onAct(p, { a: 'done' }), Math.min(52000, last + 2500), Math.min(52000, last + 5000));
   }
 
   onAct(p, msg) {
@@ -95,6 +113,8 @@ export default class Bac extends Game {
     this.deadline = this.t0 + REVIEW;
     this.timer = this.after(REVIEW, () => this.toResults());
     this.sfx('whoosh');
+    this.cancelBots();
+    for (const p of this.players) if (p.bot) this.botThink(() => this.onAct(p, { a: 'revdone' }), 4000, 14000);
     this.upd();
   }
 
@@ -106,6 +126,7 @@ export default class Bac extends Game {
   toResults() {
     if (this.phase !== 'review') return;
     this.cancel(this.timer);
+    this.cancelBots();
     const nVoters = this.players.length - 1;
     const table = this.cats.map((_, c) => {
       const cells = {};

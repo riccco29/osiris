@@ -22,6 +22,7 @@ export default class Estim extends Game {
     max: 12,
     color: '#ffd166',
     duration: '5 min',
+    bots: true,
   };
 
   start() {
@@ -42,7 +43,19 @@ export default class Estim extends Game {
     this.deadline = this.t0 + TIME;
     this.timer = this.after(TIME, () => this.reveal());
     this.sfx('whoosh');
+    this.cancelBots();
+    for (const p of this.players) if (p.bot) this.botThink(() => this.onAct(p, { v: this.botGuess() }), 3000, 11000);
     this.upd();
+  }
+
+  /** Estimation approximative d'un robot : proche de la vérité, avec une grosse marge d'erreur. */
+  botGuess() {
+    const { truth, scale } = this.q;
+    const g = (Math.random() + Math.random() + Math.random() - 1.5) * 2; // ~ gaussienne dans [-3, 3]
+    let v = truth + g * scale * 0.28;
+    if (Number.isInteger(truth)) v = Math.round(v);
+    else v = Math.round(v * 100) / 100;
+    return v;
   }
 
   onAct(p, msg) {
@@ -61,6 +74,7 @@ export default class Estim extends Game {
   reveal() {
     if (this.phase !== 'q') return;
     this.cancel(this.timer);
+    this.cancelBots();
     const { truth, scale } = this.q;
     const list = this.players
       .filter((p) => this.guesses[p.id] !== undefined)

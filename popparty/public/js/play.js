@@ -270,13 +270,13 @@ function renderLobby() {
     const ok = sel && (sel.bots ? n >= 1 && n <= sel.max : n >= sel.min && n <= sel.max) && (!sel.adult || v.adult);
     const f = S.filter ?? 'all';
     const FILTERS = [['all', 'Tous'], ['duo', '👫 À 2'], ['cartes', '🃏 Cartes'], ['plateau', '♟️ Plateau'], ['course', '🏁 Course'], ['strategie', '🧩 Stratégie'], ['cuisine', '🍳 Cuisine'], ['reflexion', '🧠 Réflexion'], ['drole', '😂 Drôle'], ['adulte', '🔞 18+'], ['action', '⚡ Action'], ['quiz', '❓ Quiz'], ['equipe', '👥 Équipes']];
-    const shown = S.catalog.filter((g) => f === 'all' || (f === 'duo' ? g.min <= 2 && g.max >= 2 : f === 'adulte' ? g.adult : g.tags?.includes(f)));
+    const shown = S.catalog.filter((g) => f === 'all' || (f === 'duo' ? (g.bots || g.min <= 2) && g.max >= 2 : f === 'adulte' ? g.adult : g.tags?.includes(f)));
     const list = shown
       .map((g) => {
         const off = g.bots ? n > g.max : n < g.min || n > g.max;
         return `<button class="grow-btn ${g.id === v.selected ? 'sel' : ''} ${off ? 'off' : ''}" style="--c:${g.color}" data-id="${g.id}">
           <span class="em">${g.emoji}</span><span class="grow"><b>${esc(g.name)}${g.adult ? ' 🔞' : ''}</b><small>${esc(g.tagline)}</small></span>
-          <span class="pill">${g.min === g.max ? g.min : `${g.min}-${g.max}`} 👥</span></button>`;
+          <span class="pill">${(g.bots ? 1 : g.min) === g.max ? g.max : `${g.bots ? 1 : g.min}-${g.max}`} 👥</span></button>`;
       })
       .join('') || '<div class="card tc sub">Aucun jeu dans cette catégorie</div>';
     html = `<div class="card tc" style="border-color:var(--yel)"><b>👑 Tu es le VIP</b> — choisis le jeu et lance la partie<div class="sub">${n} joueur${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''}</div></div>
@@ -323,8 +323,10 @@ function renderIntro() {
     <div class="sub">📺 Regarde la TV pour les règles</div>
     <ul style="list-style:none;display:flex;flex-direction:column;gap:.4rem;text-align:left">${(g?.rules ?? []).map((r) => `<li class="card" style="padding:.5rem .8rem;font-weight:700;font-size:.95rem">${esc(r)}</li>`).join('')}</ul>
     <div class="h2">${cdHTML(v.deadline)}</div>
-    ${isVip ? '<button class="btn" id="skip" style="--c:var(--blue)">Passer ⏭</button>' : ''}</div>`);
+    ${v.ready ? '<div class="h3" style="color:var(--grn)">✅ Prêt ! On attend les autres…</div>' : '<button class="btn block xl" id="ready" style="--c:var(--teal)">✅ Je suis prêt</button>'}
+    ${isVip ? '<button class="btn" id="skip" style="--c:var(--blue)">Lancer maintenant ⏭</button>' : ''}</div>`);
   $('#skip')?.addEventListener('click', () => link.send({ t: 'intro:skip' }));
+  $('#ready')?.addEventListener('click', () => link.send({ t: 'intro:ready' }));
 }
 
 function renderPodium() {
@@ -366,3 +368,10 @@ window.addEventListener('pointerdown', () => { sfx.unlock(); if (!wake) keepAwak
 
 startTicker();
 render();
+
+
+// Sur mobile, le clavier virtuel peut masquer le champ en cours de saisie : on le recentre à l'écran.
+document.addEventListener('focusin', (e) => {
+  const t = e.target;
+  if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+});

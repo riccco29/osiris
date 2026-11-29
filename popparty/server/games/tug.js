@@ -1,5 +1,5 @@
 import { Game } from '../game.js';
-import { shuffle } from '../util.js';
+import { shuffle, rndRange } from '../util.js';
 
 const PLAY_MS = 25000;
 const MODES = ['normal', 'alt', 'normal', 'alt', 'normal'];
@@ -20,6 +20,7 @@ export default class Tug extends Game {
     max: 12,
     color: '#ffd166',
     duration: '4 min',
+    bots: true,
   };
 
   start() {
@@ -59,6 +60,11 @@ export default class Tug extends Game {
     this.t0 = Date.now();
     this.deadline = this.t0 + PLAY_MS;
     this.loop = this.every(100, () => this.tick());
+    for (const p of this.players) {
+      if (!p.bot) continue;
+      let side = 0;
+      this.every(rndRange(150, 235), () => { side ^= 1; this.onAct(p, { a: 'tap', s: side }); });
+    }
     this.after(PLAY_MS, () => this.endRound(Math.abs(this.rope) < 0.03 ? null : this.rope < 0 ? 'red' : 'blue'));
     this.upd();
   }

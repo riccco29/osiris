@@ -6,6 +6,19 @@ const WRITE = 100000;
 const VOTE = 20000;
 const REVEAL = 7500;
 
+
+// Réponses « drôles » passe-partout pour les robots (ils ne comprennent pas vraiment la question 😅).
+const BOT_QUIPS = [
+  'Ma belle-mère en maillot de bain', 'Un hamster déguisé en pirate', 'Mon voisin qui chante sous la douche', 'Du fromage tiède',
+  'Une baguette de pain périmée', 'Un flamant rose qui fait du yoga', 'Mon chat, mais en plus intelligent', 'Une chaussette solitaire',
+  'Le Wi-Fi de la gare', 'Un mime qui a perdu sa voix', 'Trois pigeons en costard', 'Un dinosaure au chômage',
+  'Mon ex, version déluxe', 'Une raclette en plein été', 'Le fantôme du frigo', 'Un clown qui a peur des enfants',
+  'La poubelle de ma tante Josette', 'Un astronaute allergique à l’espace', 'Une licorne qui rate son permis', 'Mon reflet un lundi matin',
+  'Un croissant au fond d’un sac', 'Un perroquet qui dit toujours non', 'Mamie en trottinette électrique', 'Le dernier cornichon du bocal',
+  'Un ninja très très bruyant', 'Une tortue pressée', 'Le concierge de l’au-delà', 'Un yaourt périmé depuis 2012',
+  'Une chorale de grenouilles', 'Mon voisin et sa perceuse à 7h du matin', 'Un magicien qui a oublié son tour', 'Du papier bulle comestible',
+];
+
 export default class Quip extends Game {
   static meta = {
     id: 'quip',
@@ -22,6 +35,7 @@ export default class Quip extends Game {
     max: 12,
     color: '#ff8fab',
     duration: '8 min',
+    bots: true,
   };
 
   start() {
@@ -48,6 +62,11 @@ export default class Quip extends Game {
     this.deadline = this.t0 + WRITE;
     this.timer = this.after(WRITE, () => this.startDuels());
     this.sfx('whoosh');
+    this.cancelBots();
+    for (const p of this.players) {
+      if (!p.bot) continue;
+      for (const { k } of this.tasks(p)) this.botThink(() => this.onAct(p, { a: 'answer', k, text: shuffle(BOT_QUIPS)[0] }), 5000, 26000);
+    }
     this.upd();
   }
 
@@ -82,6 +101,7 @@ export default class Quip extends Game {
   startDuels() {
     if (this.phase !== 'write') return;
     this.cancel(this.timer);
+    this.cancelBots();
     this.order = shuffle(this.duels.map((_, k) => k));
     this.di = -1;
     this.nextDuel();
@@ -100,6 +120,8 @@ export default class Quip extends Game {
     this.deadline = this.t0 + VOTE;
     this.timer = this.after(VOTE, () => this.reveal());
     this.sfx('whoosh');
+    this.cancelBots();
+    for (const p of this.players) if (p.bot && !this.cur.authors.includes(p.id)) this.botThink(() => this.onAct(p, { a: 'vote', s: Math.random() < 0.5 ? 0 : 1 }), 3000, 12000);
     this.upd();
   }
 
@@ -122,6 +144,7 @@ export default class Quip extends Game {
   reveal() {
     if (this.phase !== 'duel') return;
     this.cancel(this.timer);
+    this.cancelBots();
     const d = this.cur;
     d.forfeit = false;
     const total = Object.keys(d.votes).length;

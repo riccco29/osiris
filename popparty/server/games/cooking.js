@@ -19,11 +19,11 @@ export default class Cooking extends Game {
     name: 'Cuisson Parfaite',
     emoji: '👨‍🍳',
     tagline: 'Retire le plat au moment idéal, ni cru ni cramé.',
-    desc: 'Chaque manche, un plat cuit sur le feu. Une cuisson est demandée (saignant, croustillant, al dente…) : regarde la couleur du plat et retire-le EXACTEMENT au bon moment ! Plus tu es proche de la cuisson parfaite, plus tu marques. Trop tard = carbonisé !',
+    desc: 'Chaque manche, un plat cuit sur le feu. Une jauge de cuisson s’affiche en direct avec une zone verte (bonne cuisson) et une zone dorée (PARFAIT) : appuie sur RETIRER quand l’aiguille est dedans ! Chaque manche, un plat cuit sur le feu. Une cuisson est demandée (saignant, croustillant, al dente…) : regarde la couleur du plat et retire-le EXACTEMENT au bon moment ! Plus tu es proche de la cuisson parfaite, plus tu marques. Trop tard = carbonisé !',
     rules: [
-      'Un plat cuit : sa couleur change petit à petit (cru → doré → brûlé).',
-      'Compare avec l’échantillon « objectif » affiché et appuie sur RETIRER quand c’est parfait.',
-      'Jusqu’à 1000 points pour une cuisson idéale (+200 si pile parfait). Un plat qui brûle ne rapporte rien.',
+      'Un plat cuit : une jauge avance en direct, avec une zone verte (bonne cuisson) et une zone dorée (parfait).',
+      'Appuie sur RETIRER quand l’aiguille est dans la zone dorée. Le téléphone vibre pour t’aider !',
+      'Jusqu’à 1200 points pour une cuisson parfaite. Même un peu à côté, tu marques. Seul un plat carbonisé ne rapporte rien.',
     ],
     min: 2,
     max: 6,
@@ -47,7 +47,7 @@ export default class Cooking extends Game {
     const d = this.menu[(this.round - 1) % this.menu.length];
     const [label, tau] = pick(d.targets);
     this.dish = { k: d.k, name: d.name, label, tau };
-    this.D = rndRange(6500, 9500);
+    this.D = rndRange(8500, 11500); // cuisson plus lente = plus de temps pour réagir
     this.stops = {};
     this.gain = {};
     this.phase = 'ready';
@@ -64,7 +64,7 @@ export default class Cooking extends Game {
     this.deadline = this.t0 + (this.D * 1.0);
     this.timer = this.after(this.D + 300, () => this.reveal());
     for (const p of this.players) if (p.bot) {
-      const tgt = this.dish.tau + (Math.random() + Math.random() - 1) * 0.11 / this.skill[p.id];
+      const tgt = this.dish.tau + (Math.random() + Math.random() - 1) * 0.14 / this.skill[p.id];
       this.after(Math.max(500, (tgt / END_P) * this.D), () => this.stop(p));
     }
     this.upd();
@@ -92,10 +92,10 @@ export default class Cooking extends Game {
     for (const p of this.players) {
       const s = this.stops[p.id];
       let pts = 0;
-      if (s !== undefined && s < 1.2) {
+      if (s !== undefined && s < this.dish.tau + 0.4) {
         const err = Math.abs(s - this.dish.tau);
-        pts = Math.max(0, Math.round(1000 - err * 4500));
-        if (err < 0.025) pts += 200;
+        pts = Math.max(60, Math.round(1000 - err * 1800)); // barème généreux : même à côté, on marque
+        if (err < 0.05) pts += 200; // zone dorée
       }
       this.gain[p.id] = pts;
       this.addScore(p, pts);

@@ -1,5 +1,5 @@
 import { Game } from '../game.js';
-import { rnd, pick, shuffle } from '../util.js';
+import { rnd, rndRange, pick, shuffle } from '../util.js';
 
 const AW = 1600;
 const AH = 900;
@@ -39,6 +39,7 @@ export default class Tank extends Game {
     max: 12,
     color: '#f77f00',
     duration: '6 min',
+    bots: true,
   };
 
   start() {
@@ -99,6 +100,45 @@ export default class Tank extends Game {
     const x = Math.max(-1, Math.min(1, Number(msg.x) || 0));
     const y = Math.max(-1, Math.min(1, Number(msg.y) || 0));
     t.in = { x, y, f: msg.f ? 1 : 0 };
+  }
+
+  clearLine(a, b) {
+    for (let i = 1; i < 14; i++) {
+      const x = a.x + ((b.x - a.x) * i) / 14;
+      const y = a.y + ((b.y - a.y) * i) / 14;
+      if (this.walls.some((w) => circleRect(x, y, BR + 3, w).hit)) return false;
+    }
+    return true;
+  }
+
+  /** Robot : fonce vers l'ennemi le plus proche, vise avec anticipation, tire quand il est aligné, esquive de temps en temps. */
+  botDrive(t, now) {
+    const foes = this.tanks.filter((o) => o.alive && o !== t);
+    if (!foes.length) { t.in = { x: 0, y: 0, f: 0 }; return; }
+    const s = (t.bs ??= { until: 0, mx: 0, my: 0, lx: t.x, ly: t.y, dodge: 0, aimErr: rndRange(-0.12, 0.12) });
+    if (this.ticks % 18 === 0) {
+      if (Math.hypot(t.x - s.lx, t.y - s.ly) < 16) { const a = rndRange(0, Math.PI * 2); s.mx = Math.cos(a); s.my = Math.sin(a); s.until = now + 650; }
+      s.lx = t.x; s.ly = t.y;
+      s.aimErr = rndRange(-0.14, 0.14);
+    }
+    if (now < s.until) { t.in = { x: s.mx, y: s.my, f: 0 }; return; }
+    const e = foes.reduce((best, o) => (Math.hypot(o.x - t.x, o.y - t.y) < Math.hypot(best.x - t.x, best.y - t.y) ? o : best), foes[0]);
+    const d = Math.hypot(e.x - t.x, e.y - t.y) || 1;
+    const lead = d / 640;
+    const ax = e.x + e.vx * lead * 0.7 - t.x;
+    const ay = e.y + e.vy * lead * 0.7 - t.y;
+    const ang = Math.atan2(ay, ax) + s.aimErr;
+    const los = this.clearLine(t, e);
+    if (now < s.dodge) { t.in = { x: -Math.sin(ang) * (s.dir ?? 1), y: Math.cos(ang) * (s.dir ?? 1), f: 0 }; return; }
+    if (los && d < 650) {
+      let diff = ang - t.a;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      t.in = { x: Math.cos(ang) * 0.3, y: Math.sin(ang) * 0.3, f: Math.abs(diff) < 0.2 ? 1 : 0 };
+      if (Math.random() < 0.012) { s.dodge = now + 450; s.dir = Math.random() < 0.5 ? -1 : 1; }
+    } else {
+      t.in = { x: Math.cos(ang), y: Math.sin(ang), f: 0 };
+    }
   }
 
   moveTank(t) {
@@ -174,6 +214,7 @@ export default class Tank extends Game {
     this.ticks++;
     for (const t of this.tanks) {
       if (!t.alive) continue;
+      if (this.isBot(t.id)) this.botDrive(t, now);
       this.moveTank(t);
       if (t.in.f) this.fire(t);
     }

@@ -24,6 +24,68 @@ function winLine(board, c, r) {
   return null;
 }
 
+
+// ---- IA du robot : minimax (profondeur 4) avec élagage alpha-bêta -------------------------
+const ORDER = [3, 2, 4, 1, 5, 0, 6];
+const legalCols = (b) => ORDER.filter((c) => b[c].length < ROWS);
+
+function evalBoard(b, me, op) {
+  let s = 0;
+  for (let r = 0; r < ROWS; r++) if (b[3][r] === me) s += 3;
+  const get = (c, r) => b[c][r] ?? null;
+  for (const [dc, dr] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) {
+      const ec = c + dc * 3;
+      const er = r + dr * 3;
+      if (ec < 0 || ec >= COLS || er < 0 || er >= ROWS) continue;
+      let m = 0;
+      let o = 0;
+      for (let k = 0; k < 4; k++) {
+        const v = get(c + dc * k, r + dr * k);
+        if (v === me) m++;
+        else if (v === op) o++;
+      }
+      if (m && o) continue;
+      if (m === 3) s += 5;
+      else if (m === 2) s += 2;
+      if (o === 3) s -= 6;
+      else if (o === 2) s -= 2;
+    }
+  }
+  return s;
+}
+
+function search(b, depth, alpha, beta, turn, me, op) {
+  const cols = legalCols(b);
+  if (!cols.length) return 0;
+  if (depth === 0) return evalBoard(b, me, op);
+  const maxing = turn === me;
+  let v = maxing ? -Infinity : Infinity;
+  for (const c of cols) {
+    b[c].push(turn);
+    const r = b[c].length - 1;
+    const sc = winLine(b, c, r) ? (maxing ? 100000 + depth : -100000 - depth) : search(b, depth - 1, alpha, beta, maxing ? op : me, me, op);
+    b[c].pop();
+    if (maxing) { v = Math.max(v, sc); alpha = Math.max(alpha, v); } else { v = Math.min(v, sc); beta = Math.min(beta, v); }
+    if (alpha >= beta) break;
+  }
+  return v;
+}
+
+/** Meilleure colonne pour `me` (légères hésitations pour rester battable). */
+function bestColumn(board, me) {
+  const op = me === 'red' ? 'yellow' : 'red';
+  const b = board.map((c) => c.slice());
+  const scored = legalCols(b).map((c) => {
+    b[c].push(me);
+    const r = b[c].length - 1;
+    const sc = winLine(b, c, r) ? 100000 : search(b, 3, -Infinity, Infinity, op, me, op);
+    b[c].pop();
+    return { c, sc: sc + Math.random() * 1.5 };
+  }).sort((x, y) => y.sc - x.sc);
+  return (Math.random() < 0.07 && scored.length > 1 && scored[0].sc < 50000 ? scored[1] : scored[0]).c;
+}
+
 export default class C4 extends Game {
   static meta = {
     id: 'c4',
@@ -40,6 +102,7 @@ export default class C4 extends Game {
     max: 12,
     color: '#e63946',
     duration: '6 min',
+    bots: true,
   };
 
   start() {
@@ -100,6 +163,9 @@ export default class C4 extends Game {
 
   armTurn() {
     this.cancel(this.timer);
+    this.cancelBots();
+    const cur = this.player(this.turnId);
+    if (cur?.bot) this.botThink(() => this.drop(cur.id, bestColumn(this.board, this.colorOf(cur.id))), 900, 1900);
     this.t0 = Date.now();
     this.deadline = this.t0 + TURN;
     this.timer = this.after(TURN, () => {

@@ -204,7 +204,7 @@ function renderLobby() {
       const lock = g.adult && !S.lobbyView?.adult;
       return `<div class="gcard ${g.id === sel.id ? 'sel' : ''} ${off ? 'off' : ''} ${lock ? 'lock' : ''}" style="--c:${g.color}" data-id="${g.id}">
         ${g.adult ? '<span class="ad">🔞</span>' : ''}<div class="em">${g.emoji}</div><div class="nm">${esc(g.name)}</div>
-        <div class="pl">${g.bots ? '🤖 ' : ''}${g.min === g.max ? g.min : `${g.min}–${g.max}`} 👥</div></div>`;
+        <div class="pl">${g.bots ? '🤖 ' : ''}${(g.bots ? 1 : g.min) === g.max ? g.max : `${g.bots ? 1 : g.min}–${g.max}`} 👥</div></div>`;
     })
     .join('');
   const vipP = S.pmap[S.vip];
@@ -230,7 +230,7 @@ function renderLobby() {
             <div class="row gap2"><span style="font-size:3.4rem">${sel.emoji}</span>
               <div class="grow"><div class="h2">${esc(sel.name)}</div><div class="sub" style="font-size:1.15rem">${esc(sel.tagline)}</div></div>
               <div class="col" style="align-items:flex-end;gap:.3rem">
-                <span class="pill">👥 ${sel.min === sel.max ? sel.min : `${sel.min} à ${sel.max}`} joueurs</span>${sel.adult ? `<span class="pill">🔞 ${S.lobbyView?.adult ? 'mode 18+ activé' : 'active le mode 18+'}</span>` : ''}
+                <span class="pill">👥 ${(sel.bots ? 1 : sel.min) === sel.max ? sel.max : `${sel.bots ? 1 : sel.min} à ${sel.max}`} joueurs${sel.bots ? ' (les robots 🤖 complètent)' : ''}</span>${sel.adult ? `<span class="pill">🔞 ${S.lobbyView?.adult ? 'mode 18+ activé' : 'active le mode 18+'}</span>` : ''}
                 <span class="pill">⏱ ${esc(sel.duration)}</span></div></div>
             <div style="margin-top:.6rem;font-size:1.1rem;font-weight:700;opacity:.9">${esc(sel.desc)}</div>
           </div>
@@ -272,6 +272,7 @@ function renderIntro(v) {
     <div class="h3 sub">${esc(g.tagline)}</div>
     <ul>${g.rules.map((r) => `<li style="--c:${g.color}">${esc(r)}</li>`).join('')}</ul>
     <div class="h2">Début dans ${cdHTML(v.deadline)}</div>
+    <div class="h3 sub">✅ Prêts : ${v.rn ?? 0} / ${v.rt ?? 0} — appuie sur « Je suis prêt » sur ton téléphone pour commencer</div>
   </div>`;
   setHTML(stage, html);
 }

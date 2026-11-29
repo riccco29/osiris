@@ -24,6 +24,7 @@ export default class Tron extends Game {
     max: 12,
     color: '#2ec4b6',
     duration: '5 min',
+    bots: true,
   };
 
   start() {
@@ -84,6 +85,32 @@ export default class Tron extends Game {
     if (s.q.length < 2) s.q.push(d);
   }
 
+  /** Robot : regarde devant lui, tourne vers le côté le plus dégagé quand un mur approche. */
+  botSteer(s) {
+    const free = (x, y) => x >= 0 && y >= 0 && x < W && y < H && this.grid[y * W + x] === 0;
+    const look = (dir) => {
+      let n = 0;
+      let x = s.x;
+      let y = s.y;
+      while (n < 16) {
+        x += DX[dir];
+        y += DY[dir];
+        if (!free(x, y)) break;
+        n++;
+      }
+      return n;
+    };
+    const f = look(s.dir);
+    const l = look((s.dir + 3) % 4);
+    const r = look((s.dir + 1) % 4);
+    let turn = 0;
+    if (f <= 2 && Math.random() > 0.06) turn = l === r ? (Math.random() < 0.5 ? -1 : 1) : l > r ? -1 : 1;
+    else if (f > 5 && Math.random() < 0.035) turn = Math.random() < 0.5 ? -1 : 1; // petit zigzag pour piéger
+    if (turn === -1 && l === 0) turn = 0;
+    if (turn === 1 && r === 0) turn = 0;
+    if (turn) s.q.push(turn);
+  }
+
   spawnPickup() {
     if (this.pickups.length >= 3) return;
     for (let k = 0; k < 20; k++) {
@@ -104,6 +131,7 @@ export default class Tron extends Game {
     let pkChanged = false;
     if (this.ticks % 130 === 0 && this.spawnPickup()) pkChanged = true;
 
+    for (const s of this.st) if (s.alive && s.q.length === 0 && s.cd <= 2 && this.isBot(s.id)) this.botSteer(s);
     const moves = [];
     for (const s of this.st) {
       if (!s.alive) continue;
