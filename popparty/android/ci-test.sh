@@ -5,6 +5,7 @@ set -uxo pipefail
 APK="${1:-PopPartyTV-emulator.apk}"
 OUT="${2:-ci-out}"
 mkdir -p "$OUT"
+FILTER='PopParty|fr\.popparty|FATAL EXCEPTION|UnsatisfiedLink|Fatal signal|SIGSEGV|SIGABRT|libnode|libc\+\+|backtrace|#0[0-9] pc|Process .* has died|ActivityManager.*popparty|ANR in'
 
 adb install -r "$APK"
 adb logcat -c
@@ -12,15 +13,21 @@ adb shell am start -n fr.popparty.tv/.MainActivity
 adb forward tcp:3000 tcp:3000
 
 ok=0
-for i in $(seq 1 90); do
+for i in $(seq 1 60); do
   if curl -fsS -m 3 http://127.0.0.1:3000/api/info > "$OUT/info.json"; then ok=1; break; fi
+  if [ "$i" = 8 ] || [ "$i" = 20 ]; then
+    echo "--- diagnostic à l'essai $i ---"
+    adb shell "ps -A | grep -i popparty"
+    adb logcat -d | grep -E "$FILTER" | grep -v AppsFilter | tail -40
+  fi
   sleep 2
 done
 adb logcat -d > "$OUT/logcat.txt"
+adb exec-out screencap -p > "$OUT/screen-1.png" || true
 if [ "$ok" != 1 ]; then
   echo "❌ le serveur embarqué ne répond pas"
-  grep -i "PopParty\|node\|FATAL\|AndroidRuntime" "$OUT/logcat.txt" | tail -60
-  adb exec-out screencap -p > "$OUT/screen-erreur.png" || true
+  adb shell "ps -A | grep -i popparty"
+  grep -E "$FILTER" "$OUT/logcat.txt" | grep -v AppsFilter | tail -120
   exit 1
 fi
 echo "✅ serveur joignable : $(cat "$OUT/info.json")"
