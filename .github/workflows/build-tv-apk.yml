@@ -1,13 +1,17 @@
-name: Pop Party TV (APK)
+name: Pop Party TV (APK autonome)
 
-# Compile l'application Android TV (dossier popparty/android) et la publie dans « Releases ».
-# Lancement manuel : onglet Actions > « Pop Party TV (APK) » > Run workflow.
+# Compile l'application Android TV dans laquelle TOURNE le jeu (Node.js embarqué + serveur + pages) :
+# la télé sert de serveur, les téléphones se connectent dessus. Puis teste l'APK sur un émulateur Android
+# et le publie dans « Releases ».
+# Lancement manuel : onglet Actions > « Pop Party TV (APK autonome) » > Run workflow.
 on:
   workflow_dispatch:
   push:
     paths:
       - 'popparty/android/**'
-      - '!popparty/android/*.apk'
+      - 'popparty/server/**'
+      - 'popparty/public/**'
+      - 'popparty/package*.json'
       - '.github/workflows/build-tv-apk.yml'
 
 permissions:
@@ -16,40 +20,80 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      # Le SDK Android est déjà installé sur les machines GitHub : on accepte seulement les licences.
       - name: Accepter les licences Android
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Préparer Node.js pour Android et le jeu
+        run: bash popparty/android/build-assets.sh
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Compiler l'application
+      - name: APK pour les télés (arm64 + arm 32 bits)
         working-directory: popparty/android
-        run: gradle --no-daemon assembleDebug
+        run: |
+          gradle --no-daemon assembleDebug -Pabis=arm64-v8a,armeabi-v7a
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PopPartyTV.apk"
+          ls -la "$GITHUB_WORKSPACE/PopPartyTV.apk"
 
-      - name: Nommer le fichier
-        run: cp popparty/android/app/build/outputs/apk/debug/app-debug.apk PopPartyTV.apk
+      - name: APK pour l'émulateur de test (x86_64)
+        working-directory: popparty/android
+        run: |
+          gradle --no-daemon assembleDebug -Pabis=x86_64
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PopPartyTV-emulator.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: PopPartyTV-apk
           path: PopPartyTV.apk
 
+      - name: Installer les dépendances du test
+        working-directory: popparty
+        run: npm ci --no-audit --no-fund
+
+      - name: Activer KVM (émulateur rapide)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Tester l'application sur un émulateur Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash popparty/android/ci-test.sh PopPartyTV-emulator.apk ci-out
+
+      - name: Garder les captures et journaux du test
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-emulateur
+          path: ci-out
+          if-no-files-found: ignore
+
       - name: Publier dans Releases (lien de téléchargement fixe)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: tv-apk
-          name: Pop Party TV (APK pour Android TV)
+          name: Pop Party TV (APK autonome pour Android TV)
           body: |
-            Application Android TV de Pop Party : affiche l'écran de jeu sur la télé, sans caster.
+            Application Android TV de Pop Party : **la télé fait tourner le jeu** (serveur intégré), les téléphones se connectent dessus.
             Télécharge **PopPartyTV.apk** puis installe-le sur la télé (voir popparty/android/README.md).
           files: PopPartyTV.apk

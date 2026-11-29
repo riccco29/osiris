@@ -1,4 +1,5 @@
 import os from 'node:os';
+import { readFileSync } from 'node:fs';
 
 export const rnd = (n) => Math.floor(Math.random() * n);
 export const rndRange = (a, b) => a + Math.random() * (b - a);
@@ -33,9 +34,17 @@ export function uid(len = 10) {
   return s;
 }
 
+// Table d'accents : Node pour Android est compilé sans ICU, où normalize('NFD') ne décompose rien.
+const FOLD = { à: 'a', â: 'a', ä: 'a', á: 'a', ã: 'a', å: 'a', ç: 'c', é: 'e', è: 'e', ê: 'e', ë: 'e', î: 'i', ï: 'i', í: 'i', ì: 'i', ô: 'o', ö: 'o', ó: 'o', ò: 'o', õ: 'o', ù: 'u', û: 'u', ü: 'u', ú: 'u', ÿ: 'y', ý: 'y', ñ: 'n', œ: 'oe', æ: 'ae' };
+const FOLD_RE = /[àâäáãåçéèêëîïíìôöóòõùûüúÿýñœæ]/gi;
+const fold = (s) => s.replace(FOLD_RE, (c) => {
+  const r = FOLD[c.toLowerCase()];
+  return c === c.toLowerCase() ? r : r.toUpperCase();
+});
+
 /** Minuscules, sans accents ni ponctuation : pour comparer des réponses saisies. */
 export function norm(s) {
-  return String(s ?? '')
+  return fold(String(s ?? ''))
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
@@ -72,10 +81,24 @@ export function cleanText(s, max = 80) {
 /** Adresses IPv4 locales (réseau Wi-Fi / Ethernet), pour construire l'URL des manettes. */
 export function lanAddresses() {
   const out = [];
-  for (const list of Object.values(os.networkInterfaces())) {
-    for (const i of list ?? []) {
-      if (i.family === 'IPv4' && !i.internal) out.push(i.address);
+  // Version Android TV : l'application écrit l'adresse IP de la télé dans un fichier (relu à chaque appel,
+  // car Android interdit à Node de lister les interfaces réseau et l'adresse peut changer).
+  if (process.env.PUBLIC_HOST_FILE) {
+    try {
+      const ip = readFileSync(process.env.PUBLIC_HOST_FILE, 'utf8').trim();
+      if (ip) return [ip];
+    } catch {
+      /* fichier pas encore écrit */
     }
+  }
+  try {
+    for (const list of Object.values(os.networkInterfaces())) {
+      for (const i of list ?? []) {
+        if (i.family === 'IPv4' && !i.internal) out.push(i.address);
+      }
+    }
+  } catch {
+    /* interfaces réseau inaccessibles (ex. Android) */
   }
   // Les réseaux domestiques (192.168.x, 10.x) en premier.
   out.sort((a, b) => Number(b.startsWith('192.168.')) - Number(a.startsWith('192.168.')));

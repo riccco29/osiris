@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+// Architectures à embarquer : la plupart des télés Android sont en arm64-v8a ou armeabi-v7a (32 bits).
+// -Pabis=x86_64 sert au test automatique sur émulateur.
+def abiList = (project.findProperty('abis') ?: 'arm64-v8a,armeabi-v7a').split(',').collect { it.trim() }
+// Dossier « libnode » (en-têtes + libnode.so de nodejs-mobile) préparé par build-assets.sh.
+def nodeDir = file("${rootProject.projectDir}/libnode").absolutePath
+
 android {
     namespace 'fr.popparty.tv'
     compileSdk 34
@@ -10,8 +16,38 @@ android {
         applicationId 'fr.popparty.tv'
         minSdk 21
         targetSdk 33
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '2.0'
+
+        ndk {
+            abiFilters.addAll(abiList)
+        }
+        externalNativeBuild {
+            cmake {
+                arguments "-DNODE_DIR=${nodeDir}", '-DANDROID_STL=c++_shared'
+                cppFlags '-std=c++17'
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'src/main/cpp/CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+
+    sourceSets {
+        main {
+            // libnode.so (Node.js pour Android) : bin/<abi>/libnode.so
+            jniLibs.srcDirs = ["${nodeDir}/bin"]
+        }
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 
     buildTypes {

@@ -1,0 +1,7 @@
+libnode/
+app/build/
+build/
+.gradle/
+app/src/main/assets/popparty.zip
+local.properties
+.cxx/

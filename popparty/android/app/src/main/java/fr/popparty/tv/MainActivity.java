@@ -1,65 +1,67 @@
 package fr.popparty.tv;
 
 import android.app.Activity;
-import android.content.SharedPreferences;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.KeyEvent;
+import android.os.Process;
+import android.system.Os;
+import android.util.Log;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-import org.json.JSONArray;
-
-import java.io.BufferedInputStream;
-import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.Inet4Address;
 import java.net.InetAddress;
-import java.net.InetSocketAddress;
 import java.net.HttpURLConnection;
 import java.net.NetworkInterface;
-import java.net.Socket;
 import java.net.URL;
-import java.net.URLEncoder;
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Enumeration;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
- * Pop Party TV : l'écran de jeu à installer sur la télé.
+ * Pop Party TV — la télé EST le serveur de jeu.
  *
- * Le serveur du jeu tourne sur ton ordinateur (start.bat / start.command). Cette appli retrouve
- * automatiquement l'ordinateur sur le réseau Wi-Fi et affiche la page « TV » en plein écran :
- * plus besoin de caster. Les téléphones, eux, scannent toujours le QR code affiché à l'écran.
+ * L'application embarque Node.js et tout le jeu : au démarrage elle décompresse le jeu, lance le serveur
+ * (port 3000) dans le processus, puis affiche l'écran TV en plein écran. Les téléphones se connectent
+ * à la télé en scannant le QR code (même Wi-Fi). Aucun ordinateur n'est nécessaire.
  */
 public class MainActivity extends Activity {
+    private static final String TAG = "PopParty";
     private static final int PORT = 3000;
+    private static boolean nodeStarted = false;
 
     private WebView web;
-    private SharedPreferences prefs;
-    private boolean onLauncher = true;
+    private File hostFile;
+    private String lastIp = "";
+    private volatile boolean serverReady = false;
+    private volatile boolean alive = true;
     private long lastBack = 0;
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private volatile int scanId = 0;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        prefs = getSharedPreferences("popparty", MODE_PRIVATE);
+        hostFile = new File(getFilesDir(), "host.txt");
 
         web = new WebView(this);
         web.setBackgroundColor(0xFF0B0B1A);
@@ -67,22 +69,26 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setMediaPlaybackRequiresUserGesture(false); // la musique et les sons du jeu démarrent sans clic
-        web.addJavascriptInterface(new Bridge(), "Native");
+        s.setMediaPlaybackRequiresUserGesture(false); // sons et musiques sans clic
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
             @SuppressWarnings("deprecation")
             public void onReceivedError(WebView v, int code, String desc, String failingUrl) {
-                if (!onLauncher && failingUrl != null && failingUrl.contains("/tv")) {
-                    showLauncher("Connexion perdue avec l'ordinateur (" + desc + ")");
+                if (serverReady && failingUrl != null && failingUrl.contains("/tv")) {
+                    splash("Le serveur ne répond plus", "Redémarre l'application (" + desc + ")");
                 }
             }
         });
 
-        String saved = prefs.getString("url", "");
-        if (saved.isEmpty()) showLauncher(null);
-        else tryConnect(saved);
+        splash("Démarrage du jeu…", "Préparation du serveur sur la télé");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                boot();
+            }
+        }, "popparty-boot").start();
+        ui.postDelayed(hostUpdater, 4000);
     }
 
     @Override
@@ -99,6 +105,14 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onDestroy() {
+        alive = false;
+        super.onDestroy();
+        // Node ne peut pas être redémarré dans le même processus : on termine proprement le processus.
+        if (isFinishing()) Process.killProcess(Process.myPid());
+    }
+
+    @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) hideSystemUi();
@@ -112,115 +126,182 @@ public class MainActivity extends Activity {
                         | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
 
+    /** Retour : quitte la partie en cours (comme la touche Échap) ; deux fois de suite : ferme l'application. */
     @Override
     public void onBackPressed() {
-        if (onLauncher) {
-            super.onBackPressed();
-            return;
-        }
         long now = System.currentTimeMillis();
-        if (now - lastBack < 2000) {
-            showLauncher(null);
-        } else {
+        if (serverReady && now - lastBack > 1500) {
             lastBack = now;
-            Toast.makeText(this, "Appuie encore sur Retour pour changer d'ordinateur", Toast.LENGTH_SHORT).show();
+            web.evaluateJavascript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))", null);
+            Toast.makeText(this, "Appuie encore sur Retour pour quitter l'application", Toast.LENGTH_SHORT).show();
+        } else {
+            finish();
         }
     }
 
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_MENU && !onLauncher) {
-            showLauncher(null);
-            return true;
-        }
-        return super.onKeyDown(keyCode, event);
-    }
+    // ----------------------------------------------------------------- démarrage
 
-    // ------------------------------------------------------------------ navigation
-
-    private void showLauncher(String message) {
-        onLauncher = true;
-        String q = "";
+    private void boot() {
         try {
-            if (message != null) q = "?msg=" + URLEncoder.encode(message, "UTF-8");
-        } catch (Exception ignored) {
-            // encodage UTF-8 toujours disponible
+            File root = prepareGameFiles();
+            writeHost();
+            startNode(root);
+            waitForServer();
+            if (!alive) return;
+            serverReady = true;
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    web.loadUrl("http://127.0.0.1:" + PORT + "/tv");
+                }
+            });
+        } catch (Throwable t) {
+            Log.e(TAG, "démarrage impossible", t);
+            final String msg = String.valueOf(t);
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    splash("Impossible de démarrer le jeu", msg);
+                }
+            });
         }
-        web.loadUrl("file:///android_asset/launcher.html" + q);
     }
 
-    private void openTv(String base) {
-        prefs.edit().putString("url", base).apply();
-        onLauncher = false;
-        web.loadUrl(base + "/tv");
+    /** Décompresse le jeu (assets/popparty.zip) dans le dossier privé de l'application, une fois par version installée. */
+    private File prepareGameFiles() throws Exception {
+        long stamp = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+        File dir = new File(getFilesDir(), "popparty-" + stamp);
+        if (new File(dir, "server/index.js").exists()) return dir;
+        File[] old = getFilesDir().listFiles();
+        if (old != null) {
+            for (File f : old) {
+                if (f.isDirectory() && f.getName().startsWith("popparty-")) deleteRecursively(f);
+            }
+        }
+        InputStream raw = getAssets().open("popparty.zip");
+        ZipInputStream zin = new ZipInputStream(raw);
+        String base = dir.getCanonicalPath() + File.separator;
+        ZipEntry e;
+        byte[] buf = new byte[16384];
+        while ((e = zin.getNextEntry()) != null) {
+            File out = new File(dir, e.getName());
+            if (!out.getCanonicalPath().startsWith(base)) continue; // protection contre les chemins piégés
+            if (e.isDirectory()) {
+                out.mkdirs();
+                continue;
+            }
+            out.getParentFile().mkdirs();
+            OutputStream os = new FileOutputStream(out);
+            int n;
+            while ((n = zin.read(buf)) > 0) os.write(buf, 0, n);
+            os.close();
+        }
+        zin.close();
+        return dir;
     }
 
-    /** Vérifie que le serveur répond, puis ouvre l'écran TV ; sinon retour à l'écran de connexion. */
-    private void tryConnect(final String addr) {
-        final String base = normalize(addr);
-        if (base == null) {
-            showLauncher("Adresse invalide");
-            return;
+    private static void deleteRecursively(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) {
+            for (File k : kids) deleteRecursively(k);
         }
-        new Thread(new Runnable() {
+        f.delete();
+    }
+
+    private synchronized void startNode(File root) throws Exception {
+        if (nodeStarted) return;
+        nodeStarted = true;
+        Os.setenv("PORT", String.valueOf(PORT), true);
+        Os.setenv("PUBLIC_HOST_FILE", hostFile.getAbsolutePath(), true);
+        Os.setenv("HOME", getFilesDir().getAbsolutePath(), true);
+        Os.setenv("TMPDIR", getCacheDir().getAbsolutePath(), true);
+        Os.setenv("NODE_ENV", "production", true);
+        final String[] args = {"node", new File(root, "server/index.js").getAbsolutePath()};
+        Thread t = new Thread(null, new Runnable() {
             @Override
             public void run() {
-                final boolean ok = probe(base);
-                ui.post(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (ok) openTv(base);
-                        else showLauncher("Serveur introuvable à l'adresse " + base.replace("http://", "") + " — vérifie que start.bat tourne sur l'ordinateur");
-                    }
-                });
+                int code = NodeRunner.startNode(args);
+                Log.e(TAG, "Node.js s'est arrêté (code " + code + ")");
             }
-        }).start();
+        }, "node", 8L * 1024 * 1024);
+        t.start();
     }
 
-    static String normalize(String in) {
-        if (in == null) return null;
-        String s = in.trim();
-        if (s.isEmpty()) return null;
-        String scheme = "http://";
-        if (s.startsWith("https://")) {
-            scheme = "https://";
-            s = s.substring(8);
-        } else if (s.startsWith("http://")) {
-            s = s.substring(7);
+    private void waitForServer() throws Exception {
+        long end = System.currentTimeMillis() + 60000;
+        while (alive && System.currentTimeMillis() < end) {
+            HttpURLConnection c = null;
+            try {
+                c = (HttpURLConnection) new URL("http://127.0.0.1:" + PORT + "/api/info").openConnection();
+                c.setConnectTimeout(800);
+                c.setReadTimeout(800);
+                if (c.getResponseCode() == 200) return;
+            } catch (Exception ignored) {
+                // pas encore prêt
+            } finally {
+                if (c != null) c.disconnect();
+            }
+            Thread.sleep(400);
         }
-        int slash = s.indexOf('/');
-        if (slash >= 0) s = s.substring(0, slash);
-        if (s.isEmpty()) return null;
-        if (!s.contains(":")) s = s + ":" + PORT;
-        return scheme + s;
+        if (alive) throw new Exception("le serveur n'a pas démarré (voir adb logcat -s PopPartyNode)");
     }
 
-    /** Le serveur Pop Party répond sur /api/info. */
-    static boolean probe(String base) {
-        HttpURLConnection c = null;
+    // ------------------------------------------------------------ adresse réseau
+
+    /** Met à jour l'adresse IP de la télé (affichée dans le QR code) quand le réseau change. */
+    private final Runnable hostUpdater = new Runnable() {
+        @Override
+        public void run() {
+            if (!alive) return;
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    writeHost();
+                }
+            }).start();
+            ui.postDelayed(this, 5000);
+        }
+    };
+
+    private synchronized void writeHost() {
+        String ip = lanIp();
+        if (ip == null) ip = "";
+        if (ip.equals(lastIp) && hostFile.exists()) return;
+        lastIp = ip;
         try {
-            c = (HttpURLConnection) new URL(base + "/api/info").openConnection();
-            c.setConnectTimeout(1500);
-            c.setReadTimeout(1500);
-            if (c.getResponseCode() != 200) return false;
-            InputStream in = new BufferedInputStream(c.getInputStream());
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[1024];
-            int n;
-            while ((n = in.read(buf)) > 0 && out.size() < 8192) out.write(buf, 0, n);
-            String body = out.toString("UTF-8");
-            return body.contains("lan") || body.contains("rooms") || body.contains("port");
+            FileOutputStream out = new FileOutputStream(hostFile);
+            out.write(ip.getBytes("UTF-8"));
+            out.close();
         } catch (Exception e) {
-            return false;
-        } finally {
-            if (c != null) c.disconnect();
+            Log.w(TAG, "écriture de l'adresse impossible", e);
         }
     }
 
-    // ------------------------------------------------------------ détection réseau
-
-    private static List<String> localPrefixes() {
-        List<String> out = new ArrayList<String>();
+    private String lanIp() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm != null && Build.VERSION.SDK_INT >= 23) {
+                Network n = cm.getActiveNetwork();
+                LinkProperties lp = n == null ? null : cm.getLinkProperties(n);
+                if (lp != null) {
+                    for (LinkAddress la : lp.getLinkAddresses()) {
+                        InetAddress a = la.getAddress();
+                        if (a instanceof Inet4Address && !a.isLoopbackAddress()) return a.getHostAddress();
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // on essaie les autres méthodes
+        }
+        try {
+            WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            if (wm != null && wm.getConnectionInfo() != null) {
+                int ip = wm.getConnectionInfo().getIpAddress();
+                if (ip != 0) return (ip & 0xff) + "." + ((ip >> 8) & 0xff) + "." + ((ip >> 16) & 0xff) + "." + ((ip >> 24) & 0xff);
+            }
+        } catch (Exception ignored) {
+            // idem
+        }
         try {
             Enumeration<NetworkInterface> nics = NetworkInterface.getNetworkInterfaces();
             while (nics != null && nics.hasMoreElements()) {
@@ -229,112 +310,27 @@ public class MainActivity extends Activity {
                 Enumeration<InetAddress> addrs = nic.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress a = addrs.nextElement();
-                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) {
-                        String ip = a.getHostAddress();
-                        String p = ip.substring(0, ip.lastIndexOf('.') + 1);
-                        if (!out.contains(p)) out.add(p);
-                    }
+                    if (a instanceof Inet4Address && a.isSiteLocalAddress()) return a.getHostAddress();
                 }
             }
         } catch (Exception ignored) {
             // pas de réseau
         }
-        return out;
+        return null;
     }
 
-    private static boolean portOpen(String ip) {
-        Socket s = new Socket();
-        try {
-            s.connect(new InetSocketAddress(ip, PORT), 350);
-            return true;
-        } catch (Exception e) {
-            return false;
-        } finally {
-            try {
-                s.close();
-            } catch (Exception ignored) {
-                // déjà fermé
-            }
-        }
+    // --------------------------------------------------------------------- écran d'attente
+
+    private void splash(String title, String detail) {
+        String html = "<html><body style=\"margin:0;height:100vh;background:radial-gradient(circle at 30% 10%,#2a1b6b,#0b0b1a 70%);"
+                + "color:#fff;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center\">"
+                + "<div style=\"font-size:6vw;font-weight:900;color:#ffd166\">🎉 POP PARTY</div>"
+                + "<div style=\"font-size:3vw;margin-top:2vw\">" + escape(title) + "</div>"
+                + "<div style=\"font-size:1.8vw;opacity:.7;margin-top:1vw;max-width:80vw\">" + escape(detail) + "</div></body></html>";
+        web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null);
     }
 
-    /** Parcourt le réseau local (192.168.x.1–254, port 3000) à la recherche du serveur Pop Party. */
-    private void startScan() {
-        final int id = ++scanId;
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                final List<String> found = Collections.synchronizedList(new ArrayList<String>());
-                ExecutorService ex = Executors.newFixedThreadPool(64);
-                for (String prefix : localPrefixes()) {
-                    for (int i = 1; i < 255; i++) {
-                        final String ip = prefix + i;
-                        ex.submit(new Runnable() {
-                            @Override
-                            public void run() {
-                                if (id != scanId) return;
-                                if (portOpen(ip)) {
-                                    String base = "http://" + ip + ":" + PORT;
-                                    if (probe(base)) {
-                                        found.add(base);
-                                        push(found, false);
-                                    }
-                                }
-                            }
-                        });
-                    }
-                }
-                ex.shutdown();
-                try {
-                    ex.awaitTermination(45, TimeUnit.SECONDS);
-                } catch (InterruptedException ignored) {
-                    // arrêt demandé
-                }
-                push(found, true);
-            }
-        }).start();
-    }
-
-    private void push(List<String> found, boolean done) {
-        final String js = "window.onServers && window.onServers(" + new JSONArray(new ArrayList<String>(found)).toString() + "," + done + ")";
-        ui.post(new Runnable() {
-            @Override
-            public void run() {
-                web.evaluateJavascript(js, null);
-            }
-        });
-    }
-
-    /** Fonctions appelables depuis l'écran de connexion (launcher.html). */
-    private class Bridge {
-        @JavascriptInterface
-        public String saved() {
-            return prefs.getString("url", "");
-        }
-
-        @JavascriptInterface
-        public void scan() {
-            startScan();
-        }
-
-        @JavascriptInterface
-        public void connect(final String addr) {
-            ui.post(new Runnable() {
-                @Override
-                public void run() {
-                    tryConnect(addr);
-                }
-            });
-        }
-
-        @JavascriptInterface
-        public void quit() {
-            ui.post(new Runnable() {
-                @Override
-                public void run() {
-                    finish();
-                }
-            });
-        }
+    private static String escape(String s) {
+        return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }
