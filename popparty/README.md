@@ -39,7 +39,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **Chromecast / Google TV** : Chrome › menu ⋮ › *Enregistrer, partager et caster* › *Caster…* (onglet).
 - **AirPlay** (Apple TV) : Mac › Centre de contrôle › *Recopie de l'écran*.
 - **Windows sans fil (Miracast)** : touches `Windows + K`.
-- **📺 Application Android TV (APK)** : installe `PopPartyTV.apk` directement sur la télé (Android TV, Google TV, box Android) : elle retrouve l'ordinateur toute seule et affiche le jeu en plein écran, sans caster. Voir [`android/README.md`](android/README.md).
+- **📺 Application Android TV (APK, sans ordinateur)** : installe `PopPartyTV.apk` sur la télé (Android TV, Google TV, box Android). Le jeu entier tourne dans la télé (serveur Node.js embarqué) : elle affiche l'écran de jeu et les téléphones scannent son QR code pour se connecter. Voir [`android/README.md`](android/README.md).
 
 ## Réglages en jeu
 

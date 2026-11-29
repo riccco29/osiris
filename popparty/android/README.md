@@ -1,22 +1,22 @@
-# 📺 Pop Party TV — l'application Android TV
+# 📺 Pop Party TV — le jeu complet dans la télé (sans ordinateur)
 
-Cette appli (un fichier **PopPartyTV.apk**) s'installe directement sur une télé Android / Google TV, une box Android
-(Xiaomi Mi Box, Nvidia Shield, Fire TV…) ou une tablette. Elle affiche l'écran de jeu **en plein écran, sans caster**.
+**PopPartyTV.apk** s'installe sur une télé Android / Google TV, une box Android (Xiaomi Mi Box, Nvidia Shield,
+Fire TV…) ou une tablette. L'appli **contient tout le jeu** : un serveur Node.js est embarqué dedans.
 
-> Le « cerveau » du jeu (le serveur) reste sur ton ordinateur : lance `start.bat` (Windows) ou `start.command` (Mac).
-> L'appli retrouve automatiquement l'ordinateur sur le réseau Wi-Fi. Les téléphones scannent toujours le QR code.
+- **La télé est le serveur** : plus besoin d'ordinateur, ni de `start.bat`.
+- La télé affiche le jeu en plein écran, avec le QR code et le code du salon.
+- Les téléphones (Android et iPhone) **scannent le QR code** et se connectent directement à la télé,
+  sur le même Wi-Fi. Aucun compte, aucune appli à installer sur les téléphones.
 
 ## 1. Obtenir l'APK
 
-Le fichier **`PopPartyTV.apk`** est déjà fourni dans ce dossier (et dans le zip du jeu). Il est fabriqué automatiquement par GitHub (aucun outil à installer) et publié ici :
+Le fichier est fabriqué automatiquement par GitHub (rien à installer sur ton ordinateur) et publié ici :
 
 `https://github.com/riccco29/osiris/releases/download/tv-apk/PopPartyTV.apk`
 
-Pour le régénérer après une modification :
-
-1. Sur GitHub : onglet **Actions** › **Pop Party TV (APK)** › **Run workflow** (≈ 5 minutes).
-2. Récupère **PopPartyTV.apk** dans **Releases** › *Pop Party TV (APK pour Android TV)*
-   (lien fixe : `https://github.com/riccco29/osiris/releases/download/tv-apk/PopPartyTV.apk`).
+Pour le régénérer après une modification : onglet **Actions** › **Pop Party TV (APK autonome)** › **Run workflow**
+(≈ 10 minutes). Le workflow compile l'appli, **la teste sur un émulateur Android** (le serveur embarqué démarre
+et plusieurs jeux sont lancés) puis la publie dans **Releases**.
 
 ## 2. L'installer sur la télé
 
@@ -32,15 +32,30 @@ La première fois, Android demande d'autoriser l'installation d'applications « 
 
 ## 3. Utilisation
 
-1. Ordinateur : lance `start.bat` / `start.command` (même Wi-Fi que la télé).
-2. Télé : ouvre **Pop Party TV**. L'ordinateur apparaît tout seul dans la liste (sinon, tape son adresse,
-   par exemple `192.168.1.20`). L'appli s'en souvient pour les fois suivantes.
-3. Les joueurs scannent le QR code affiché sur la télé avec leur téléphone.
-4. Pour changer d'ordinateur : touche **Retour** deux fois, ou **Menu**.
+1. Télé et téléphones sur **le même Wi-Fi**.
+2. Ouvre **Pop Party TV** sur la télé (le premier démarrage prend quelques secondes : le jeu se décompresse).
+3. Les joueurs scannent le **QR code** affiché sur la télé (ou tapent l'adresse affichée, par exemple
+   `http://192.168.1.25:3000/play`).
+4. Touche **Retour** : retour au menu du jeu ; **Retour deux fois** : quitter l'appli.
+
+> L'adresse de la télé est détectée automatiquement et mise à jour si le Wi-Fi change. Si un téléphone n'arrive pas
+> à se connecter, vérifie que le Wi-Fi n'isole pas les appareils entre eux (option « isolation AP / invités »).
+
+## Limites à connaître
+
+- **Télés Samsung (Tizen) et LG (webOS)** : elles n'acceptent pas les APK. Il faut une télé Android / Google TV,
+  ou brancher une box (Chromecast avec Google TV, Xiaomi Mi Box, Fire TV Stick…).
+- La télé doit avoir un **WebView récent** (Android TV 8+ conseillé) et un peu de mémoire (1,5 Go de RAM minimum).
+  Les jeux 3D (Burger Rush, Jeu de l'Oie) se replient en 2D sur les télés trop lentes.
+- Le Wi-Fi doit autoriser la connexion entre appareils (pas de réseau « invité »).
 
 ## Pour les curieux
 
-- Projet Gradle standard (`app/`), aucune dépendance externe : une simple `WebView` + une page de connexion
-  (`app/src/main/assets/launcher.html`).
-- Compilation locale : Android Studio, ou `gradle assembleDebug` avec le SDK Android (compileSdk 34).
+- Projet Gradle standard (`app/`). Le moteur Node.js pour Android vient de
+  [nodejs-mobile](https://github.com/nodejs-mobile/nodejs-mobile) (Node 18, sans ICU : les expressions
+  régulières `\p{L}` sont interdites côté serveur, un test (`tests/no-icu.mjs`) le vérifie).
+- `build-assets.sh` télécharge Node pour Android et empaquette le jeu (`popparty.zip`) dans l'APK.
+- Au démarrage, `MainActivity` décompresse le jeu, lance Node (`server/index.js`, port 3000) dans un thread natif
+  (`cpp/node-launch.cpp`), puis affiche `http://127.0.0.1:3000/tv` dans une `WebView` plein écran.
+- Compilation locale : `bash build-assets.sh` puis `gradle assembleDebug` (Android Studio ou SDK Android, NDK + CMake 3.22).
 - L'APK est signé avec la clé de débogage (installation « hors Play Store »).
