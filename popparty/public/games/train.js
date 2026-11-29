@@ -74,14 +74,15 @@ injectCSS('train', `
 .av.tr-face{background-position:center;background-size:cover;font-size:0}
 @keyframes trpop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 /* ---- manette ---- */
-.trp-cards{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.trp-card{--c:#888;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.55rem .4rem;border-radius:.9rem;border:.2rem solid #ffffff2a;background:#ffffff10;color:#fff;font-weight:800;font-size:.8rem;line-height:1.15;text-align:center}
-.trp-card b{font-size:.9rem}
-.trp-card .em{font-size:1.8rem}
+#trp{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:1rem}
+.trp-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem}
+.trp-card{--c:#888;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:5.2rem;padding:.4rem .25rem;border-radius:.9rem;border:.2rem solid #ffffff2a;background:#ffffff10;color:#fff;font-weight:800;font-size:.8rem;line-height:1.15;text-align:center}
+.trp-card b{font-size:.78rem;line-height:1.1}
+.trp-card .em{font-size:1.7rem;line-height:1}
 .trp-card.sel{border-color:#fff;background:color-mix(in srgb,var(--c) 45%,#14143c)}
 .trp-card.off{opacity:.35}
 .trp-card small{font-weight:600;opacity:.85}
-.trp-canvas{width:100%;aspect-ratio:1;border-radius:1rem;background:#222;touch-action:none;display:block}
+.trp-canvas{width:min(100%,36vh);margin:0 auto;aspect-ratio:1;border-radius:1rem;background:#222;touch-action:none;display:block}
 .trp-pal{display:flex;gap:.5rem;justify-content:center;align-items:center;flex-wrap:wrap}
 .trp-pal button{width:2.4rem;height:2.4rem;border-radius:50%;border:.2rem solid #fff5;padding:0}
 .trp-pal button.sel{border-color:#fff;transform:scale(1.15)}
@@ -427,14 +428,15 @@ export default {
         case 'boarding': {
           const cards = v.arch.map((c) => {
             const taken = c.by && c.by !== me;
-            return `<button class="trp-card ${v.mine === c.id ? 'sel' : ''} ${taken ? 'off' : ''}" data-card="${c.id}" ${taken ? 'disabled' : ''} style="--c:${pm[c.by]?.color ?? '#ffd166'}"><span class="em">${c.e}</span><b>${esc(c.n)}</b><small>${taken ? `Prise par ${esc(pm[c.by]?.name ?? '?')}` : esc(c.d)}</small></button>`;
+            return `<button class="trp-card ${v.mine === c.id ? 'sel' : ''} ${taken ? 'off' : ''}" data-card="${c.id}" ${taken ? 'disabled' : ''} title="${esc(c.d)}" style="--c:${pm[c.by]?.color ?? '#ffd166'}"><span class="em">${c.e}</span><b>${esc(c.n)}</b>${taken ? `<small>Prise par ${esc(pm[c.by]?.name ?? '?')}</small>` : ''}</button>`;
           }).join('');
-          const selfie = `<div class="card tc col gap1" style="align-items:center">
-            <div class="sub">Ton visage pour le voyage</div>
-            ${mySelfie ? `<img src="${mySelfie}" alt="" style="width:6rem;height:6rem;border-radius:50%;object-fit:cover;border:.2rem solid #fff">` : `<div style="font-size:2.4rem">${esc(pm[me]?.avatar ?? '🙂')}</div>`}
+          const mine = v.arch.find((c) => c.id === v.mine);
+          const selfie = `<div class="card row gap1" style="align-items:center;padding:.5rem .7rem">
+            ${mySelfie ? `<img src="${mySelfie}" alt="" style="width:3.6rem;height:3.6rem;border-radius:50%;object-fit:cover;border:.2rem solid #fff;flex:none">` : `<div style="font-size:2.4rem;flex:none">${esc(pm[me]?.avatar ?? '🙂')}</div>`}
             <input type="file" id="trfile" accept="image/*" capture="user" hidden>
-            <div class="row gap1" style="flex-wrap:wrap;justify-content:center"><button class="btn" id="trcam" style="--c:var(--blue)">📸 ${mySelfie ? 'Reprendre' : 'Prendre'} un selfie</button><button class="btn ghost" id="trskip">${v.skipped ? '✅ ' : ''}Garder mon avatar</button></div></div>`;
-          const changed = setHTML(root, `${head}<div class="h3 tc">Choisis ta carte de personnalité</div><div class="trp-cards">${cards}</div>${selfie}${v.ready ? '<div class="sub tc">✅ Prêt ! On attend les autres<span class="dots"></span></div>' : ''}`);
+            <div class="col gap1 grow" style="min-width:0"><div class="sub">Ton visage pour le voyage</div>
+            <div class="row gap1" style="flex-wrap:wrap"><button class="btn sm" id="trcam" style="--c:var(--blue)">📸 ${mySelfie ? 'Reprendre' : 'Selfie'}</button><button class="btn sm ghost" id="trskip">${v.skipped ? '✅ ' : ''}Mon avatar</button></div></div></div>`;
+          const changed = setHTML(root, `${head}${selfie}<div class="h3 tc" style="font-size:1.05rem">Choisis ta carte de personnalité</div><div class="trp-cards">${cards}</div><div class="sub tc" style="min-height:2.4rem">${mine ? `${mine.e} <b>${esc(mine.n)}</b> — ${esc(mine.d)}` : 'Touche une carte pour la choisir'}</div>${v.ready ? '<div class="sub tc">✅ Prêt ! On attend les autres<span class="dots"></span></div>' : ''}`);
           if (changed) {
             $$('button[data-card]', root).forEach((b) => (b.onclick = () => { ctx.vibrate(20); ctx.send({ a: 'card', c: b.dataset.card }); }));
             $('#trcam', root).onclick = () => $('#trfile', root).click();
