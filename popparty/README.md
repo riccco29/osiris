@@ -28,7 +28,8 @@ Il faut [Node.js](https://nodejs.org) (version 18 ou plus). Ensuite :
 Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** dans ton navigateur. Les téléphones n'ont qu'à **scanner le QR code** (même Wi-Fi que l'ordinateur).
 
 1. Le premier joueur connecté devient le 👑 **VIP** : il choisit le jeu (filtres par catégorie), la durée (court / normal / long), le nombre de robots et lance la partie depuis son téléphone.
-2. Sur la TV, la touche **H** affiche l'aide de diffusion, **F** passe en plein écran, **M** coupe le son.
+2. Le VIP peut **passer son rôle** à un autre joueur (bouton « 🔁 Passer le VIP à un autre joueur » dans le menu, sur le podium ou dans le ⚙️ en cours de partie).
+3. Sur la TV, la touche **H** affiche l'aide de diffusion, **F** passe en plein écran, **M** coupe le son.
 
 > Si les téléphones n'arrivent pas à se connecter : vérifie que tout le monde est sur le même Wi-Fi (pas de réseau « invité » isolé) et que le pare-feu autorise le port 3000.
 
@@ -47,6 +48,9 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **🎵 Musique de fond** : petites musiques générées en direct, adaptées à chaque jeu (🎵 ou touche `N` sur la TV pour couper ; 🔊 ou `M` coupe tous les sons).
 - **📖 Règles** : elles s'affichent 30 s sur la TV ; chacun peut appuyer sur « Je suis prêt » pour passer, le VIP peut lancer tout de suite.
 - **⌨️ Saisie** : le Juste Chiffre a son propre clavier numérique (plus de clavier de téléphone qui bascule).
+- **🎮 Télécommande** : dans le menu de la TV, `◀ ▲ ▼ ▶` choisissent le jeu, `OK` le lance (il faut au moins un téléphone connecté), `V` passe le rôle de VIP au joueur suivant. Pendant une partie, `Retour` demande confirmation puis ramène au menu.
+- **⚡ Mode léger** (télés à peu de mémoire) : plus de 3D (Burger Rush et Jeu de l'Oie en 2D), effets réduits, musique coupée par défaut. L'appli Android TV l'active toute seule si la télé a moins de 1,5 Go de RAM ; touche `L` (ou bouton ⚡) pour le basculer à la main.
+- **🔁 Zéro répétition** : dans un même salon, une question, un mot ou un défi déjà sorti ne revient qu'une fois toute la banque épuisée (d'un jeu à l'autre aussi).
 
 ## Les 50 jeux
 
@@ -139,6 +143,8 @@ docker run --rm -p 3000:3000 -e PUBLIC_HOST=192.168.1.20 popparty   # ailleurs :
 ```bash
 npm test
 ```
+
+`npm test` vérifie aussi les banques de questions (format, doublons, séparation 18+), le transfert du VIP, l'anti-répétition et l'absence de regex Unicode côté serveur (inutilisables sur Android).
 
 Le test de fumée démarre le serveur et lance **chacun des 50 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
 

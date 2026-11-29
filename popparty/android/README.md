@@ -36,10 +36,21 @@ La première fois, Android demande d'autoriser l'installation d'applications « 
 2. Ouvre **Pop Party TV** sur la télé (le premier démarrage prend quelques secondes : le jeu se décompresse).
 3. Les joueurs scannent le **QR code** affiché sur la télé (ou tapent l'adresse affichée, par exemple
    `http://192.168.1.25:3000/play`).
-4. Touche **Retour** : retour au menu du jeu ; **Retour deux fois** : quitter l'appli.
+4. **Télécommande** : `◀ ▲ ▼ ▶` pour choisir un jeu, `OK` pour le lancer, `Retour` pendant une partie pour l'arrêter (un 2ᵉ appui confirme), `Retour` deux fois dans le menu pour quitter l'appli. Touche `V` : passer le rôle de VIP.
 
 > L'adresse de la télé est détectée automatiquement et mise à jour si le Wi-Fi change. Si un téléphone n'arrive pas
 > à se connecter, vérifie que le Wi-Fi n'isole pas les appareils entre eux (option « isolation AP / invités »).
+
+## Si la télé a peu de mémoire
+
+- L'appli mesure la mémoire de la télé au démarrage : sous **1,5 Go**, elle passe toute seule en **mode léger** (pas de 3D, effets réduits, musique coupée par défaut). Touche `L` ou bouton ⚡ pour le basculer à la main.
+- Si Android arrête le moteur d'affichage faute de mémoire, l'appli le recrée et recharge l'écran TV.
+
+## Fiabilité
+
+- **Redémarrage automatique** : si le serveur intégré plante ou ne répond plus pendant ~30 s, l'appli se relance toute seule dans un nouveau processus (3 fois maximum en 10 minutes).
+- **Journal d'erreurs** : `http://<adresse-de-la-télé>:3000/api/log` affiche les dernières erreurs (utile pour comprendre un incident).
+- Le workflow GitHub teste sur émulateur les **50 jeux** et la relance automatique avant de publier l'APK.
 
 ## Limites à connaître
 

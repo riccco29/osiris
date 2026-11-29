@@ -90,7 +90,7 @@ export default class Oie extends Game {
     id: 'oie',
     name: 'Jeu de l’Oie',
     emoji: '🪿',
-    tagline: 'Le grand classique en 3D : choisis tes dés, tamponne les autres, relève des défis.',
+    tagline: 'Le grand classique : choisis tes dés, tamponne les autres, relève des défis.',
     desc: 'Atteins la case 63 pile ! À chaque tour tu lances deux dés et tu CHOISIS : avancer de la somme ou d’un seul dé, pour viser une oie ou éviter un piège. Tamponne un adversaire pour le faire reculer, et relève les défis des cases « ? » (quiz, tape-tape, timing) pour gagner du terrain.',
     rules: [
       'À ton tour, lance 2 dés puis CHOISIS d’avancer de la somme, ou seulement du premier dé, ou du second. Les cases d’arrivée possibles s’affichent !',

@@ -19,7 +19,7 @@ export const ESTIM = [
   ['Quelle est la longueur du Nil ?', 6650, 'km'],
   ['Quelle est la hauteur de la Statue de la Liberté, du sol à la torche ?', 93, 'm'],
   ['Combien de marches faut-il monter pour atteindre le sommet de la tour Eiffel ?', 1665, ''],
-  ['Combien de jours terrestres dure un jour sur Vénus ?', 243, 'jours'],
+  ['Combien de jours terrestres Vénus met-elle pour tourner une fois sur elle-même ?', 243, 'jours'],
   ['En quelle année le premier iPhone est-il sorti ?', 2007, '', 40],
   ['Combien de cartes compte un jeu de tarot ?', 78, ''],
   ['Combien de kilomètres sépare Paris de Marseille par la route ?', 775, 'km'],

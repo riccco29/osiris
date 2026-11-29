@@ -11,11 +11,12 @@ export default class Cheat extends Game {
     name: 'Tricheur',
     emoji: '🤥',
     tagline: 'Pose tes cartes face cachée… et mens comme un arracheur de dents.',
-    desc: 'À chaque tour, il faut annoncer des cartes d’un rang imposé (As, puis 2, puis 3…). Tu n’en as pas ? Bluffe ! Les autres peuvent crier « Menteur ! » : celui qui a tort ramasse toute la pile. Le premier sans cartes gagne.',
+    desc: 'À chaque tour, il faut annoncer des cartes d’un rang imposé (As, puis 2, puis 3…). Tu n’en as pas ? Bluffe ! Les autres peuvent crier « Menteur ! » : celui qui a tort ramasse toute la pile. Le premier sans cartes gagne. Si la partie traîne, celui qui a le moins de cartes au dernier tour l’emporte.',
     rules: [
       'À ton tour, pose 1 à 4 cartes face cachée en annonçant le rang demandé (As, 2, 3…). Tu peux mentir !',
       'Pendant 7 secondes, les autres peuvent crier « MENTEUR ! ». Si tu as menti, tu ramasses la pile. Sinon, c’est l’accusateur.',
       'Le premier joueur qui n’a plus de cartes gagne la partie.',
+      'Partie limitée en nombre de tours : au dernier tour, celui qui a le moins de cartes gagne.',
     ],
     min: 2,
     max: 6,
@@ -32,6 +33,8 @@ export default class Cheat extends Game {
     for (const id of this.ids) this.hands[id].sort((a, b) => a.r - b.r || a.s - b.s);
     this.pile = [];
     this.step = 0;
+    // Partie limitée : sans cela, deux joueurs qui bluffent à tour de rôle pourraient tourner indéfiniment.
+    this.maxSteps = Math.max(20, Math.round(40 * this.factor));
     this.turn = 0;
     this.last = null; // { id, cards, rank }
     this.reveal = null;
@@ -56,6 +59,7 @@ export default class Cheat extends Game {
 
   startTurn() {
     this.phase = 'play';
+    if (this.step === this.maxSteps - 1) this.say('⏱ Dernier tour : celui qui a le moins de cartes gagnera !');
     this.t0 = Date.now();
     this.deadline = this.t0 + TURN_MS;
     this.cancel(this.timer);
@@ -147,6 +151,11 @@ export default class Cheat extends Game {
     // Victoire : plus de cartes et personne n'a contesté (ou la contestation a échoué).
     const lastId = this.last.id;
     if (this.hands[lastId].length === 0) return this.end(lastId);
+    if (this.step + 1 >= this.maxSteps) {
+      const best = [...this.players].sort((a, b) => this.hands[a.id].length - this.hands[b.id].length)[0];
+      this.say(`⏱ Temps écoulé : ${best.name} a le moins de cartes et gagne !`);
+      return this.end(best.id);
+    }
     this.step++;
     const li = this.ids.indexOf(called ? loser : lastId);
     this.turn = called ? li : (li + 1) % this.players.length;
