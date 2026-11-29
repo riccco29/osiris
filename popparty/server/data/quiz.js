@@ -1,4 +1,6 @@
 // [catégorie, question, bonne réponse, 3 mauvaises réponses]
+import { EXTRA } from './quiz-extra.js';
+
 export const CATS = {
   geo: ['🌍', 'Géographie'],
   hist: ['🏛️', 'Histoire'],
@@ -10,6 +12,9 @@ export const CATS = {
   music: ['🎵', 'Musique'],
   cult: ['📚', 'Culture'],
   tech: ['🎮', 'Jeux & tech'],
+  math: ['➗', 'Maths'],
+  fun: ['😂', 'Humour'],
+  veh: ['🚗', 'Véhicules'],
 };
 
 export const QUESTIONS = [
@@ -107,4 +112,4 @@ export const QUESTIONS = [
   ['tech', 'Que fait le raccourci Ctrl + C sur un ordinateur ?', 'Copier', 'Couper', 'Coller', 'Annuler'],
   ['tech', 'Combien de bits contient un octet ?', '8', '4', '16', '10'],
   ['tech', 'Quel animal est le symbole du WWF ?', 'Le panda', 'Le tigre', "L'éléphant", 'La baleine'],
-];
+].concat(EXTRA);
