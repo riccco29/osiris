@@ -33,9 +33,8 @@ const validImg = (s, max) => typeof s === 'string' && s.length > 40 && s.length 
 
 /**
  * Le Train des Révélations : un voyage en train, des questions « profondes » sur les joueurs, beaucoup d'humour.
- * Les fonctions reprennent l'esprit du jeu de soirée « That's You! » (PlayLink, 2017) : carte de personnalité et selfie,
- * « qui est le plus susceptible de… », points au consensus, jokers ×2, questions en images, finale où l'on dessine sur
- * le selfie des autres, mode duo. Tous les textes sont originaux.
+ * Fonctions : carte de personnalité et selfie, « qui est le plus susceptible de… », points au consensus, jokers ×2,
+ * questions en images, finale où l'on dessine sur le selfie des autres, mode duo. Tous les textes sont originaux.
  *
  * Déroulé : embarquement → gares (chaque gare = un wagon décoré avec 2 questions) → confession au wagon-bar →
  * contrôle des billets → finale « portrait ».

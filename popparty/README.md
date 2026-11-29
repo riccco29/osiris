@@ -112,7 +112,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 
 ### 🚂 Le Train des Révélations (dès 2 joueurs, idéal à 3–6)
 
-Inspiré de l'esprit du jeu de soirée *That's You!* (PlayLink, 2017) — les règles reprennent ses fonctions, **tous les textes sont originaux** :
+Un jeu de soirée sur les joueurs, avec des textes **entièrement originaux** :
 
 - **Embarquement** : chaque joueur choisit une **carte de personnalité** (12 « voyageurs » : l'Explorateur, le Bouffon du wagon…) et peut prendre un **selfie** (sinon il garde son avatar). Les selfies ne sont jamais enregistrés : ils restent en mémoire le temps de la partie.
 - **Gares** : chaque gare est un wagon décoré avec 2 questions : un **pronostic** (réponds sur toi en secret, puis devine ce que le voyageur sous les projecteurs a répondu ; certaines questions sont **en images**) et un **« Qui est le plus susceptible de… ? »**.

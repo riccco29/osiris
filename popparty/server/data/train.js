@@ -189,7 +189,7 @@ export const BOT_CONFESS = [
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
-// Fonctions inspirées du jeu « That's You! » (PlayLink, 2017) : cartes de personnalité, « qui est le plus susceptible de… »,
+// Fonctions « jeu de soirée sur les joueurs » : cartes de personnalité, « qui est le plus susceptible de… »,
 // questions en images, jokers, finale où l'on dessine sur le selfie des autres. Tous les textes ci-dessous sont originaux.
 // ---------------------------------------------------------------------------------------------------------------
 
