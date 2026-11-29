@@ -1,5 +1,11 @@
 import Quiz from './quiz.js';
 import Train from './train.js';
+import { Gomoku, Othello, Breakthrough, Isola } from './board1.js';
+import { Awale, Nim, Boxes, FoxGeese } from './board2.js';
+import { Hex, Pentago, Quixo, Moulin, Halma } from './board3.js';
+import { Rpsls, Pig, GuessNum, D421 } from './choice1.js';
+import { Wordle, Hangman, Anagram, QuizDuel, TrueFalse } from './word1.js';
+import { Snake, Flappy, Dodge, Coins, Stack, Archery, Fishing, Rhythm } from './arcade1.js';
 import Estim from './estim.js';
 import Bluff from './bluff.js';
 import Quip from './quip.js';
@@ -64,10 +70,16 @@ const ALL = [
   Chess, Poker, Sumo, Cowboys, Basket,
   MemoryDuel, Cocktail, Roulette, Bowling,
   Train,
+  Gomoku, Othello, Breakthrough, Isola,
+  Awale, Nim, Boxes, FoxGeese,
+  Hex, Pentago, Quixo, Moulin, Halma,
+  Rpsls, Pig, GuessNum, D421,
+  Wordle, Hangman, Anagram, QuizDuel, TrueFalse,
+  Snake, Flappy, Dodge, Coins, Stack, Archery, Fishing, Rhythm,
 ];
 
-// Catalogue plafonné (51 jeux).
-const MAX_GAMES = 60;
+// Catalogue plafonné (81 jeux).
+const MAX_GAMES = 150;
 const LIST = ALL.slice(0, MAX_GAMES);
 
 // Catégories des 20 premiers jeux (les nouveaux jeux déclarent leurs tags dans leur propre meta).

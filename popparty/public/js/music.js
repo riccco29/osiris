@@ -23,6 +23,9 @@ const STYLES = {
   western: { bpm: 100, root: 52, scale: 'minor', prog: [0, 6, 0, 4], k: 'x..x..x.x..x..x.', s: '....x.......x...', h: '................', bass: 'x..x..x.x..x..x.', arp: [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2], lead: 'pent', leadVol: 0.07, pad: 0.03, wave: 'square', vol: 0.75 },
   board: { bpm: 112, root: 57, scale: 'major', prog: [0, 3, 4, 0], k: 'x.......x.......', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', bass: 'x...x...x...x...', arp: [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 3], lead: 'pent', leadVol: 0.06, pad: 0.04, wave: 'triangle', vol: 0.8 },
   casino: { bpm: 104, root: 55, scale: 'dorian', prog: [0, 3, 1, 4], k: 'x.....x.x.......', s: '....x.......x...', h: '..x.x.x...x.x.x.', bass: 'x.x.x.x.x.x.x.x.', arp: [0, 2, 3, 2, 1, 2, 3, 2, 0, 2, 3, 2, 1, 2, 3, 2], lead: 'pent', leadVol: 0.05, pad: 0.05, wave: 'triangle', vol: 0.75 },
+  arcade: { bpm: 132, root: 55, scale: 'major', prog: [0, 4, 3, 5], k: 'x...x...x...x...', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.', bass: 'x.x.x.x.x.x.x.x.', arp: [0, 2, 4, 2, 0, 2, 4, 2, 0, 2, 4, 2, 0, 2, 4, 5], lead: 'pent', leadVol: 0.07, pad: 0.03, wave: 'square', vol: 0.7 },
+  chill: { bpm: 84, root: 57, scale: 'mixo', prog: [0, 5, 3, 4], k: 'x.....x.........', s: '........x.......', h: '..x...x...x...x.', bass: 'x.....x.x.......', arp: [0, 2, 1, 2, 4, 2, 1, 2, 0, 2, 1, 2, 4, 2, 3, 2], lead: 'pent', leadVol: 0.045, pad: 0.07, wave: 'sine', vol: 0.8 },
+  zen: { bpm: 66, root: 52, scale: 'major', prog: [0, 3, 0, 4], k: '................', s: '................', h: '....x...........', bass: 'x...............', arp: [0, 2, 4, 2, 0, 2, 4, 2, 0, 2, 4, 2, 0, 2, 4, 2], lead: 'pent', leadVol: 0.04, pad: 0.08, wave: 'sine', vol: 0.8 },
   night: { bpm: 90, root: 50, scale: 'minor', prog: [0, 3, 5, 4], k: 'x.....x.......x.', s: '....x.......x...', h: '..x...x...x...x.', bass: 'x.....x.x.....x.', arp: [0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 1, 2, 1], lead: 'pent', leadVol: 0.05, pad: 0.07, wave: 'sine', vol: 0.75 },
 };
 
@@ -206,4 +209,10 @@ export const GAME_MUSIC = {
   race: 'race', drag: 'race', artillery: 'western', hockey: 'action', darts: 'cozy', burger: 'cozy', cooking: 'cozy', mastermind: 'think',
   maze: 'mystery', blackjack: 'casino', truthdare: 'night', never: 'night', compat: 'night', rummy: 'casino', chess: 'think', poker: 'casino',
   sumo: 'action', cowboys: 'western', basket: 'party', memoryduel: 'think', cocktail: 'cozy', roulette: 'night', bowling: 'board',
+  train: 'cozy',
+  // jeux à deux (nouveaux)
+  gomoku: 'zen', othello: 'think', breakthrough: 'board', isola: 'chill', awale: 'zen', nim: 'chill', boxes: 'cozy', foxgeese: 'mystery',
+  hex: 'zen', morpion: 'cozy', quixo: 'think', frogs: 'cozy', halma: 'board',
+  rpsls: 'arcade', pig: 'casino', guessnum: 'think', wordle: 'chill', hangman: 'mystery', anagram: 'cozy', quizduel: 'party', truefalse: 'party', d421: 'casino',
+  snake: 'arcade', flappy: 'arcade', dodge: 'action', coins: 'arcade', stack: 'chill', archery: 'western', fishing: 'zen', rhythm: 'party',
 };

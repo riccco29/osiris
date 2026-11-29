@@ -167,6 +167,14 @@ export class Game {
   sfx(name) {
     this.emitTv('sfx', name);
   }
+  /** Son joué sur la TV ET sur tous les téléphones. */
+  sfxAll(name) {
+    this.emitAll('sfx', name);
+  }
+  /** Son joué sur le téléphone d'un joueur (par exemple « à toi de jouer »). */
+  sfxTo(player, name) {
+    if (player && !player.bot) this.emitPlayer(player, 'sfx', name);
+  }
 
   addScore(player, pts) {
     const id = typeof player === 'string' ? player : player.id;

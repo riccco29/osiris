@@ -1,6 +1,6 @@
 # 🎉 Pop Party
 
-**51 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
+**81 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
 Prévu pour jouer **à deux** (avec des **robots** qui complètent s'il faut plus de joueurs, ou si tu es seul), jusqu'à 12 joueurs pour les jeux de groupe.
 Tout tourne **en local sur ton ordinateur** : aucune application à installer, aucun compte, aucune connexion Internet nécessaire.
 
@@ -52,7 +52,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **⚡ Mode léger** (télés à peu de mémoire) : plus de 3D (Burger Rush et Jeu de l'Oie en 2D), effets réduits, musique coupée par défaut. L'appli Android TV l'active toute seule si la télé a moins de 1,5 Go de RAM ; touche `L` (ou bouton ⚡) pour le basculer à la main.
 - **🔁 Zéro répétition** : dans un même salon, une question, un mot ou un défi déjà sorti ne revient qu'une fois toute la banque épuisée (d'un jeu à l'autre aussi).
 
-## Les 51 jeux
+## Les 81 jeux
 
 🤖 = **tous les jeux se lancent dès 1 joueur** et se jouent à 2 : des robots complètent automatiquement jusqu'au nombre de joueurs requis (réglable : 0 à 3 robots en plus). Les règles s'affichent 30 s sur la TV (on peut passer).
 
@@ -110,6 +110,48 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 | 🎳 | **Bowling Duel** | 🤖 1–2 | Vise, dose ta puissance, fais tomber toutes les quilles ! |
 | 🚂 | **Le Train des Révélations** | 🤖 1–8 | Un voyage en train, des questions « profondes » sur vous et beaucoup d'humour (voir ci-dessous). |
 
+### 🆕 30 jeux à deux (+ robots, sons et musiques)
+
+Pensés pour le face-à-face (un robot joue si vous êtes seul) ; filtres **À 2**, **Plateau**, **Arcade**, **Mots**, **Dés** dans le menu du téléphone.
+
+| | Jeu | Joueurs | Principe |
+|---|---|---|---|
+| ⚫ | **Gomoku** | 🤖 1–2 | Aligne 5 pierres avant ton adversaire. |
+| ⚪ | **Othello** | 🤖 1–2 | Encadre les pions adverses pour les retourner. |
+| ♟️ | **Percée** | 🤖 1–2 | Fonce vers l’autre bord avant qu’on t’arrête. |
+| 🏝️ | **Isola** | 🤖 1–2 | Déplace-toi, puis fais disparaître une case : isole l’autre ! |
+| 🌰 | **Awalé** | 🤖 1–2 | Sème les graines, capture celles de l’adversaire. |
+| 🕯️ | **Allumettes** | 🤖 1–2 | Ne prends surtout pas la dernière ! |
+| 🔲 | **Petits carrés** | 🤖 1–2 | Ferme des carrés pour les gagner ! |
+| 🦊 | **Renard et poules** | 🤖 1–2 | Un renard rusé contre treize oies solidaires. |
+| ⬢ | **Hex** | 🤖 1–2 | Relie tes deux bords avant l’adversaire. |
+| 🌀 | **Pentago** | 🤖 1–2 | Pose une bille, fais pivoter un bloc : aligne-en 5 ! |
+| 🧊 | **Quixo** | 🤖 1–2 | Pousse les cubes pour aligner 5 symboles. |
+| 🏵️ | **Jeu du moulin** | 🤖 1–2 | Aligne 3 pions pour former un moulin. |
+| 🏁 | **Halma** | 🤖 1–2 | Traverse le plateau en sautant par-dessus les pions. |
+| 🖖 | **Pierre-Feuille-Ciseaux-Lézard-Spock** | 🤖 1–2 | Le duel de The Big Bang Theory, à 5 symboles ! |
+| 🐷 | **Cochon** | 🤖 1–2 | Lance le dé… mais sais t’arrêter à temps ! |
+| 🔢 | **Plus ou moins** | 🤖 1–2 | Trouve ton nombre secret avant l’autre ! |
+| 🎲 | **421** | 🤖 1–2 | Le grand classique des dés du café. |
+| 🔤 | **Mot-Mystère** | 🤖 1–2 | Trouve le mot de 5 lettres avant l’autre ! |
+| 🪢 | **Pendu** | 🤖 1–2 | Devine le mot lettre par lettre, chacun son tour. |
+| 🔀 | **Anagramme** | 🤖 1–2 | Remets les lettres dans l’ordre, plus vite que l’autre ! |
+| 🎓 | **Duel de culture** | 🤖 1–2 | Même questions, même temps : qui sera le plus rapide ? |
+| ✅ | **Vrai ou Faux** | 🤖 1–2 | Vrai ou faux ? Tranche plus vite que l’autre ! |
+| 🐍 | **Serpents** | 🤖 1–2 | Mange des pommes, grandis, et piège l’autre serpent ! |
+| 🐤 | **Oiseau** | 🤖 1–2 | Bats des ailes entre les tuyaux, plus loin que l’autre ! |
+| ☄️ | **Esquive** | 🤖 1–2 | Évite les météores : survis plus longtemps que l’autre ! |
+| 🪙 | **Pluie de pièces** | 🤖 1–2 | Rattrape les pièces et les diamants, évite les bombes ! |
+| 🏗️ | **Tour infinie** | 🤖 1–2 | Empile les blocs pile au bon endroit ! |
+| 🏹 | **Tir à l’arc** | 🤖 1–2 | Tire quand le viseur croise le centre de la cible. |
+| 🎣 | **Pêche** | 🤖 1–2 | Lance ta ligne au bon moment et remplis ta pêche ! |
+| 🥁 | **Rythme** | 🤖 1–2 | Tape chaque note quand elle touche la ligne ! |
+
+- **Plateau** (13) : Gomoku, Othello, Percée, Isola, Awalé, Allumettes, Petits carrés, Renard et poules, Hex, Pentago, Quixo, Jeu du moulin, Halma — le tour de chacun est minuté, les robots ont 3 niveaux (le niveau difficile regarde plusieurs coups d'avance).
+- **Choix, dés et mots** (9) : Pierre-Feuille-Ciseaux-Lézard-Spock, Cochon, Plus ou moins, 421, Mot-Mystère, Pendu, Anagramme, Duel de culture, Vrai ou Faux.
+- **Arcade** (8, temps réel, même parcours pour les deux joueurs) : Serpents, Oiseau, Esquive, Pluie de pièces, Tour infinie, Tir à l'arc, Pêche, Rythme — le serveur calcule la partie, la TV et les téléphones dessinent la scène.
+- **Sons** : une vingtaine de nouveaux effets (déplacer un pion, retourner, pièces, tir, saut, plouf, cloche, fanfare, défaite…) générés dans le navigateur, bips de compte à rebours sur la TV, sons sur chaque téléphone (clic, tour à jouer, victoire/défaite), bouton 🔊 pour couper ceux du téléphone, et de nouveaux styles musicaux (arcade, chill, zen) associés aux jeux.
+
 ### 🚂 Le Train des Révélations (dès 2 joueurs, idéal à 3–6)
 
 Un jeu de soirée sur les joueurs, avec des textes **entièrement originaux** :
@@ -158,7 +200,7 @@ npm test
 
 `npm test` vérifie aussi les banques de questions (format, doublons, séparation 18+), le transfert du VIP, l'anti-répétition et l'absence de regex Unicode côté serveur (inutilisables sur Android).
 
-Le test de fumée démarre le serveur et lance **chacun des 51 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
+Le test de fumée démarre le serveur et lance **chacun des 81 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
 
 ## Architecture
 
@@ -169,7 +211,7 @@ popparty/
 │  ├─ index.js        serveur HTTP (fichiers statiques, /qr) + WebSocket
 │  ├─ room.js         salons : joueurs, robots, VIP, mode 18+, menu, intro, podium
 │  ├─ game.js         classe de base des jeux (minuteurs sécurisés, scores, robots, événements)
-│  ├─ games/*.js      les 51 jeux (règles + état + IA des robots côté serveur)
+│  ├─ games/*.js      les 81 jeux (règles + état + IA des robots côté serveur)
 │  └─ data/*.js       questions, mots, cartes, contenus 18+ (en français)
 └─ public/
    ├─ tv.html · js/tv.js       écran partagé (menu, intro, podium, aide de diffusion)

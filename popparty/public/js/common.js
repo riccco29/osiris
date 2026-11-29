@@ -195,6 +195,90 @@ const SFX = {
     tone(523, 0.3, { type: 'triangle', vol: 0.12 });
     tone(784, 0.5, { type: 'triangle', vol: 0.12, delay: 0.2 });
   },
+  // ---- nouveaux sons (jeux à deux, interface, train…)
+  click: () => tone(1200, 0.03, { type: 'square', vol: 0.03 }),
+  place: () => {
+    tone(180, 0.08, { type: 'triangle', slide: -80, vol: 0.2 });
+    noise(0.04, { vol: 0.08 });
+  },
+  flip: () => {
+    noise(0.05, { vol: 0.1 });
+    tone(700, 0.05, { type: 'triangle', vol: 0.08, delay: 0.03 });
+  },
+  coin: () => {
+    tone(988, 0.07, { type: 'square', vol: 0.07 });
+    tone(1319, 0.28, { type: 'square', vol: 0.07, delay: 0.07 });
+  },
+  laser: () => tone(1500, 0.18, { type: 'sawtooth', slide: -1300, vol: 0.06 }),
+  zap: () => tone(1000, 0.15, { type: 'sawtooth', slide: -700, vol: 0.06 }),
+  jump: () => tone(280, 0.18, { type: 'square', slide: 420, vol: 0.07 }),
+  eat: () => tone(600, 0.06, { type: 'square', slide: 300, vol: 0.07 }),
+  splash: () => {
+    noise(0.35, { vol: 0.18 });
+    tone(300, 0.3, { type: 'sine', slide: -200, vol: 0.08 });
+  },
+  whistle: () => {
+    tone(1800, 0.25, { type: 'sine', slide: 600, vol: 0.1 });
+    tone(2400, 0.2, { type: 'sine', vol: 0.08, delay: 0.22 });
+  },
+  fanfare: () => {
+    [523, 523, 523, 659, 784, 659, 784, 1046].forEach((f, i) => tone(f, i < 3 ? 0.12 : 0.28, { type: 'square', vol: 0.07, delay: i * 0.13 }));
+  },
+  lose: () => {
+    [392, 349, 330, 262].forEach((f, i) => tone(f, 0.3, { type: 'triangle', vol: 0.14, delay: i * 0.22, slide: i === 3 ? -80 : 0 }));
+  },
+  tada: () => {
+    [523, 659, 784].forEach((f, i) => tone(f, 0.18, { type: 'triangle', delay: i * 0.1 }));
+    tone(1046, 0.6, { type: 'triangle', vol: 0.18, delay: 0.32 });
+  },
+  drum: () => {
+    for (let i = 0; i < 8; i++) noise(0.05, { vol: 0.14, delay: i * 0.07 });
+  },
+  swoosh: () => {
+    noise(0.2, { vol: 0.1 });
+    tone(500, 0.2, { type: 'sine', slide: -300, vol: 0.05 });
+  },
+  bubble: () => tone(400, 0.12, { type: 'sine', slide: 600, vol: 0.12 }),
+  bell: () => {
+    tone(1568, 0.7, { type: 'sine', vol: 0.12 });
+    tone(2349, 0.5, { type: 'sine', vol: 0.06 });
+  },
+  beep: () => tone(660, 0.12, { type: 'square', vol: 0.07 }),
+  go: () => tone(1320, 0.35, { type: 'square', vol: 0.09 }),
+  clap: () => {
+    for (let i = 0; i < 6; i++) noise(0.04, { vol: 0.18, delay: i * 0.05 });
+  },
+  sparkle: () => [1568, 1976, 2349, 3136].forEach((f, i) => tone(f, 0.15, { type: 'sine', vol: 0.06, delay: i * 0.05 })),
+  cash: () => {
+    tone(1500, 0.06, { type: 'square', vol: 0.06 });
+    tone(2000, 0.3, { type: 'square', vol: 0.06, delay: 0.07 });
+  },
+  chug: () => {
+    noise(0.07, { vol: 0.12 });
+    noise(0.07, { vol: 0.12, delay: 0.16 });
+  },
+  horn: () => {
+    tone(330, 0.5, { type: 'sawtooth', vol: 0.09 });
+    tone(392, 0.5, { type: 'sawtooth', vol: 0.07, delay: 0.05 });
+  },
+  thud: () => tone(80, 0.2, { type: 'sine', slide: -30, vol: 0.3 }),
+  wood: () => {
+    tone(900, 0.04, { type: 'square', vol: 0.08 });
+    tone(600, 0.06, { type: 'triangle', vol: 0.1, delay: 0.02 });
+  },
+  dice: () => {
+    for (let i = 0; i < 5; i++) noise(0.04, { vol: 0.12, delay: i * 0.06 });
+    tone(500, 0.06, { type: 'triangle', vol: 0.1, delay: 0.32 });
+  },
+  crash: () => {
+    noise(0.5, { vol: 0.3 });
+    tone(120, 0.4, { type: 'sawtooth', slide: -80, vol: 0.15 });
+  },
+  wrong: () => tone(160, 0.22, { type: 'square', vol: 0.09 }),
+  turn: () => {
+    tone(880, 0.07, { type: 'triangle', vol: 0.1 });
+    tone(1320, 0.1, { type: 'triangle', vol: 0.1, delay: 0.08 });
+  },
 };
 // Notes pour les jeux musicaux (Simon) : do, mi, sol, do aigu.
 export const NOTES = [329.6, 261.6, 392.0, 523.3];
@@ -297,6 +381,8 @@ export function startTicker() {
         el._t = t;
         el.textContent = t;
         el.classList.toggle('low', s <= 5);
+        // Sur la TV : petit bip pendant les 3 dernières secondes du premier minuteur de l'écran.
+        if (s >= 1 && s <= 3 && el === document.querySelector('.tvwrap .cd')) sfx.play('beep');
       }
     }
     for (const el of document.querySelectorAll('.cdbar')) {

@@ -214,7 +214,7 @@ function renderLobby() {
     .join('');
   const vipP = S.pmap[S.vip];
   const html = `
-    <div class="lobby">
+    <div class="lobby ${S.catalog.length > 60 ? 'dense' : ''}">
       <div class="col gap2">
         <div class="qrcard">
           <div style="font-weight:900;font-size:1.15rem;margin-bottom:.3rem">📱 Scanne pour jouer</div>
@@ -230,7 +230,7 @@ function renderLobby() {
           <div class="h2">Choisis un jeu</div>
           <div class="sub">${vipP ? `${avatarHTML(vipP, 'sm')} <b style="color:#fff">${esc(vipP.name)}</b> choisit sur son téléphone` : 'Rejoins le salon pour choisir un jeu'}</div>
         </div>
-        <div class="gamegrid">${cards}
+        <div class="gamegrid ${S.catalog.length > 60 ? 'dense' : ''}">${cards}
           <div class="card gdetail" style="--c:${sel.color};border-color:${sel.color}">
             <div class="row gap2"><span style="font-size:3.4rem">${sel.emoji}</span>
               <div class="grow"><div class="h2">${esc(sel.name)}</div><div class="sub" style="font-size:1.15rem">${esc(sel.tagline)}</div></div>

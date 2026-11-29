@@ -192,7 +192,8 @@ function renderTop() {
   const show = S.joined && p;
   top.classList.toggle('hide', !show);
   if (!show) return;
-  setHTML(top, `${avatarHTML(p)}<span class="grow">${esc(p.name)}${S.vip === p.id ? ' 👑' : ''}</span><span class="pts">${p.points} pts</span><span class="rc">${esc(S.code)}</span>`);
+  setHTML(top, `${avatarHTML(p)}<span class="grow">${esc(p.name)}${S.vip === p.id ? ' 👑' : ''}</span><span class="pts">${p.points} pts</span><span class="rc">${esc(S.code)}</span><button id="snd" style="background:none;border:0;font-size:1.1rem;padding:0 .2rem" title="Sons">${sfx.muted ? '🔇' : '🔊'}</button>`);
+  $('#snd')?.addEventListener('click', () => { sfx.setMuted(!sfx.muted); renderTop(); });
 }
 
 function render() {
@@ -215,7 +216,7 @@ function renderJoin() {
   const name = (s?.name ?? localStorage.getItem('pp_name') ?? '').slice(0, 14);
   S.avatar ??= s?.avatar ?? AVATARS[Math.floor(Math.random() * AVATARS.length)];
   const html = `<div class="joinbox">
-    <div class="tc"><div style="font-size:4rem">🎉</div><div class="h1" style="font-size:2.4rem">POP PARTY</div><div class="sub">51 mini-jeux • regarde la TV, joue ici</div></div>
+    <div class="tc"><div style="font-size:4rem">🎉</div><div class="h1" style="font-size:2.4rem">POP PARTY</div><div class="sub">81 mini-jeux • regarde la TV, joue ici</div></div>
     ${S.err ? `<div class="card tc" style="border-color:var(--pink);color:var(--pink);font-weight:800">${esc(S.err)}</div>` : ''}
     <div><div class="sub" style="margin-bottom:.3rem">Code du salon</div>
       <input class="txt tc" id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" value="${esc(S.code)}" style="letter-spacing:.4em;font-size:1.8rem;text-transform:uppercase"></div>
@@ -269,7 +270,7 @@ function renderLobby() {
   if (isVip) {
     const ok = sel && (sel.bots ? n >= 1 && n <= sel.max : n >= sel.min && n <= sel.max) && (!sel.adult || v.adult);
     const f = S.filter ?? 'all';
-    const FILTERS = [['all', 'Tous'], ['duo', '👫 À 2'], ['cartes', '🃏 Cartes'], ['plateau', '♟️ Plateau'], ['course', '🏁 Course'], ['strategie', '🧩 Stratégie'], ['cuisine', '🍳 Cuisine'], ['reflexion', '🧠 Réflexion'], ['drole', '😂 Drôle'], ['adulte', '🔞 18+'], ['action', '⚡ Action'], ['quiz', '❓ Quiz'], ['equipe', '👥 Équipes']];
+    const FILTERS = [['all', 'Tous'], ['duo', '👫 À 2'], ['cartes', '🃏 Cartes'], ['plateau', '♟️ Plateau'], ['arcade', '🕹️ Arcade'], ['mots', '🔤 Mots'], ['des', '🎲 Dés'], ['course', '🏁 Course'], ['strategie', '🧩 Stratégie'], ['cuisine', '🍳 Cuisine'], ['reflexion', '🧠 Réflexion'], ['drole', '😂 Drôle'], ['adulte', '🔞 18+'], ['action', '⚡ Action'], ['quiz', '❓ Quiz'], ['equipe', '👥 Équipes']];
     const shown = S.catalog.filter((g) => f === 'all' || (f === 'duo' ? (g.bots || g.min <= 2) && g.max >= 2 : f === 'adulte' ? g.adult : g.tags?.includes(f)));
     const list = shown
       .map((g) => {
@@ -336,6 +337,10 @@ function renderIntro() {
 function renderPodium() {
   const v = S.view;
   const r = v.ranking.find((x) => x.id === S.me?.id);
+  if (S.podShown !== v.deadline) {
+    S.podShown = v.deadline;
+    sfx.play(r?.rank === 1 ? 'fanfare' : r && r.rank > 1 && v.ranking.length === 2 ? 'lose' : 'ding');
+  }
   const isVip = S.vip === S.me?.id;
   const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
   setHTML(main, `<div class="waitbox"><div class="em">${r ? medals[r.rank] ?? '🎖️' : '👀'}</div>
@@ -386,6 +391,9 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') { keepAwake(); if (link.connected && S.joined) doJoin(); }
 });
 window.addEventListener('pointerdown', () => { sfx.unlock(); if (!wake) keepAwake(); }, { once: true });
+
+// Petit « clic » sur chaque bouton de la manette (désactivable avec 🔊 en haut).
+document.addEventListener('pointerdown', (e) => { if (e.target.closest?.('button:not(#snd):not([disabled])')) sfx.play('click'); }, { passive: true });
 
 startTicker();
 render();

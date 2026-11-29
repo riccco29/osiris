@@ -131,6 +131,14 @@ textarea.txt { resize: none; min-height: 6rem; }
 .gcard .nm { font-size: 0.7rem; font-weight: 900; line-height: 1.1; margin-top: 0.15rem; min-height: 1.7rem; display: flex; align-items: center; justify-content: center; }
 .gcard .pl { font-size: 0.68rem; font-weight: 800; opacity: 0.7; }
 .gcard .ad { position: absolute; top: 0.15rem; right: 0.2rem; font-size: 0.9rem; }
+.lobby.dense { grid-template-columns: 17rem 1fr 17rem; gap: 1.2rem; }
+.gamegrid.dense { grid-template-columns: repeat(14, 1fr); gap: 0.3rem; }
+.lobby.dense .gdetail { padding: 0.6rem 1rem; }
+.lobby.dense .gdetail > div:last-child { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 1rem !important; }
+.gamegrid.dense .gcard { padding: 0.3rem 0.1rem; border-radius: 0.65rem; }
+.gamegrid.dense .gcard .em { font-size: 1.5rem; }
+.gamegrid.dense .gcard .nm { font-size: 0.62rem; min-height: 1.45rem; }
+.gamegrid.dense .gcard .pl { font-size: 0.6rem; }
 .gcard.lock { filter: grayscale(0.7); opacity: 0.55; }
 .gcard.sel { transform: scale(1.1); border-color: #fff; z-index: 2; box-shadow: 0 0 2rem color-mix(in srgb, var(--c) 70%, transparent); }
 .gcard.off { opacity: 0.35; }
