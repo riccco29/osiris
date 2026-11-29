@@ -15,6 +15,7 @@ export const CATS = {
   math: ['➗', 'Maths'],
   fun: ['😂', 'Humour'],
   veh: ['🚗', 'Véhicules'],
+  adult: ['🔞', 'Devinettes & blagues 18+'],
 };
 
 export const QUESTIONS = [

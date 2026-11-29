@@ -1,6 +1,7 @@
 import { Game } from '../game.js';
 import { sample, shuffle, rnd } from '../util.js';
 import { QUESTIONS, CATS } from '../data/quiz.js';
+import { ADULT_QUESTIONS } from '../data/quiz-adult.js';
 
 const TIME = 15000;
 const REVEAL = 6000;
@@ -11,7 +12,7 @@ export default class Quiz extends Game {
     name: 'Quiz Éclair',
     emoji: '🧠',
     tagline: 'Culture générale : la vitesse paie !',
-    desc: 'Questions à 4 choix sur tous les sujets. Plus tu réponds vite, plus tu marques. Enchaîne les bonnes réponses pour des bonus de série.',
+    desc: 'Questions à 4 choix sur tous les sujets (cuisine, animaux, maths, humour, véhicules…). Plus tu réponds vite, plus tu marques. Enchaîne les bonnes réponses pour des bonus de série. Active le mode 18+ pour ajouter des devinettes et blagues coquines.',
     rules: [
       'Une question apparaît sur la TV, 4 réponses possibles.',
       'Réponds sur ton téléphone : plus tu es rapide, plus tu gagnes de points.',
@@ -25,7 +26,14 @@ export default class Quiz extends Game {
   };
 
   start() {
-    this.qs = sample(QUESTIONS, this.rounds(10));
+    const n = this.rounds(10);
+    if (this.opts.adult) {
+      // Mode 18+ : environ 40 % de devinettes et blagues pour adultes mélangées aux questions classiques.
+      const na = Math.min(ADULT_QUESTIONS.length, Math.max(1, Math.round(n * 0.4)));
+      this.qs = shuffle([...sample(ADULT_QUESTIONS, na), ...sample(QUESTIONS, n - na)]);
+    } else {
+      this.qs = sample(QUESTIONS, n);
+    }
     this.i = -1;
     this.streak = Object.fromEntries(this.ids.map((id) => [id, 0]));
     this.next();

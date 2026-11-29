@@ -42,6 +42,16 @@ node tests/remote-check.mjs http://127.0.0.1:3000 quiz,kolor,oie,burger,wolf,che
 status=$?
 
 sleep 6
+# Mémoire réellement utilisée par l'appli (serveur Node + WebView + jeux) : utile pour les télés à peu de RAM
+{
+  echo "=== dumpsys meminfo fr.popparty.tv ==="
+  adb shell dumpsys meminfo fr.popparty.tv | head -45
+  echo "=== mémoire totale de l'émulateur ==="
+  adb shell "grep -E 'MemTotal|MemAvailable' /proc/meminfo"
+  echo "=== processus de l'appli (RSS en Ko) ==="
+  adb shell "ps -A -o PID,RSS,NAME | grep -E 'popparty|webview|chrome|sandboxed' "
+} > "$OUT/memoire.txt" 2>&1 || true
+cat "$OUT/memoire.txt"
 adb exec-out screencap -p > "$OUT/screen.png" || true
 adb logcat -d > "$OUT/logcat.txt"
 exit $status
