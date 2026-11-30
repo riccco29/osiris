@@ -31,7 +31,7 @@ const check = (ok, label) => {
     check(list.length > 0, `banque ${pool} : ${list.length} questions (dont en images)`);
   }
   check(bad.length === 0, `questions valides (2-4 choix distincts, wagon connu, sans doublon)${bad.length ? ' : ' + bad[0] : ''}`);
-  check(QUESTIONS.length + PIC_QUESTIONS.length >= 65 && ADULT_QUESTIONS.length + ADULT_PIC_QUESTIONS.length >= 25, 'assez de questions pour ne pas se répéter');
+  check(QUESTIONS.length + PIC_QUESTIONS.length >= 115 && ADULT_QUESTIONS.length + ADULT_PIC_QUESTIONS.length >= 25, 'assez de questions pour ne pas se répéter');
   check(PIC_QUESTIONS.every((x) => x.pic && x.o.every((o) => [...o].length <= 4)) && ADULT_PIC_QUESTIONS.every((x) => x.pic), 'questions en images : les choix sont des emojis');
   check(WHO.length >= 28 && ADULT_WHO.length >= 10 && new Set([...WHO, ...ADULT_WHO]).size === WHO.length + ADULT_WHO.length, `« qui est le plus susceptible de… » : ${WHO.length} + ${ADULT_WHO.length} en 18+, sans doublon`);
   check(WHO.every((w) => w.length < 90 && !/[?]$/.test(w)), 'phrases « susceptible de… » courtes et sans point d’interrogation');

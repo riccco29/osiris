@@ -157,7 +157,7 @@ Pensés pour le face-à-face (un robot joue si vous êtes seul) ; filtres **À 2
 Un jeu de soirée sur les joueurs, avec des textes **entièrement originaux** :
 
 - **Embarquement** : chaque joueur choisit une **carte de personnalité** (12 « voyageurs » : l'Explorateur, le Bouffon du wagon…) et peut prendre un **selfie** (sinon il garde son avatar). Les selfies ne sont jamais enregistrés : ils restent en mémoire le temps de la partie.
-- **Gares** : chaque gare est un wagon décoré avec 2 questions : un **pronostic** (réponds sur toi en secret, puis devine ce que le voyageur sous les projecteurs a répondu ; certaines questions sont **en images**) et un **« Qui est le plus susceptible de… ? »**.
+- **Gares** : chaque gare est un wagon décoré avec 2 questions : un **pronostic** (réponds sur toi en secret, puis devine ce que le voyageur sous les projecteurs a répondu ; **117 questions** au choix, dont des questions **en images**, sans répétition dans un même salon) et un **« Qui est le plus susceptible de… ? »**.
 - **Points au consensus** : on marque en votant ou en répondant **comme les autres** (plus vous êtes nombreux, plus c'est payant). Chaque joueur a **2 jokers 🃏** qui doublent les points d'une question.
 - **Wagon-bar** : une confession drôle à écrire, les autres votent pour la meilleure. **Contrôle des billets** : qui a répondu quoi pendant le voyage ?
 - **Finale « portrait »** : chacun **dessine sur le selfie d'un autre joueur** (« transforme-le en pirate du rail… ») ; vote pour le portrait le plus réussi.
