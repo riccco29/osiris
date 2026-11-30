@@ -351,3 +351,65 @@ export const ADULT_PIC_QUESTIONS = [
   { w: 'bar', pic: true, q: 'Ton emoji de séduction ?', o: ['😏', '🔥', '😉', '🥂'] },
   { w: 'bar', pic: true, q: 'Ton emoji après un verre de trop ?', o: ['🤪', '😭', '🥴', '🤭'] },
 ];
+
+// ---------------------------------------------------------------------------------------------------------------
+// Terminus : annonces de fin de voyage, dans la voix du contrôleur (même ton que les annonces entre deux gares).
+// Le gagnant est « le voyageur qu'on connaît le mieux » (les points viennent de ce que les autres savent de lui).
+// {nom} = le gagnant, {noms} = les gagnants à égalité.
+// ---------------------------------------------------------------------------------------------------------------
+export const FINALE = {
+  /** Titre de la TV quand un voyageur gagne seul. */
+  titles: [
+    'Terminus ! On connaît {nom} par cœur',
+    'Tout le monde descend : {nom} est un livre ouvert',
+    'Fin du voyage : {nom}, le voyageur qu’on connaît le mieux',
+    'Terminus ! {nom} n’a plus aucun secret pour personne',
+  ],
+  /** Annonce du contrôleur sous le titre. */
+  speeches: [
+    'Ici votre contrôleur : billets vérifiés, secrets confirmés. {nom} est le voyageur qu’on connaît le mieux du wagon. Même le chef de gare sait ce que {nom} commande au restaurant.',
+    'Attention à la marche en descendant ! Petit conseil à {nom} : cultivez un peu de mystère, car tout le wagon sait déjà tout. Le contrôleur propose une médaille et une cape d’invisibilité.',
+    'Annonce officielle : à force de répondre avec sincérité, {nom} est devenu un livre ouvert, avec les pages écornées et les passages surlignés. Le conducteur demande un autographe.',
+    'Mesdames et messieurs, un petit applaudissement : {nom} est le voyageur qu’on connaît par cœur. C’est un compliment : au moins, personne ne risque de perdre {nom} sur le quai.',
+    'Le service des objets trouvés confirme : tous les secrets de {nom} ont été retrouvés, étiquetés et rangés par ordre alphabétique. Au prochain voyage, un peu de mystère, c’est bon pour la santé.',
+  ],
+  /** Égalité en tête. */
+  tieTitles: ['Terminus ! {noms} arrivent à égalité', '{noms} : des livres ouverts, ex æquo !'],
+  tieSpeeches: [
+    'Impossible de les départager : on connaît {noms} exactement aussi bien. Le contrôleur a sorti la calculatrice, puis le mouchoir.',
+    'Photo-finish en gare ! {noms} n’ont aucun secret pour le wagon, et c’est à égalité. Le chef de gare réclame un deuxième voyage pour trancher.',
+  ],
+  /** Mode duo : phrase selon la complicité (en %). */
+  duo: [
+    [80, 'Vous êtes sur la même longueur d’onde : le contrôleur se demande si vous n’êtes pas la même personne en deux exemplaires.'],
+    [60, 'Belle complicité ! Vous vous connaissez bien, sauf peut-être le plat préféré de l’autre… vérifiez avant le dîner.'],
+    [40, 'À moitié complices : l’autre moitié, c’est le mystère. Idéal pour un deuxième voyage.'],
+    [0, 'Vous voyagez ensemble, mais visiblement sans vous écouter. Le contrôleur vous offre un café pour discuter.'],
+  ],
+  /** Étiquette sous chaque voyageur du podium (selon son rang). */
+  rankLabels: { 1: '🏆 Le plus connu du wagon', 2: '🥈 Presque un livre ouvert', 3: '🥉 Encore quelques mystères', last: '🕵️ Le grand mystère du wagon', other: '🧳 Voyageur à découvrir', duo2: '🥈 Encore un peu de mystère' },
+  /** Message personnel affiché sur le téléphone (titre + phrase), selon le rang. */
+  phone: {
+    1: ['🏆 Le voyageur qu’on connaît le mieux !', [
+      'Tu es un livre ouvert : tout le wagon sait comment tu réponds. Le contrôleur te félicite… et te conseille un peu de mystère.',
+      'On te connaît par cœur ! Tes réponses étaient presque devinées avant même que tu les donnes.',
+      'Le wagon entier pourrait écrire ta biographie. Ne change rien, ou change tout, pour voir.',
+    ]],
+    2: ['🥈 Presque un livre ouvert', [
+      'Il reste quelques pages collées, mais on a bien lu le début. Le contrôleur enquête sur la suite.',
+      'On te connaît bien, sauf pour les détails qui comptent. Reviens au prochain voyage !',
+    ]],
+    3: ['🥉 Encore quelques mystères', [
+      'Tu gardes tes secrets : le contrôleur n’a pas tout compris, et il adore ça.',
+      'On devine des morceaux de toi, mais le puzzle n’est pas fini.',
+    ]],
+    last: ['🕵️ Le grand mystère du wagon', [
+      'Personne n’a rien compris à tes réponses, c’est presque une victoire. Le contrôleur ouvre une enquête.',
+      'Tu es le plus imprévisible du train : même toi, tu ne sais pas ce que tu vas répondre.',
+    ]],
+    other: ['🧳 Voyageur à découvrir', [
+      'On a lu quelques chapitres de toi, mais le meilleur reste à venir. Le contrôleur garde ta place.',
+      'À moitié transparent, à moitié secret : le mélange parfait pour un voyageur de légende.',
+    ]],
+  },
+};

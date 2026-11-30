@@ -300,6 +300,7 @@ function renderPodium(v) {
   const rest = rk.filter((r) => !top.includes(r));
   const html = `<div class="podium">
     <div class="h1">${g?.emoji ?? ''} ${esc(v.title || 'Résultats')}</div>
+    ${v.extra?.speech ? `<div class="h3" style="max-width:64rem;text-align:center;font-weight:800;line-height:1.3;margin:-.2rem auto .4rem">${esc(v.extra.speech)}</div>` : ''}
     <div class="pod-row">${order
       .map((r, i) => {
         const p = S.pmap[r.id];

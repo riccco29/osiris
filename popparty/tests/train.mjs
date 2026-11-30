@@ -5,7 +5,7 @@ process.env.POPPARTY_SPEED = '40'; // minuteurs accélérés
 
 const { GAMES } = await import('../server/games/index.js');
 const D = await import('../server/data/train.js');
-const { QUESTIONS, ADULT_QUESTIONS, PIC_QUESTIONS, ADULT_PIC_QUESTIONS, WHO, ADULT_WHO, CONFESS, ADULT_CONFESS, WAGONS, STATIONS, ANNOUNCES, ARCHETYPES, PORTRAITS } = D;
+const { QUESTIONS, ADULT_QUESTIONS, PIC_QUESTIONS, ADULT_PIC_QUESTIONS, WHO, ADULT_WHO, CONFESS, ADULT_CONFESS, WAGONS, STATIONS, ANNOUNCES, ARCHETYPES, PORTRAITS, FINALE } = D;
 const Train = GAMES.train;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
@@ -32,7 +32,13 @@ const check = (ok, label) => {
   }
   check(bad.length === 0, `questions valides (2-4 choix distincts, wagon connu, sans doublon)${bad.length ? ' : ' + bad[0] : ''}`);
   check(QUESTIONS.length + PIC_QUESTIONS.length >= 115 && ADULT_QUESTIONS.length + ADULT_PIC_QUESTIONS.length >= 25, 'assez de questions pour ne pas se répéter');
-  check(PIC_QUESTIONS.every((x) => x.pic && x.o.every((o) => [...o].length <= 4)) && ADULT_PIC_QUESTIONS.every((x) => x.pic), 'questions en images : les choix sont des emojis');
+  {
+  const all = [...FINALE.titles, ...FINALE.speeches, ...FINALE.tieTitles, ...FINALE.tieSpeeches];
+  const okSolo = [...FINALE.titles, ...FINALE.speeches].every((t) => t.includes('{nom}') && !t.includes('{noms}'));
+  const okTie = [...FINALE.tieTitles, ...FINALE.tieSpeeches].every((t) => t.includes('{noms}'));
+  check(all.length >= 12 && okSolo && okTie && FINALE.duo.length === 4 && FINALE.duo.at(-1)[0] === 0, 'annonces de fin de voyage : variables {nom} / {noms} cohérentes');
+}
+check(PIC_QUESTIONS.every((x) => x.pic && x.o.every((o) => [...o].length <= 4)) && ADULT_PIC_QUESTIONS.every((x) => x.pic), 'questions en images : les choix sont des emojis');
   check(WHO.length >= 28 && ADULT_WHO.length >= 10 && new Set([...WHO, ...ADULT_WHO]).size === WHO.length + ADULT_WHO.length, `« qui est le plus susceptible de… » : ${WHO.length} + ${ADULT_WHO.length} en 18+, sans doublon`);
   check(WHO.every((w) => w.length < 90 && !/[?]$/.test(w)), 'phrases « susceptible de… » courtes et sans point d’interrogation');
   check(ARCHETYPES.length >= 12 && new Set(ARCHETYPES.map((c) => c.id)).size === ARCHETYPES.length && ARCHETYPES.length >= 8, `${ARCHETYPES.length} cartes de personnalité distinctes (assez pour 8 joueurs)`);
@@ -238,6 +244,15 @@ check(!!result && result.ranking.length === 3, 'la partie se termine avec un cla
 check(!!result && result.ranking.every((r) => typeof r.score === 'number') && result.ranking[0].score >= result.ranking[2].score, 'classement trié par score');
 check(!!result && result.ranking.some((r) => r.note), `titres de fin de voyage attribués (${result?.ranking.map((r) => r.note).filter(Boolean).join(', ')})`);
 check(!!result && !/complicité/.test(result.o?.title ?? ''), 'à 3 joueurs : pas de verdict de duo');
+{
+  // Terminus : le gagnant est « le voyageur qu'on connaît le mieux », annoncé dans la voix du contrôleur, avec un message pour chacun.
+  const top = result?.ranking.filter((r) => r.score === result.ranking[0].score).map((r) => players.find((p) => p.id === r.id)?.name) ?? [];
+  const e = result?.o?.extra;
+  check(!!result && top.every((n) => (result.o.title + ' ' + e?.speech).includes(n)), `fin de voyage : le titre et l'annonce nomment le gagnant (« ${result?.o?.title} »)`);
+  check(!!e?.speech && !/[{}]/.test(e.speech + result.o.title), 'fin de voyage : annonce du contrôleur sans variable oubliée');
+  check(!!e && players.every((p) => e.lines?.[p.id]?.h && e.lines?.[p.id]?.s), 'fin de voyage : un message personnel pour chaque voyageur');
+  check(!!result && result.ranking[0].note.startsWith('🏆'), 'fin de voyage : le premier est « le plus connu du wagon »');
+}
 check(errors.length === 0, `aucune erreur interne${errors.length ? ' : ' + errors[0] : ''}`);
 
 // ---- mode duo : 2 humains sans robot => verdict de complicité, on peut voter pour soi-même

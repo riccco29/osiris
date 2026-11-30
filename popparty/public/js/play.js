@@ -342,10 +342,12 @@ function renderPodium() {
     sfx.play(r?.rank === 1 ? 'fanfare' : r && r.rank > 1 && v.ranking.length === 2 ? 'lose' : 'ding');
   }
   const isVip = S.vip === S.me?.id;
+  const mine = v.extra?.lines?.[S.me?.id] ?? null; // message personnalisé du jeu (ex. Train des Révélations)
   const medals = { 1: '🥇', 2: '🥈', 3: '🥉' };
   setHTML(main, `<div class="waitbox"><div class="em">${r ? medals[r.rank] ?? '🎖️' : '👀'}</div>
-    <div class="h2">${r ? (r.rank === 1 ? 'Victoire !' : `${r.rank}${r.rank === 1 ? 'er' : 'e'} place`) : 'Partie terminée'}</div>
+    <div class="h2">${mine ? esc(mine.h.replace(/^\p{Extended_Pictographic}\uFE0F?\s*/u, '')) : r ? (r.rank === 1 ? 'Victoire !' : `${r.rank}${r.rank === 1 ? 'er' : 'e'} place`) : 'Partie terminée'}</div>
     ${r ? `<div class="h3" style="color:var(--yel)">+${r.gain} points</div>` : ''}
+    ${mine ? `<div class="sub" style="font-weight:700;line-height:1.35">${esc(mine.s)}</div>` : ''}
     <div class="sub">${r?.score !== undefined && r ? `Score : ${esc(String(r.score))} ${esc(r.note)}` : ''}</div></div>
     ${isVip ? `<div class="col gap1"><button class="btn block xl" id="replay" style="--c:var(--teal)">🔁 Rejouer</button><button class="btn block" id="menu" style="--c:var(--blue)">📋 Menu des jeux</button><button class="btn ghost vipx" style="--c:var(--yel);margin-top:.5rem">🔁 Passer le VIP à un autre joueur</button></div>` : '<div class="sub tc">Le 👑 choisit la suite…</div>'}
     ${reactsHTML()}`);

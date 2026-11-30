@@ -199,7 +199,7 @@ function tvRender(v, ctx) {
       break;
     }
     case 'who':
-      setHTML(body, `${head}<div class="tr-q"><small>Qui est le plus susceptible de…</small>${esc(v.text)} ?</div><div class="tr-sub">Vote sur ton téléphone : plus vous êtes nombreux à choisir le même, plus vous marquez ! 🃏 Un joker double tes points.</div><div class="tr-cands">${players.filter((p) => p.connected).map((p) => `<div class="tr-cand ${v.voted.includes(p.id) ? '' : 'dim'}">${face(p, 'xl')}${esc(p.name)}${v.voted.includes(p.id) ? '<span>✅ a voté</span>' : ''}</div>`).join('')}</div>`);
+      setHTML(body, `${head}<div class="tr-q"><small>Qui est le plus susceptible de…</small>${esc(v.text)} ?</div><div class="tr-sub">Vote sur ton téléphone : plus vous êtes nombreux à choisir le même, plus vous marquez ! 🃏 Un joker double tes points.</div><div class="tr-cands">${players.filter((p) => p.connected).map((p) => `<div class="tr-cand ${v.voted.includes(p.id) ? '' : 'dim'}">${face(p, 'xl')}${esc(p.name)}${v.voted.includes(p.id) ? '<span>✅ a composté son vote</span>' : ''}</div>`).join('')}</div>`);
       break;
     case 'whores': {
       const r = v.res;
@@ -436,7 +436,7 @@ export default {
             <input type="file" id="trfile" accept="image/*" capture="user" hidden>
             <div class="col gap1 grow" style="min-width:0"><div class="sub">Ton visage pour le voyage</div>
             <div class="row gap1" style="flex-wrap:wrap"><button class="btn sm" id="trcam" style="--c:var(--blue)">📸 ${mySelfie ? 'Reprendre' : 'Selfie'}</button><button class="btn sm ghost" id="trskip">${v.skipped ? '✅ ' : ''}Mon avatar</button></div></div></div>`;
-          const changed = setHTML(root, `${head}${selfie}<div class="h3 tc" style="font-size:1.05rem">Choisis ta carte de personnalité</div><div class="trp-cards">${cards}</div><div class="sub tc" style="min-height:2.4rem">${mine ? `${mine.e} <b>${esc(mine.n)}</b> — ${esc(mine.d)}` : 'Touche une carte pour la choisir'}</div>${v.ready ? '<div class="sub tc">✅ Prêt ! On attend les autres<span class="dots"></span></div>' : ''}`);
+          const changed = setHTML(root, `${head}${selfie}<div class="h3 tc" style="font-size:1.05rem">Choisis ta carte de personnalité</div><div class="trp-cards">${cards}</div><div class="sub tc" style="min-height:2.4rem">${mine ? `${mine.e} <b>${esc(mine.n)}</b> — ${esc(mine.d)}` : 'Touche une carte pour la choisir'}</div>${v.ready ? '<div class="sub tc">✅ Billet composté ! On attend les retardataires<span class="dots"></span></div>' : ''}`);
           if (changed) {
             $$('button[data-card]', root).forEach((b) => (b.onclick = () => { ctx.vibrate(20); ctx.send({ a: 'card', c: b.dataset.card }); }));
             $('#trcam', root).onclick = () => $('#trfile', root).click();
@@ -457,7 +457,7 @@ export default {
           break;
         case 'ask': {
           const t = pm[v.target];
-          setHTML(root, `${head}<div class="card tc" style="font-weight:800"><span class="sub">${v.wagon[0]} ${esc(v.wagon[1])} · question sur TOI</span><br>${esc(v.q)}</div>${choose(v.o, v.mine, { pic: v.pic })}${v.mine !== null ? `<div class="sub tc">✅ Réponse enregistrée — on attend les autres<span class="dots"></span></div>` : `<div class="sub tc">Réponds en toute sincérité… ou presque. 😏${t ? ` (${esc(t.name)} sera sous les projecteurs !)` : ''}</div>`}`);
+          setHTML(root, `${head}<div class="card tc" style="font-weight:800"><span class="sub">${v.wagon[0]} ${esc(v.wagon[1])} · question sur TOI</span><br>${esc(v.q)}</div>${choose(v.o, v.mine, { pic: v.pic })}${v.mine !== null ? `<div class="sub tc">✅ Réponse validée par le contrôleur — on attend les voyageurs lents<span class="dots"></span></div>` : `<div class="sub tc">Réponds en toute sincérité… ou presque. 😏${t ? ` (${esc(t.name)} sera sous les projecteurs !)` : ''}</div>`}`);
           if (v.mine === null) bind('data-i', 'ans');
           break;
         }
@@ -466,7 +466,7 @@ export default {
           if (v.isTarget) {
             setHTML(root, `${head}${wait('🔦', 'Tu es sous les projecteurs !', `Les autres devinent ta réponse…<br>Tu as répondu : ${quote(v.o[v.tAns] ?? '?')}`)}`);
           } else {
-            setHTML(root, `${head}<div class="card tc" style="font-weight:800"><span class="sub">🔦 Que va répondre ${esc(t?.name ?? '?')} ?</span><br>${esc(v.q)}</div>${jokerRow(v.jk)}${choose(v.o, v.mine, { pic: v.pic })}${v.mine !== null ? `<div class="sub tc">✅ Pronostic enregistré<span class="dots"></span></div>` : ''}`);
+            setHTML(root, `${head}<div class="card tc" style="font-weight:800"><span class="sub">🔦 Que va répondre ${esc(t?.name ?? '?')} ?</span><br>${esc(v.q)}</div>${jokerRow(v.jk)}${choose(v.o, v.mine, { pic: v.pic })}${v.mine !== null ? `<div class="sub tc">✅ Pronostic composté : le contrôleur hoche la tête<span class="dots"></span></div>` : ''}`);
             if (v.mine === null) bind('data-i', 'guess');
             bindJoker();
           }
@@ -501,7 +501,7 @@ export default {
         }
         case 'write': {
           if (v.mine !== null) {
-            setHTML(root, `${head}<div class="card tc" style="font-weight:800">${esc(v.prompt)}</div>${wait('✅', 'Confession envoyée !', 'On attend les autres<span class="dots"></span>')}`);
+            setHTML(root, `${head}<div class="card tc" style="font-weight:800">${esc(v.prompt)}</div>${wait('✅', 'Confession déposée au wagon-bar !', 'On attend les autres bavards<span class="dots"></span>')}`);
             break;
           }
           const changed = setHTML(root, `${head}<div class="card tc h3" style="line-height:1.25">${esc(v.prompt)}</div>
@@ -518,7 +518,7 @@ export default {
           const list = v.entries
             .map((e) => `<button class="btn block" data-k="${e.k}" ${e.own ? 'disabled' : ''} style="--c:${e.own ? '#555' : CHOICE_COLORS[e.k % 4]};color:${!e.own && e.k % 4 === 2 ? '#14143c' : '#fff'};flex:1;text-align:left;font-size:1.1rem;line-height:1.2;${v.mine === e.k ? 'outline:.3rem solid #fff;' : v.mine !== null ? 'opacity:.45;' : ''}">${LET[e.k]} — ${esc(e.text)}${e.own ? ' <small>(la tienne)</small>' : ''}</button>`)
             .join('');
-          setHTML(root, `${head}<div class="card tc" style="font-weight:800">${esc(v.prompt)}</div><div class="sub tc">${v.mine !== null ? '✅ Vote enregistré' : 'Laquelle est la plus drôle ?'}</div><div class="col gap1 grow" style="min-height:0">${list}</div>`);
+          setHTML(root, `${head}<div class="card tc" style="font-weight:800">${esc(v.prompt)}</div><div class="sub tc">${v.mine !== null ? '✅ Vote composté, merci voyageur' : 'Laquelle est la plus drôle ?'}</div><div class="col gap1 grow" style="min-height:0">${list}</div>`);
           if (v.mine === null) $$('button[data-k]', root).forEach((b) => (b.onclick = () => { ctx.vibrate(25); ctx.send({ a: 'vote', k: Number(b.dataset.k) }); }));
           break;
         }
@@ -540,7 +540,7 @@ export default {
           if (c.kind === 'who') {
             list = `<div class="pickgrid grow" style="align-content:start">${c.ids.map((id, k) => `<button class="pickbtn ${v.mine === k ? 'sel' : v.mine !== null ? 'off' : ''}" data-c="${k}" style="--c:${pm[id]?.color ?? '#888'}">${pm[id] ? avatarHTML(pm[id], 'lg') : ''}<b>${esc(pm[id]?.name ?? '?')}</b></button>`).join('')}</div>`;
           } else list = choose(c.opts, v.mine, { attrs: 'data-c' });
-          setHTML(root, `${head}<div class="card tc" style="font-weight:800">${esc(c.text)}</div>${jokerRow(v.jk)}${list}${v.mine !== null ? '<div class="sub tc">✅ Réponse enregistrée<span class="dots"></span></div>' : ''}`);
+          setHTML(root, `${head}<div class="card tc" style="font-weight:800">${esc(c.text)}</div>${jokerRow(v.jk)}${list}${v.mine !== null ? '<div class="sub tc">✅ Réponse validée par le contrôleur<span class="dots"></span></div>' : ''}`);
           if (v.mine === null) bind('data-c', 'ctrl');
           bindJoker();
           break;
@@ -556,7 +556,7 @@ export default {
             break;
           }
           if (v.done) {
-            setHTML(root, `${head}${wait('✅', 'Dessin envoyé !', 'On attend les autres artistes<span class="dots"></span>')}`);
+            setHTML(root, `${head}${wait('✅', 'Chef-d’œuvre livré au wagon !', 'On attend les autres artistes<span class="dots"></span>')}`);
             break;
           }
           const COLORS = ['#ff4d6d', '#ffd166', '#4cc9f0', '#2ec4b6', '#ffffff', '#111111'];
@@ -569,7 +569,7 @@ export default {
         }
         case 'pvote': {
           const list = v.entries.map((e) => `<button data-k="${e.k}" ${e.own ? 'disabled' : ''} class="${v.mine === e.k ? 'sel' : ''}"><img src="${e.img}" alt="">${LET[e.k]} — ${esc(e.prompt)}${e.own ? ' (le tien)' : ''}</button>`).join('');
-          setHTML(root, `${head}<div class="sub tc">${v.mine !== null ? '✅ Vote enregistré' : 'Quel portrait est le plus réussi ?'}</div><div class="trp-pics">${list}</div>`);
+          setHTML(root, `${head}<div class="sub tc">${v.mine !== null ? '✅ Vote composté, merci voyageur' : 'Quel portrait est le plus réussi ?'}</div><div class="trp-pics">${list}</div>`);
           if (v.mine === null) $$('button[data-k]', root).forEach((b) => (b.onclick = () => { ctx.vibrate(25); ctx.send({ a: 'pvote', k: Number(b.dataset.k) }); }));
           break;
         }

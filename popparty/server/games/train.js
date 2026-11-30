@@ -2,7 +2,7 @@ import { Game } from '../game.js';
 import { shuffle, pick, rnd, cleanText } from '../util.js';
 import {
   QUESTIONS, ADULT_QUESTIONS, PIC_QUESTIONS, ADULT_PIC_QUESTIONS, WHO, ADULT_WHO, CONFESS, ADULT_CONFESS, BOT_CONFESS,
-  STATIONS, ANNOUNCES, WAGONS, ARCHETYPES, PORTRAITS,
+  STATIONS, ANNOUNCES, WAGONS, ARCHETYPES, PORTRAITS, FINALE,
 } from '../data/train.js';
 
 const BOARD_MS = 50000;
@@ -712,10 +712,44 @@ export default class Train extends Game {
         taken.add(best);
       }
     }
+    // Classement et rangs (égalité si même score), puis annonces de fin de voyage dans la voix du contrôleur.
+    const rk = this.rankByScore();
+    const ranks = rk.map((r, i) => (i > 0 && r.score === rk[i - 1].score ? null : i + 1));
+    ranks.forEach((v, i) => (ranks[i] = v ?? ranks[i - 1]));
+    const nameOf = (id) => this.player(id)?.name ?? '?';
+    const list = (ids) => ids.map(nameOf).join(', ').replace(/, ([^,]*)$/, ' et $1');
+    const winners = rk.filter((_, i) => ranks[i] === 1).map((r) => r.id);
+    const L = FINALE.rankLabels;
+    const phone = {};
+    const ranking = rk.map((r, i) => {
+      const rank = ranks[i];
+      const last = i === rk.length - 1 && rk.length > 2 && rank > 1;
+      const duo2 = rk.length === 2 && rank === 2;
+      const label = rank === 1 ? L[1] : duo2 ? L.duo2 : rank === 2 ? L[2] : rank === 3 ? L[3] : last ? L.last : L.other;
+      const key = rank === 1 ? 1 : duo2 ? 2 : rank === 2 ? 2 : rank === 3 ? 3 : last ? 'last' : 'other';
+      const [h, lines] = FINALE.phone[key];
+      phone[r.id] = { h, s: pick(lines) };
+      return { ...r, note: [label, notes[r.id]?.note].filter(Boolean).join(' · ') };
+    });
+    const sub = (t, nom, noms) => t.replaceAll('{nom}', nom).replaceAll('{noms}', noms);
+    let title;
+    let speech;
+    if (winners.length === 1) {
+      title = sub(pick(FINALE.titles), nameOf(winners[0]), '');
+      speech = sub(pick(FINALE.speeches), nameOf(winners[0]), '');
+    } else {
+      title = sub(pick(FINALE.tieTitles), '', list(winners));
+      speech = sub(pick(FINALE.tieSpeeches), '', list(winners));
+    }
     // Mode duo : un score de complicité commun.
     const duo = this.players.length === 2 && this.players.every((p) => !p.bot) && this.gtot > 0;
-    const title = duo ? `Le Train des Révélations — complicité du duo : ${Math.round((100 * this.gok) / this.gtot)} %` : 'Le Train des Révélations — terminus !';
-    this.finish(this.rankByScore(notes), { title });
+    if (duo) {
+      const pct = Math.round((100 * this.gok) / this.gtot);
+      title = `Terminus ! Complicité du duo : ${pct} %`;
+      const tier = FINALE.duo.find(([min]) => pct >= min)[1];
+      speech = `${tier} ${winners.length === 1 ? `Et le voyageur qu’on connaît le mieux : ${nameOf(winners[0])}.` : 'Et on vous connaît exactement aussi bien l’un que l’autre.'}`;
+    }
+    this.finish(ranking, { title, extra: { speech, lines: phone } });
   }
 
   // ----------------------------------------------------------------- vues
