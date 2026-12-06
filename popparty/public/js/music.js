@@ -214,5 +214,5 @@ export const GAME_MUSIC = {
   gomoku: 'zen', othello: 'think', breakthrough: 'board', isola: 'chill', awale: 'zen', nim: 'chill', boxes: 'cozy', foxgeese: 'mystery',
   hex: 'zen', morpion: 'cozy', quixo: 'think', frogs: 'cozy', halma: 'board',
   rpsls: 'arcade', pig: 'casino', guessnum: 'think', wordle: 'chill', hangman: 'mystery', anagram: 'cozy', quizduel: 'party', truefalse: 'party', d421: 'casino',
-  snake: 'arcade', flappy: 'arcade', dodge: 'action', coins: 'arcade', stack: 'chill', archery: 'western', fishing: 'zen', rhythm: 'party', justeprix: 'party',
+  snake: 'arcade', flappy: 'arcade', dodge: 'action', coins: 'arcade', stack: 'chill', archery: 'western', fishing: 'zen', rhythm: 'party', justeprix: 'party', photosafari: 'party', photogrimace: 'party', photolegende: 'cozy', photozoom: 'mystery', whoami: 'mystery', rebus: 'party', intrus: 'think', flags: 'arcade', blindtest: 'silence',
 };

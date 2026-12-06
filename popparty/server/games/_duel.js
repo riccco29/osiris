@@ -24,6 +24,12 @@ export const U = {
   rows: (rows, o = {}) => ({ t: 'rows', rows, ...o }),
   /** Nombre qui « défile » puis s'arrête sur v (révélation d'un prix, tirage d'une roue). */
   spin: (v, o = {}) => ({ t: 'spin', v, ...o }),
+  /** Une photo (src) ou, à défaut, un emoji sur fond de couleur. o : { size, blur: { t0, deadline, px }, tag, bg }. */
+  photo: (src, o = {}) => ({ t: 'photo', src, ...o }),
+  /** Galerie de photos : items [{ k, src | emoji, bg, n, label, sub, sel, off, win }] ; click : les téléphones peuvent voter. */
+  gallery: (items, o = {}) => ({ t: 'gal', items, ...o }),
+  /** Bouton « appareil photo » : envoie { a: act, img } (JPEG réduit). facing : 'user' (selfie) | 'environment'. */
+  camera: (o = {}) => ({ t: 'cam', ...o }),
   timer: () => ({ t: 'timer' }),
   gap: () => ({ t: 'gap' }),
 };

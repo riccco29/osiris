@@ -148,6 +148,17 @@ const server = http.createServer(async (req, res) => {
       res.end(text);
       return;
     }
+    const ph = /^\/photo\/([A-Za-z0-9]{3,10})\/([A-Za-z0-9]{6,32})\.jpg$/.exec(p);
+    if (ph) {
+      const buf = mgr.rooms.get(ph[1].toUpperCase())?.photos.get(ph[2]);
+      if (!buf) {
+        res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('404');
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff' });
+      res.end(buf);
+      return;
+    }
     if (p === '/qr') {
       const text = url.searchParams.get('u') ?? '';
       if (!text || text.length > 300) {
@@ -223,7 +234,7 @@ setInterval(() => {
 
 server.listen(PORT, '0.0.0.0', () => {
   const lan = lanAddresses();
-  console.log('\n  🎉  POP PARTY — 82 mini-jeux, la TV affiche, les téléphones jouent\n');
+  console.log('\n  🎉  POP PARTY — 91 mini-jeux, la TV affiche, les téléphones jouent\n');
   console.log(`  📺  Écran TV (à ouvrir dans le navigateur de la TV / du PC) :`);
   console.log(`      http://localhost:${PORT}/tv`);
   for (const ip of lan) console.log(`      http://${ip}:${PORT}/tv`);

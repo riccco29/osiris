@@ -1,4 +1,4 @@
-import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS, sfx } from '/js/common.js';
+import { $, $$, esc, setHTML, cdHTML, barHTML, avatarHTML, injectCSS, sfx, clock } from '/js/common.js';
 
 // Client universel des jeux « à deux » : le serveur décrit l'écran (composants), ce fichier l'affiche sur la TV et
 // sur les téléphones (voir server/games/_duel.js pour la liste des composants).
@@ -85,6 +85,26 @@ injectCSS('ui', `
 .u-spin{font-size:4rem;font-weight:900;color:#ffd166;text-shadow:0 0 1.5rem #ffd16688;font-variant-numeric:tabular-nums;line-height:1.1;text-align:center}
 .u-spin.run{color:#fff;filter:blur(.6px)}.u-spin.big{font-size:5.5rem}
 .u.ph .u-spin{font-size:2.6rem}.u.ph .u-spin.big{font-size:3.4rem}
+.u-photo{position:relative;display:flex;justify-content:center;min-height:0;max-width:100%}
+.u-photo img,.u-photo .emo{max-width:100%;max-height:36vh;width:auto;height:auto;border-radius:1rem;box-shadow:0 .4rem 1.6rem #000a;display:block;background:#0006}
+.u-photo.lg img,.u-photo.lg .emo{max-height:46vh}
+.u-photo .emo{display:grid;place-items:center;font-size:7rem;width:min(26rem,70vw);height:min(18rem,32vh)}
+.u.ph .u-photo img{max-height:30vh}.u.ph .u-photo .emo{font-size:4.5rem;height:12rem}
+.u-photo .tag{position:absolute;left:.6rem;bottom:.6rem;background:#000b;border-radius:99px;padding:.15rem .8rem;font-weight:900;font-size:1.1rem}
+@keyframes uph{from{filter:blur(var(--b0,30px))}to{filter:blur(0)}}
+.u-photo.rev img{animation:uph var(--dur,30s) linear forwards;animation-delay:var(--dl,0s)}
+.u-gal{display:grid;grid-template-columns:repeat(var(--g,3),minmax(0,1fr));gap:.7rem;width:min(70rem,100%);align-content:start;min-height:0;overflow:auto}
+.u-gal.c1{--g:1}.u-gal.c2{--g:2}.u-gal.c3{--g:3}.u-gal.c4{--g:4}
+.u.ph .u-gal.c3,.u.ph .u-gal.c4{--g:2}
+.u-gp{position:relative;border-radius:1rem;overflow:hidden;background:#ffffff14;border:.25rem solid transparent;display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.25rem .25rem .4rem;user-select:none}
+.u-gp img,.u-gp .emo{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.7rem;display:block}
+.u-gp .emo{display:grid;place-items:center;font-size:3.6rem;background:var(--bg,#2c3170)}
+.u-gp .n{position:absolute;left:.5rem;top:.4rem;background:#000c;border-radius:99px;min-width:1.9rem;height:1.9rem;display:grid;place-items:center;font-weight:900;font-size:1rem;padding:0 .4rem}
+.u-gp b{font-size:1.05rem;line-height:1.1;text-align:center}.u-gp small{font-size:.9rem;opacity:.9;text-align:center;color:var(--yel);font-weight:800}
+.u-gp.clk{cursor:pointer}.u-gp.sel{border-color:#fff;background:#ffffff30}.u-gp.off{opacity:.45}.u-gp.win{border-color:var(--yel);background:#ffd16626}
+.u:not(.ph) .u-gp b{font-size:1.5rem}.u:not(.ph) .u-gp small{font-size:1.2rem}
+.u-cam{display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.u-cam .btn{font-size:1.4rem;padding:1.1rem 1.6rem}
 .u-gap{height:.3rem}
 @keyframes upulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 `);
@@ -109,7 +129,61 @@ function spinTick() {
 }
 
 let root = null;
-let cur = null; // contexte courant (envoi des messages, vibrations)
+let cur = null;
+
+// ---- appareil photo : le champ de fichier vit hors de la zone redessinée (sinon un rafraîchissement de l'écran l'effacerait
+// pendant que l'appli photo du téléphone est ouverte) ; la photo est réduite en JPEG avant l'envoi.
+let camInput = null;
+let camAct = 'photo';
+async function shrink(file, max = 520) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    let out = '';
+    for (const q of [0.7, 0.6, 0.5, 0.4, 0.3]) {
+      out = c.toDataURL('image/jpeg', q);
+      if (out.length <= 100000) break;
+    }
+    return out;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+function openCam(facing, act) {
+  camAct = act || 'photo';
+  if (!camInput) {
+    camInput = document.createElement('input');
+    camInput.type = 'file';
+    camInput.accept = 'image/*';
+    camInput.id = 'ucamfile';
+    camInput.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+    camInput.addEventListener('change', async () => {
+      const f = camInput.files?.[0];
+      if (!f) return;
+      try {
+        const img = await shrink(f);
+        cur?.send?.({ a: camAct, img });
+      } catch {
+        /* photo illisible : on peut réessayer */
+      }
+    });
+    document.body.appendChild(camInput);
+  }
+  if (facing) camInput.setAttribute('capture', facing);
+  else camInput.removeAttribute('capture');
+  camInput.value = '';
+  camInput.click();
+} // contexte courant (envoi des messages, vibrations)
 
 const send = (msg) => {
   cur?.send?.(msg);
@@ -183,6 +257,25 @@ function render(c, role, v, pm) {
       return v.deadline && v.phase !== 'over' ? `<div class="u-tm">${cdHTML(v.deadline)}${barHTML(v.t0, v.deadline)}</div>` : '';
     case 'gap':
       return '<div class="u-gap"></div>';
+    case 'photo': {
+      let sty = '';
+      let cls = '';
+      if (c.blur && c.src) {
+        // la photo se « développe » : le flou diminue jusqu'à l'échéance (animation calée sur l'horloge du serveur)
+        const total = Math.max(1000, c.blur.deadline - c.blur.t0);
+        const el = Math.max(0, Math.min(total, clock.now() - c.blur.t0));
+        sty = `--b0:${c.blur.px ?? 30}px;--dur:${total}ms;--dl:-${Math.round(el)}ms`;
+        cls = 'rev';
+      }
+      const inner = c.src ? `<img src="${esc(c.src)}" alt="" ${sty ? `style="${sty}"` : ''}>` : `<div class="emo" style="background:${c.bg ?? '#2c3170'}">${esc(c.emoji ?? '📷')}</div>`;
+      return `<div class="u-photo ${cls} ${c.size ?? ''}">${inner}${c.tag ? `<span class="tag">${esc(c.tag)}</span>` : ''}</div>`;
+    }
+    case 'gal':
+      return `<div class="u-gal c${c.cols ?? 3}">${c.items
+        .map((x) => `<div class="u-gp ${x.sel ? 'sel' : ''} ${x.off ? 'off' : ''} ${x.win ? 'win' : ''} ${phone && c.click && !x.off ? 'clk' : ''}" data-ik="${esc(String(x.k))}">${x.src ? `<img src="${esc(x.src)}" alt="">` : `<div class="emo" style="--bg:${x.bg ?? '#2c3170'}">${esc(x.emoji ?? '📷')}</div>`}${x.n !== undefined ? `<span class="n">${esc(String(x.n))}</span>` : ''}${x.label ? `<b>${esc(x.label)}</b>` : ''}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div>`)
+        .join('')}</div>`;
+    case 'cam':
+      return phone ? `<div class="u-cam">${c.note ? `<div class="u-text sm">${esc(c.note)}</div>` : ''}<button class="btn" data-cam="${esc(c.facing ?? '')}" data-act="${esc(c.act ?? 'photo')}" style="--c:${c.done ? '#2ec4b6' : '#ef476f'}">${esc(c.label ?? '📸 Prendre la photo')}</button></div>` : '';
     case 'rows':
       return `<div class="u-rows ${c.cols === 2 ? 'two' : ''}">${c.rows
         .map((r) => `<div class="u-row ${r.win ? 'win' : ''} ${r.dim ? 'dim' : ''}">${r.id && pm[r.id] ? avatarHTML(pm[r.id], 'sm') : ''}<span class="nm">${esc(r.id ? (pm[r.id]?.name ?? '?') : (r.a ?? ''))}</span><span class="v">${esc(r.b ?? '')}</span>${r.tag ? `<span class="tg">${esc(r.tag)}</span>` : ''}${r.gain !== undefined ? `<span class="gn">${r.gain > 0 ? '+' : ''}${esc(String(r.gain))}</span>` : ''}</div>`)
@@ -213,8 +306,13 @@ function paint(v, ctx) {
 }
 
 function onClick(e) {
-  const t = e.target.closest?.('[data-i],[data-ik],[data-bk],[data-kk],[data-nk],#uinok');
+  const t = e.target.closest?.('[data-i],[data-ik],[data-bk],[data-kk],[data-nk],[data-cam],#uinok');
   if (!t) return;
+  if (t.dataset.cam !== undefined) {
+    cur?.vibrate?.(12);
+    openCam(t.dataset.cam, t.dataset.act);
+    return;
+  }
   if (t.dataset.i !== undefined) {
     if (!t.classList.contains('clk')) return;
     send({ a: 'cell', i: Number(t.dataset.i) });
@@ -250,6 +348,10 @@ export default {
     mount(el) {
       el.innerHTML = '<div id="uiroot" style="height:100%"></div>';
       root = $('#uiroot', el);
+    },
+    // mélodies du Blind Test : jouées par la TV (synthétiseur du navigateur)
+    event(e, d) {
+      if (e === 'melody') sfx.melody?.(d.notes, d.bpm);
     },
     update(v, ctx) {
       paint(v, ctx);

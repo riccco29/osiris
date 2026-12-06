@@ -1,6 +1,6 @@
 # 🎉 Pop Party
 
-**82 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
+**91 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
 Prévu pour jouer **à deux** (avec des **robots** qui complètent s'il faut plus de joueurs, ou si tu es seul), jusqu'à 12 joueurs pour les jeux de groupe.
 Tout tourne **en local sur ton ordinateur** : aucune application à installer, aucun compte, aucune connexion Internet nécessaire.
 
@@ -52,7 +52,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **⚡ Mode léger** (télés à peu de mémoire) : plus de 3D (Burger Rush et Jeu de l'Oie en 2D), effets réduits, musique coupée par défaut. L'appli Android TV l'active toute seule si la télé a moins de 1,5 Go de RAM ; touche `L` (ou bouton ⚡) pour le basculer à la main.
 - **🔁 Zéro répétition** : dans un même salon, une question, un mot ou un défi déjà sorti ne revient qu'une fois toute la banque épuisée (d'un jeu à l'autre aussi).
 
-## Les 82 jeux
+## Les 91 jeux
 
 🤖 = **tous les jeux se lancent dès 1 joueur** et se jouent à 2 : des robots complètent automatiquement jusqu'au nombre de joueurs requis (réglable : 0 à 3 robots en plus). Les règles s'affichent 30 s sur la TV (on peut passer).
 
@@ -110,6 +110,15 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 | 🎳 | **Bowling Duel** | 🤖 1–2 | Vise, dose ta puissance, fais tomber toutes les quilles ! |
 | 🚂 | **Le Train des Révélations** | 🤖 1–8 | Un voyage en train, des questions « profondes » sur vous et beaucoup d'humour (voir ci-dessous). |
 | 💰 | **Le Juste Prix** | 🤖 1–12 | L'émission culte : devine les prix sans jamais les dépasser (8 types de manches, un animateur, un Final à points doubles). |
+| 📸 | **Chasse aux photos** | 🤖 1–12 | Un défi (« quelque chose de rond »…), tout le monde photographie, le jury vote pour la meilleure. |
+| 🤪 | **Concours de grimaces** | 🤖 1–12 | Un selfie avec la meilleure grimace, sans nom sur la TV : on vote pour la plus drôle. |
+| 💬 | **Photo-Légende** | 🤖 1–12 | Un photographe, des légendes anonymes : la plus drôle gagne. |
+| 🔍 | **Zoom mystère** | 🤖 1–12 | Un photographe prend un objet en photo, floue : devinez-le avant qu’elle ne devienne nette ! |
+| 🕵️ | **Qui suis-je ?** | 🤖 1–12 | Cinq indices un par un : plus tu attends, moins ça rapporte. |
+| 🧩 | **Rébus d’emojis** | 🤖 1–12 | 🦁👑 ? Retrouve le film, l’expression ou le mot caché. |
+| 🔎 | **L’intrus** | 🤖 1–12 | Quatre éléments, un seul n’a rien à faire là. |
+| 🏳️ | **Drapeaux** | 🤖 1–12 | Reconnais le drapeau, retrouve la capitale. |
+| 🎧 | **Blind Test** | 🤖 1–12 | La TV joue une mélodie célèbre : retrouve son titre ! |
 
 ### 💰 Le Juste Prix (2 à 12 joueurs, robots inclus)
 
@@ -127,6 +136,33 @@ Le jeu télé du Juste Prix, en version complète : un **animateur** à l'humour
 | 🏆 **Le Juste Prix Final** | Un gros produit (voiture, voyage, appartement…) et des **points doublés**. |
 
 Les robots jouent à leur niveau (facile : des prix fantaisistes, difficile : un flair redoutable et la recherche dichotomique au Plus ou Moins). À la fin, l'animateur sacre le gagnant, chaque joueur a son étiquette (🏆 Roi du Juste Prix, 🛒 Panier percé…) et un titre spécial (🎯 Prix pile, 🛒 Roi du caddie, ⚡ Rapide comme l'éclair…). Les prix sont des ordres de grandeur arrondis : on joue sur le flair, pas sur le centime.
+
+### 📸 Les jeux photo (de 2 à 12 joueurs, robots inclus)
+
+Les **téléphones prennent les photos, la TV les affiche** (filtre **📸 Photo** dans le menu).
+
+| Jeu | Principe |
+|---|---|
+| 📸 **Chasse aux photos** | Un défi s’affiche (« Prends en photo quelque chose de rond ») : tout le monde fouille la pièce. Les photos arrivent sur la TV **sans nom** et chacun vote pour sa préférée (pas la sienne). Photo envoyée +100, vote reçu +300, photo la plus votée +500. |
+| 🤪 **Concours de grimaces** | Même principe avec des selfies : « fais la tête de quelqu’un qui mord dans un citron »… |
+| 💬 **Photo-Légende** | À tour de rôle, un joueur est le photographe ; les autres écrivent (80 caractères) la légende la plus drôle ; légendes anonymes, vote, +400 par vote pour l’auteur et +100 pour le photographe. |
+| 🔍 **Zoom mystère** | Le photographe prend un objet en photo ; la TV l’affiche très floue puis de plus en plus nette. Les autres tapent ce qu’ils voient : plus tôt ils trouvent, plus ils gagnent (les fautes de frappe, accents et pluriels sont acceptés). La réponse n’est jamais envoyée avant la révélation. |
+
+- **Vie privée** : les photos ne sont **jamais enregistrées** sur disque ni envoyées sur Internet. Elles restent en mémoire du serveur (celui de la télé ou de votre ordinateur) le temps de la partie, sont servies uniquement aux appareils du salon et sont effacées au retour au menu ou à la fermeture du salon. Un salon garde au plus 80 photos, de 150 Ko maximum chacune, et seuls de vrais JPEG sont acceptés.
+- **Robots** : ils « photographient » un gros emoji sur fond de couleur et écrivent des légendes drôles. Le téléphone réduit chaque photo (520 px) avant de l’envoyer, ce qui reste fluide sur le Wi-Fi de la maison.
+- Le bouton ouvre **l’appareil photo du téléphone** (selfie ou caméra arrière selon le jeu) ; le téléphone peut demander l’autorisation la première fois. Sur ordinateur, un sélecteur de fichier s’ouvre à la place.
+
+### ❓ Cinq quiz originaux (de 2 à 12 joueurs, robots inclus)
+
+Un moteur commun : questions à 4 choix sur le téléphone, **points selon la rapidité** (500 à 1000), **bonus de série** (3 bonnes réponses d’affilée), bonus du plus rapide, un **animateur** qui commente, des robots à 3 niveaux et une annonce du vainqueur avec un titre par joueur.
+
+| Quiz | Contenu |
+|---|---|
+| 🕵️ **Qui suis-je ?** | 35 énigmes (animaux, objets, lieux, aliments) à 5 indices qui arrivent un par un : 1000 pts avec le 1er indice, jusqu’à 250 avec le 5e… mais une mauvaise réponse coûte 100 pts et bloque la question. |
+| 🧩 **Rébus d’emojis** | 64 rébus en emojis : films, expressions françaises et mots composés ; les fausses réponses sont de la même catégorie. |
+| 🔎 **L’intrus** | 57 séries de quatre éléments (fruits, animaux, nombres, pays, instruments…) avec une explication à chaque révélation. |
+| 🏳️ **Drapeaux** | 63 pays : reconnaître un drapeau, retrouver une capitale (avec ou sans le drapeau). |
+| 🎧 **Blind Test** | 8 mélodies du domaine public (Frère Jacques, Ode à la joie, Pour Élise, Jingle Bells…) jouées par le synthétiseur de la TV, rejouées une fois ; la musique de fond est coupée pendant ce jeu. |
 
 ### 🆕 30 jeux à deux (+ robots, sons et musiques)
 
@@ -218,7 +254,7 @@ npm test
 
 `npm test` vérifie aussi les banques de questions (format, doublons, séparation 18+), le transfert du VIP, l'anti-répétition et l'absence de regex Unicode côté serveur (inutilisables sur Android).
 
-Le test de fumée démarre le serveur et lance **chacun des 82 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
+Le test de fumée démarre le serveur et lance **chacun des 91 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
 
 ## Architecture
 
@@ -229,7 +265,7 @@ popparty/
 │  ├─ index.js        serveur HTTP (fichiers statiques, /qr) + WebSocket
 │  ├─ room.js         salons : joueurs, robots, VIP, mode 18+, menu, intro, podium
 │  ├─ game.js         classe de base des jeux (minuteurs sécurisés, scores, robots, événements)
-│  ├─ games/*.js      les 82 jeux (règles + état + IA des robots côté serveur)
+│  ├─ games/*.js      les 91 jeux (règles + état + IA des robots côté serveur)
 │  └─ data/*.js       questions, mots, cartes, contenus 18+ (en français)
 └─ public/
    ├─ tv.html · js/tv.js       écran partagé (menu, intro, podium, aide de diffusion)

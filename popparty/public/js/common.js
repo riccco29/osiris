@@ -283,7 +283,28 @@ const SFX = {
 // Notes pour les jeux musicaux (Simon) : do, mi, sol, do aigu.
 export const NOTES = [329.6, 261.6, 392.0, 523.3];
 
+/** Notes : [[hauteur en demi-tons depuis le La 440 Hz, durée en temps], …] ; hauteur null = silence. */
+const midiHz = (n) => 440 * 2 ** (n / 12);
 export const sfx = {
+  /** Joue une mélodie (liste de [demi-tons par rapport au La 440, durée en temps]) au tempo bpm. Renvoie sa durée en ms. */
+  melody(notes, bpm = 110) {
+    try {
+      if (!Array.isArray(notes)) return 0;
+      const beat = 60 / Math.max(40, Math.min(220, Number(bpm) || 110));
+      let t = 0.05;
+      for (const [n, d] of notes.slice(0, 200)) {
+        const dur = Math.max(0.05, Number(d) || 1) * beat;
+        if (n !== null && n !== undefined) {
+          tone(midiHz(Number(n)), dur * 0.92, { type: 'triangle', vol: 0.22, delay: t });
+          tone(midiHz(Number(n)) * 2, dur * 0.6, { type: 'sine', vol: 0.05, delay: t });
+        }
+        t += dur;
+      }
+      return Math.round(t * 1000);
+    } catch {
+      return 0;
+    }
+  },
   play(name, arg) {
     try {
       if (name === 'note') tone(NOTES[arg % 4], 0.35, { type: 'triangle', vol: 0.2 });

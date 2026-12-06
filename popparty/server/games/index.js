@@ -7,6 +7,8 @@ import { Rpsls, Pig, GuessNum, D421 } from './choice1.js';
 import { Wordle, Hangman, Anagram, QuizDuel, TrueFalse } from './word1.js';
 import { Snake, Flappy, Dodge, Coins, Stack, Archery, Fishing, Rhythm } from './arcade1.js';
 import JustePrix from './justeprix.js';
+import { PhotoSafari, PhotoGrimace, PhotoCaption, PhotoZoom } from './photo.js';
+import { WhoAmI, Rebus, Intrus, Flags, BlindTest } from './qz.js';
 import Estim from './estim.js';
 import Bluff from './bluff.js';
 import Quip from './quip.js';
@@ -78,9 +80,11 @@ const ALL = [
   Wordle, Hangman, Anagram, QuizDuel, TrueFalse,
   Snake, Flappy, Dodge, Coins, Stack, Archery, Fishing, Rhythm,
   JustePrix,
+  PhotoSafari, PhotoGrimace, PhotoCaption, PhotoZoom,
+  WhoAmI, Rebus, Intrus, Flags, BlindTest,
 ];
 
-// Catalogue plafonné (82 jeux).
+// Catalogue plafonné (91 jeux).
 const MAX_GAMES = 150;
 const LIST = ALL.slice(0, MAX_GAMES);
 

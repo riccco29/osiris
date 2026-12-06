@@ -140,6 +140,12 @@ textarea.txt { resize: none; min-height: 6rem; }
 .gamegrid.dense .gcard .em { font-size: 1.5rem; }
 .gamegrid.dense .gcard .nm { font-size: 0.62rem; min-height: 1.45rem; }
 .gamegrid.dense .gcard .pl { font-size: 0.6rem; }
+/* plus de 84 jeux : 7 rangées de 14 cartes, sans la ligne « joueurs » (elle reste dans le détail en bas) */
+.gamegrid.dense.xl { gap: 0.25rem; }
+.gamegrid.dense.xl .gcard { padding: 0.2rem 0.1rem; border-radius: 0.55rem; }
+.gamegrid.dense.xl .gcard .em { font-size: 1.3rem; }
+.gamegrid.dense.xl .gcard .nm { font-size: 0.6rem; min-height: 1.3rem; margin-top: 0.05rem; }
+.gamegrid.dense.xl .gcard .pl { display: none; }
 .gcard.lock { filter: grayscale(0.7); opacity: 0.55; }
 .gcard.sel { transform: scale(1.1); border-color: #fff; z-index: 2; box-shadow: 0 0 2rem color-mix(in srgb, var(--c) 70%, transparent); }
 .gcard.off { opacity: 0.35; }

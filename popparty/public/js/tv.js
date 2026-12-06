@@ -233,7 +233,7 @@ function renderLobby() {
           <div class="h2">Choisis un jeu</div>
           <div class="sub">${vipP ? `${avatarHTML(vipP, 'sm')} <b style="color:#fff">${esc(vipP.name)}</b> choisit sur son téléphone` : 'Rejoins le salon pour choisir un jeu'}</div>
         </div>
-        <div class="gamegrid ${S.catalog.length > 60 ? 'dense' : ''}">${cards}</div>
+        <div class="gamegrid ${S.catalog.length > 60 ? 'dense' : ''} ${S.catalog.length > 84 ? 'xl' : ''}">${cards}</div>
           <div class="card gdetail" style="--c:${sel.color};border-color:${sel.color}">
             <div class="row gap2"><span style="font-size:3.4rem">${sel.emoji}</span>
               <div class="grow"><div class="h2">${esc(sel.name)}</div><div class="sub" style="font-size:1.15rem">${esc(sel.tagline)}</div></div>

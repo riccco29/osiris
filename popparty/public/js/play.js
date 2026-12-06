@@ -216,7 +216,7 @@ function renderJoin() {
   const name = (s?.name ?? localStorage.getItem('pp_name') ?? '').slice(0, 14);
   S.avatar ??= s?.avatar ?? AVATARS[Math.floor(Math.random() * AVATARS.length)];
   const html = `<div class="joinbox">
-    <div class="tc"><div style="font-size:4rem">🎉</div><div class="h1" style="font-size:2.4rem">POP PARTY</div><div class="sub">82 mini-jeux • regarde la TV, joue ici</div></div>
+    <div class="tc"><div style="font-size:4rem">🎉</div><div class="h1" style="font-size:2.4rem">POP PARTY</div><div class="sub">91 mini-jeux • regarde la TV, joue ici</div></div>
     ${S.err ? `<div class="card tc" style="border-color:var(--pink);color:var(--pink);font-weight:800">${esc(S.err)}</div>` : ''}
     <div><div class="sub" style="margin-bottom:.3rem">Code du salon</div>
       <input class="txt tc" id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" value="${esc(S.code)}" style="letter-spacing:.4em;font-size:1.8rem;text-transform:uppercase"></div>
@@ -270,7 +270,7 @@ function renderLobby() {
   if (isVip) {
     const ok = sel && (sel.bots ? n >= 1 && n <= sel.max : n >= sel.min && n <= sel.max) && (!sel.adult || v.adult);
     const f = S.filter ?? 'all';
-    const FILTERS = [['all', 'Tous'], ['duo', '👫 À 2'], ['cartes', '🃏 Cartes'], ['plateau', '♟️ Plateau'], ['arcade', '🕹️ Arcade'], ['mots', '🔤 Mots'], ['des', '🎲 Dés'], ['course', '🏁 Course'], ['strategie', '🧩 Stratégie'], ['cuisine', '🍳 Cuisine'], ['reflexion', '🧠 Réflexion'], ['drole', '😂 Drôle'], ['adulte', '🔞 18+'], ['action', '⚡ Action'], ['quiz', '❓ Quiz'], ['equipe', '👥 Équipes']];
+    const FILTERS = [['all', 'Tous'], ['duo', '👫 À 2'], ['cartes', '🃏 Cartes'], ['plateau', '♟️ Plateau'], ['arcade', '🕹️ Arcade'], ['photo', '📸 Photo'], ['mots', '🔤 Mots'], ['des', '🎲 Dés'], ['course', '🏁 Course'], ['strategie', '🧩 Stratégie'], ['cuisine', '🍳 Cuisine'], ['reflexion', '🧠 Réflexion'], ['drole', '😂 Drôle'], ['adulte', '🔞 18+'], ['action', '⚡ Action'], ['quiz', '❓ Quiz'], ['equipe', '👥 Équipes']];
     const shown = S.catalog.filter((g) => f === 'all' || (f === 'duo' ? (g.bots || g.min <= 2) && g.max >= 2 : f === 'adulte' ? g.adult : g.tags?.includes(f)));
     const list = shown
       .map((g) => {

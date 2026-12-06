@@ -24,6 +24,8 @@ export class Room {
     this.mgr = mgr;
     this.tv = null;
     this.tvToken = uid(16);
+    /** Photos prises pendant les jeux photo : gardées en mémoire seulement, jamais écrites sur disque, effacées au retour au menu. */
+    this.photos = new Map();
     this.players = new Map();
     this.vipId = null;
     this.mode = 'lobby'; // lobby | intro | game | podium
@@ -418,8 +420,25 @@ export class Room {
     this.push();
   }
 
+  /** Enregistre une photo (data URL JPEG) et renvoie son identifiant, ou null si elle est invalide. */
+  addPhoto(dataUrl) {
+    const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl ?? ''));
+    if (!m) return null;
+    const buf = Buffer.from(m[1], 'base64');
+    if (buf.length < 100 || buf.length > 150000 || buf[0] !== 0xff || buf[1] !== 0xd8) return null;
+    if (this.photos.size >= 80) this.photos.delete(this.photos.keys().next().value);
+    const id = uid(10);
+    this.photos.set(id, buf);
+    return id;
+  }
+
+  photoUrl(id) {
+    return `/photo/${this.code}/${id}.jpg`;
+  }
+
   toLobby() {
     clearTimeout(this.phase);
+    this.photos.clear();
     if (this.game) {
       this.game.destroy();
       this.game = null;
@@ -432,6 +451,7 @@ export class Room {
   }
 
   destroy() {
+    this.photos.clear();
     clearTimeout(this.phase);
     clearTimeout(this.vipTimer);
     if (this.game) this.game.destroy();
