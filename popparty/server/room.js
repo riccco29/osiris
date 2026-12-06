@@ -300,6 +300,10 @@ export class Room {
       case 'game:quit':
         if (admin && this.mode !== 'lobby') this.toLobby();
         return;
+      case 'app:quit':
+        // Arrêt de l'application Android TV (sinon elle continue en arrière plan) : la page TV demande à l'appli de se fermer.
+        if (admin && this.tv) send(this.tv, { t: 'quit' });
+        return;
       case 'intro:skip':
         if (admin && this.mode === 'intro') this.beginGame();
         return;

@@ -76,5 +76,38 @@ sleep 6
 } > "$OUT/memoire.txt" 2>&1 || true
 cat "$OUT/memoire.txt"
 adb exec-out screencap -p > "$OUT/screen.png" || true
+
+# Arrêt complet de l'application (sinon elle continue en arrière plan) : on la ferme de deux façons et on vérifie que
+# le processus disparaît pour de bon (et que le chien de garde ne la relance pas).
+app_pid() { adb shell pidof fr.popparty.tv | awk '{print $1}'; }
+wait_stop() {
+  for i in $(seq 1 20); do
+    sleep 1
+    if [ -z "$(app_pid)" ]; then
+      sleep 10 # le chien de garde ne doit pas relancer une application arrêtée volontairement
+      [ -z "$(app_pid)" ] && return 0 || return 1
+    fi
+  done
+  return 1
+}
+start_app() {
+  adb shell am start -n fr.popparty.tv/.MainActivity
+  for i in $(seq 1 60); do curl -fsS -m 2 http://127.0.0.1:3000/api/info > /dev/null && break; sleep 2; done
+  sleep 6 # laisse la page TV se charger
+}
+echo "--- test de l'arrêt : touche Retour deux fois ---"
+start_app
+adb shell input keyevent KEYCODE_BACK
+adb shell input keyevent KEYCODE_BACK
+if wait_stop; then echo "✅ Retour ×2 : l'application s'est arrêtée"; else echo "❌ Retour ×2 : l'application tourne encore"; status=1; fi
+
+echo "--- test de l'arrêt : touche Q deux fois (page TV → passerelle Android) ---"
+start_app
+adb exec-out screencap -p > "$OUT/screen-avant-quitter.png" || true
+adb shell input keyevent KEYCODE_Q
+sleep 1
+adb shell input keyevent KEYCODE_Q
+if wait_stop; then echo "✅ Q ×2 : l'application s'est arrêtée"; else echo "❌ Q ×2 : l'application tourne encore"; adb exec-out screencap -p > "$OUT/screen-quitter-echec.png" || true; status=1; fi
+
 adb logcat -d > "$OUT/logcat.txt"
 exit $status

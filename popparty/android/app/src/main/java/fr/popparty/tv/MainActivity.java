@@ -21,6 +21,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -128,7 +129,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (!serverReady) {
-            finish();
+            quitApp();
             return;
         }
         web.evaluateJavascript("(window.ppBack ? window.ppBack() : false)", new ValueCallback<String>() {
@@ -140,10 +141,51 @@ public class MainActivity extends Activity {
                     lastBack = now;
                     Toast.makeText(MainActivity.this, "Appuie encore sur Retour pour quitter l'application", Toast.LENGTH_SHORT).show();
                 } else {
-                    finish();
+                    quitApp();
                 }
             }
         });
+    }
+
+    /**
+     * Arrête VRAIMENT l'application : serveur Node.js, page TV, sons et musique, et retire-la de la liste des
+     * applications récentes. Sans cela (touche Accueil, par exemple), elle continue de tourner en arrière plan.
+     */
+    private void quitApp() {
+        Log.i(TAG, "arrêt demandé par l'utilisateur");
+        alive = false; // le chien de garde ne doit pas la relancer
+        new File(getFilesDir(), "running.flag").delete();
+        try {
+            web.loadUrl("about:blank");
+            web.onPause();
+        } catch (Throwable ignored) {
+            // sans importance : on arrête le processus de toute façon
+        }
+        try {
+            finishAndRemoveTask();
+        } catch (Throwable t) {
+            finish();
+        }
+        // onDestroy() termine déjà le processus ; ceci ne sert que de filet de sécurité
+        ui.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                Process.killProcess(Process.myPid());
+            }
+        }, 1200);
+    }
+
+    /** Passerelle appelée par la page TV : window.PopPartyApp.quit() ferme complètement l'application. */
+    private final class Bridge {
+        @JavascriptInterface
+        public void quit() {
+            ui.post(new Runnable() {
+                @Override
+                public void run() {
+                    quitApp();
+                }
+            });
+        }
     }
 
     // ------------------------------------------------------------ robustesse
@@ -156,6 +198,8 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false); // sons et musiques sans clic
         w.setWebChromeClient(new WebChromeClient());
+        // La page TV (servie par notre propre serveur, en local) peut demander la fermeture complète de l'application.
+        w.addJavascriptInterface(new Bridge(), "PopPartyApp");
         w.setWebViewClient(new WebViewClient() {
             @Override
             @SuppressWarnings("deprecation")

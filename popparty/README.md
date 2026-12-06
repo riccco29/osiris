@@ -48,7 +48,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **🎵 Musique de fond** : petites musiques générées en direct, adaptées à chaque jeu (🎵 ou touche `N` sur la TV pour couper ; 🔊 ou `M` coupe tous les sons).
 - **📖 Règles** : elles s'affichent 30 s sur la TV ; chacun peut appuyer sur « Je suis prêt » pour passer, le VIP peut lancer tout de suite.
 - **⌨️ Saisie** : le Juste Chiffre a son propre clavier numérique (plus de clavier de téléphone qui bascule).
-- **🎮 Télécommande** : dans le menu de la TV, `◀ ▲ ▼ ▶` choisissent le jeu, `OK` le lance (il faut au moins un téléphone connecté), `V` passe le rôle de VIP au joueur suivant. Pendant une partie, `Retour` demande confirmation puis ramène au menu.
+- **🎮 Télécommande** : dans le menu de la TV, `◀ ▲ ▼ ▶` choisissent le jeu, `OK` le lance (il faut au moins un téléphone connecté), `V` passe le rôle de VIP au joueur suivant. Pendant une partie, `Retour` demande confirmation puis ramène au menu. **Arrêter l'appli Android TV** : bouton ⏻ en haut de la TV, touche `Q`, `Retour` deux fois dans le menu, ou le bouton « ⏻ Arrêter l'application de la télé » du téléphone du VIP (sinon l'appli continue en arrière plan quand on appuie sur Accueil).
 - **⚡ Mode léger** (télés à peu de mémoire) : plus de 3D (Burger Rush et Jeu de l'Oie en 2D), effets réduits, musique coupée par défaut. L'appli Android TV l'active toute seule si la télé a moins de 1,5 Go de RAM ; touche `L` (ou bouton ⚡) pour le basculer à la main.
 - **🔁 Zéro répétition** : dans un même salon, une question, un mot ou un défi déjà sorti ne revient qu'une fois toute la banque épuisée (d'un jeu à l'autre aussi).
 

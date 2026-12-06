@@ -37,6 +37,7 @@ La première fois, Android demande d'autoriser l'installation d'applications « 
 3. Les joueurs scannent le **QR code** affiché sur la télé (ou tapent l'adresse affichée, par exemple
    `http://192.168.1.25:3000/play`).
 4. **Télécommande** : `◀ ▲ ▼ ▶` pour choisir un jeu, `OK` pour le lancer, `Retour` pendant une partie pour l'arrêter (un 2ᵉ appui confirme), `Retour` deux fois dans le menu pour quitter l'appli. Touche `V` : passer le rôle de VIP.
+5. **Arrêter l'appli** : si on quitte avec la touche Accueil, l'appli (et son serveur) continue de tourner en arrière plan. Pour l'arrêter pour de bon : `Retour` deux fois dans le menu, la touche `Q` (deux fois) ou le bouton **⏻** de la barre du haut de la TV, ou, depuis le téléphone du VIP, le bouton **⏻ Arrêter l'application de la télé** (menu des jeux, ou ⚙️ pendant une partie). L'appli disparaît alors aussi de la liste des applications récentes. Le test automatique de l'émulateur vérifie que le processus s'arrête vraiment.
 
 > L'adresse de la télé est détectée automatiquement et mise à jour si le Wi-Fi change. Si un téléphone n'arrive pas
 > à se connecter, vérifie que le Wi-Fi n'isole pas les appareils entre eux (option « isolation AP / invités »).

@@ -28,7 +28,7 @@ app.innerHTML = `
       <span class="logo">🎉 POP PARTY</span>
       <span class="gname" id="gname"></span>
       <span class="row"><span class="pill" id="sndhint">🔈 Clique ou appuie sur une touche pour activer le son</span><span class="rc" id="rc"></span>
-        <span class="tools"><button id="blite" title="Mode léger pour les télés peu puissantes (L)">⚡</button><button id="bhelp" title="Aide diffusion (H)">❓</button><button id="bsnd" title="Son (M)">🔊</button><button id="bmus" title="Musique de fond (N)">🎵</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
+        <span class="tools"><button id="blite" title="Mode léger pour les télés peu puissantes (L)">⚡</button><button id="bhelp" title="Aide diffusion (H)">❓</button><button id="bsnd" title="Son (M)">🔊</button><button id="bmus" title="Musique de fond (N)">🎵</button><button id="bquit" class="hide" title="Quitter l'application (Q)">⏻</button><button id="bfs" title="Plein écran (F)">⛶</button></span></span>
     </div>
     <div class="stage" id="stage"></div>
   </div>`;
@@ -90,6 +90,9 @@ function onMessage(m) {
       break;
     case 'toast':
       toast(m.text);
+      break;
+    case 'quit':
+      quitApp(true);
       break;
     case 'replaced':
       setHTML(stage, '<div class="intro"><div class="em">🖥️</div><div class="h2">Cet écran a été remplacé par un autre.</div></div>');
@@ -239,7 +242,7 @@ function renderLobby() {
                 <span class="pill">⏱ ${esc(sel.duration)}</span></div></div>
             <div style="margin-top:.6rem;font-size:1.1rem;font-weight:700;opacity:.9">${esc(sel.desc)}</div>
           </div>
-        <div class="remote-hint">🎮 Télécommande : <b>◀ ▲ ▼ ▶</b> choisir · <b>OK</b> lancer · <b>↩</b> retour · <b>V</b> changer de VIP · <b>L</b> mode léger</div>
+        <div class="remote-hint">🎮 Télécommande : <b>◀ ▲ ▼ ▶</b> choisir · <b>OK</b> lancer · <b>↩</b> retour · <b>V</b> changer de VIP · <b>L</b> mode léger · <b>Q</b> quitter l’appli</div>
       </div>
       <div class="col gap2" style="min-height:0">
         <div class="h3">🏆 Joueurs <span class="pill">${n}</span></div>
@@ -348,6 +351,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'n' || k === 'N') toggleMusic();
   else if (k === 'l' || k === 'L') toggleLite();
   else if (k === 'v' || k === 'V') passVip();
+  else if (k === 'q' || k === 'Q') quitApp();
   else if (S.mode === 'lobby') {
     if (k.startsWith('Arrow')) { e.preventDefault(); moveSelection(k); }
     else if (k === 'Enter') startFromRemote();
@@ -444,6 +448,23 @@ function toggleMute() {
   $('#bsnd').textContent = sfx.muted ? '🔇' : '🔊';
 }
 $('#bfs').addEventListener('click', toggleFs);
+// Quitter l'application (version Android TV) : sans cela, elle continue de tourner en arrière plan.
+// Depuis la TV (bouton ⏻ ou touche Q) il faut confirmer en appuyant deux fois ; depuis le téléphone du VIP, la confirmation est déjà faite.
+let quitAsk = 0;
+function quitApp(confirmed = false) {
+  const bridge = window.PopPartyApp;
+  if (!bridge?.quit) return toast('Cet écran tourne dans un navigateur : ferme simplement l’onglet pour l’arrêter.');
+  const now = Date.now();
+  if (!confirmed && now - quitAsk > 3000) {
+    quitAsk = now;
+    return toast('⏻ Appuie encore pour quitter Pop Party');
+  }
+  quitAsk = 0;
+  toast('👋 À bientôt ! Pop Party s’arrête…');
+  setTimeout(() => bridge.quit(), 700);
+}
+if (window.PopPartyApp?.quit) $('#bquit').classList.remove('hide');
+$('#bquit').addEventListener('click', () => quitApp());
 $('#blite').addEventListener('click', toggleLite);
 $('#blite').style.opacity = LITE ? 1 : 0.35;
 if (LITE) $('#blite').title = 'Mode léger activé — cliquer (ou L) pour le désactiver';

@@ -17,13 +17,14 @@ const check = (ok, label) => {
 
 function client() {
   const ws = new WebSocket(`ws://localhost:${PORT}/ws`);
-  const c = { ws, last: null, hello: null, roster: null, toasts: [] };
+  const c = { ws, last: null, hello: null, roster: null, toasts: [], quits: 0 };
   ws.on('message', (raw) => {
     const m = JSON.parse(raw);
     if (m.t === 'hello') c.hello = m;
     else if (m.t === 'screen') c.last = m.s;
     else if (m.t === 'roster') c.roster = m;
     else if (m.t === 'toast') c.toasts.push(m.text);
+    else if (m.t === 'quit') c.quits++;
   });
   c.send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
   c.open = new Promise((res, rej) => {
@@ -90,6 +91,25 @@ async function salon(names) {
   await sleep(150);
   check(solo.tv.roster.vip === solo.ps[0].hello.id, 'un joueur seul reste VIP');
   for (const x of [tv, ...ps, solo.tv, ...solo.ps]) x.ws.close();
+}
+
+// ------------------------------------------------------------------ arrêter l'application de la télé
+{
+  const { tv, ps } = await salon(['Alice', 'Bob']);
+  const [a, b] = ps;
+  b.send({ t: 'app:quit' }); // pas VIP : refusé
+  await sleep(150);
+  check(tv.quits === 0, 'un joueur non-VIP ne peut pas arrêter l’application de la télé');
+  a.send({ t: 'app:quit' }); // VIP : la TV reçoit l'ordre de fermer l'application
+  await sleep(150);
+  check(tv.quits === 1 && a.quits === 0 && b.quits === 0, 'le VIP peut arrêter l’application : seul l’écran TV reçoit l’ordre');
+  a.send({ t: 'vip:transfer', to: b.hello.id });
+  await sleep(150);
+  a.send({ t: 'app:quit' });
+  b.send({ t: 'app:quit' });
+  await sleep(150);
+  check(tv.quits === 2, 'le droit d’arrêter l’application suit le rôle de VIP');
+  for (const x of [tv, ...ps]) x.ws.close();
 }
 
 // ------------------------------------------------------------------ zéro répétition

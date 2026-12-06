@@ -291,6 +291,7 @@ function renderLobby() {
       <div class="col gap1"><div class="sub">Joueurs</div><div class="row wrap gap1">${S.players
         .map((x) => `<span class="chip" style="--c:${x.color}">${avatarHTML(x)}<b>${esc(x.name)}</b>${x.id !== S.vip ? `<button class="kick" data-id="${x.id}" style="background:none;border:0;font-size:1rem">✕</button>` : ''}</span>`)
         .join('')}</div></div>
+      <button class="btn ghost sm quitapp" style="--c:#7c7ca8">⏻ Arrêter l’application de la télé</button>
       ${reactsHTML()}
       <div style="position:sticky;bottom:0;padding:.6rem 0;background:linear-gradient(0deg,var(--bg) 60%,transparent)">
         <button class="btn block xl ${ok ? '' : 'dis'}" id="start" style="--c:var(--teal)">${ok ? `▶ Lancer ${esc(sel.name)}` : sel && sel.adult && !v.adult ? '🔞 Active le mode 18+' : sel ? `${esc(sel.name)} :${sel.min}${sel.max !== sel.min ? '–' + sel.max : ''} joueurs requis` : 'Choisis un jeu'}</button></div>`;
@@ -309,6 +310,7 @@ function renderLobby() {
   if (setHTML(main, html)) {
     bindReacts();
     $$('.grow-btn').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:select', game: b.dataset.id })));
+    $$('.quitapp').forEach((b) => b.addEventListener('click', openQuitApp));
     $$('#chips button').forEach((b) => b.addEventListener('click', () => { S.filter = b.dataset.f; main._html = null; renderLobby(); }));
     $('#adult')?.addEventListener('click', () => link.send({ t: 'lobby:adult', v: !S.lobbyView?.adult }));
     $$('#seglvl button').forEach((b) => b.addEventListener('click', () => link.send({ t: 'lobby:botlevel', v: Number(b.dataset.v) })));
@@ -372,14 +374,28 @@ function openVipTransfer() {
   d.querySelector('#n').onclick = () => d.remove();
 }
 
+// ------------------------------------------- arrêter l'application de la télé
+// Sur Android TV, l'application continue de tourner en arrière plan tant qu'on ne la ferme pas : le VIP peut l'arrêter d'ici.
+function openQuitApp() {
+  const d = document.createElement('div');
+  d.className = 'modal';
+  d.innerHTML = `<div class="card col gap2 tc"><div class="h3">⏻ Arrêter Pop Party sur la télé ?</div>
+    <div class="sub">L’application de la télé se ferme et tout le monde est déconnecté. Pour rejouer, relance-la sur la télé puis scanne le QR code.</div>
+    <button class="btn block" id="y" style="--c:var(--pink)">Oui, arrêter l’application</button><button class="btn block ghost" id="n">Non, continuer</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#y').onclick = () => { link.send({ t: 'app:quit' }); d.remove(); };
+  d.querySelector('#n').onclick = () => d.remove();
+}
+
 // --------------------------------------------------------------- menu VIP
 $('#fab').addEventListener('click', () => {
   const d = document.createElement('div');
   d.className = 'modal';
   d.innerHTML = `<div class="card col gap2 tc"><div class="h3">Arrêter la partie ?</div><div class="sub">Tout le monde reviendra au menu.</div>
-    <button class="btn block" id="y" style="--c:var(--pink)">Oui, retour au menu</button><button class="btn block ghost" id="v" style="--c:var(--yel)">🔁 Passer le VIP à un autre joueur</button><button class="btn block ghost" id="n">Non, continuer</button></div>`;
+    <button class="btn block" id="y" style="--c:var(--pink)">Oui, retour au menu</button><button class="btn block ghost" id="v" style="--c:var(--yel)">🔁 Passer le VIP à un autre joueur</button><button class="btn block ghost" id="q">⏻ Arrêter l’application de la télé</button><button class="btn block ghost" id="n">Non, continuer</button></div>`;
   document.body.appendChild(d);
   d.querySelector('#v').onclick = () => { d.remove(); openVipTransfer(); };
+  d.querySelector('#q').onclick = () => { d.remove(); openQuitApp(); };
   d.querySelector('#y').onclick = () => { link.send({ t: 'game:quit' }); d.remove(); };
   d.querySelector('#n').onclick = () => d.remove();
 });
