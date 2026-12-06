@@ -47,6 +47,8 @@ injectCSS('kolor', `
 .kph .pick{position:absolute;inset:0;background:#0a0a1ff2;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;padding:1rem;text-align:center;border-radius:1rem}
 .kph .pick .cols{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;width:100%}
 .kph .pick .cols button{height:6.5rem;border-radius:1.3rem;border:4px solid #fff;font-size:1.2rem;font-weight:900;color:#fff;text-shadow:0 2px 0 #0006}
+.kph .kfloat{position:absolute;z-index:250}
+.kph .kfloat .btn{width:auto;min-width:7.5rem;padding:.75rem 1.2rem;font-size:1.25rem;box-shadow:0 .4rem 1.4rem #000c,0 0 0 .2rem #fff6}
 .kph .chal{background:#2a2145;border:.2rem solid var(--yel);border-radius:1.2rem;padding:.8rem;text-align:center}
 .kph .chal .sub{margin:.3rem 0 .6rem}
 `);
@@ -54,6 +56,22 @@ injectCSS('kolor', `
 function card(c, cls = '', extra = '') {
   const sym = SYM[c.v] ?? c.v;
   return `<div class="kc ${c.c === 'w' ? 'w' : ''} ${cls}" style="--cc:${BG[c.c]}" ${extra}><i class="tl">${sym}</i><b>${sym}</b><i class="br">${sym}</i></div>`;
+}
+
+
+/**
+ * Les boutons KOLOR ! et Contre ! apparaissent à un endroit AU HASARD de l'écran (différent à chaque appel) : il faut
+ * les chercher des yeux, c'est ce qui rend le jeu plus dur. La position est tirée une fois par appel (stable tant que
+ * l'appel dure), et translate(-x%, -y%) garantit que le bouton reste entièrement dans l'écran.
+ */
+const floatPos = new Map();
+function floatBtn(id, label, color, key) {
+  if (!floatPos.has(key)) {
+    if (floatPos.size > 40) floatPos.clear();
+    floatPos.set(key, { x: Math.round(Math.random() * 100), y: Math.round(Math.random() * 100) });
+  }
+  const { x, y } = floatPos.get(key);
+  return `<div class="kfloat" data-x="${x}" data-y="${y}" style="left:${x}%;top:${y}%;transform:translate(-${x}%,-${y}%)"><button class="btn pulse" id="${id}" style="--c:${color}">${label}</button></div>`;
 }
 
 let root;
@@ -127,9 +145,9 @@ function render(v) {
       <button class="btn nav" id="prev" style="--c:var(--mut)">◀</button>
       ${selOk ? '<button class="btn pulse" id="go" style="--c:var(--grn)">▲ POSER</button>' : ''}
       ${v.canDraw ? '<button class="btn" id="draw" style="--c:var(--blue)">🃏 Piocher</button>' : ''}${v.mine && v.phase === 'drawn' ? '<button class="btn" id="pass" style="--c:var(--blue)">Passer</button>' : ''}
-      ${mustCall ? '<button class="btn pulse" id="kolor" style="--c:var(--pink)">KOLOR !</button>' : ''}${catchable ? '<button class="btn pulse" id="catch" style="--c:var(--org)">✋ Contre !</button>' : ''}
       <button class="btn nav" id="next" style="--c:var(--mut)">▶</button>
     </div>`}
+    ${mustCall ? floatBtn('kolor', 'KOLOR !', 'var(--pink)', `${v.call.n}k`) : ''}${catchable ? floatBtn('catch', '✋ Contre !', 'var(--org)', `${v.call.n}c`) : ''}
     ${pendingWild >= 0 || firstColor ? `<div class="pick"><div class="h2">${firstColor ? 'Couleur de départ ?' : 'Choisis une couleur'}</div><div class="cols">${COLORS.map((c) => `<button data-c="${c}" style="background:${BG[c]}">${CNAME[c]}</button>`).join('')}</div></div>` : ''}`;
   if (!setHTML(root, html)) { layoutFan(v); return; }
   layoutFan(v);

@@ -353,7 +353,8 @@ export default class Kolor extends Game {
     }
     // appel KOLOR
     if (h.length === 1) {
-      this.callWin = { id: p.id, called: p.bot ? Math.random() < this.byLevel(0.6, 0.8, 0.95) : false };
+      this.callSeq = (this.callSeq ?? 0) + 1; // numéro d'appel : le téléphone place les boutons au hasard une fois par appel
+      this.callWin = { id: p.id, n: this.callSeq, called: p.bot ? Math.random() < this.byLevel(0.6, 0.8, 0.95) : false };
       if (!p.bot) {
         for (const b of this.players.filter((x) => x.bot && x.id !== p.id)) {
           if (Math.random() < this.byLevel(0.3, 0.6, 0.85)) this.botThink(() => this.onAct(b, { a: 'catch' }), 1300, 2600);
@@ -419,7 +420,7 @@ export default class Kolor extends Game {
       dir: this.dir,
       turn: this.cur.id,
       players: this.players.map((p) => ({ id: p.id, n: this.hands[p.id].length })),
-      call: this.callWin ? { id: this.callWin.id, called: this.callWin.called } : null,
+      call: this.callWin ? { id: this.callWin.id, called: this.callWin.called, n: this.callWin.n } : null,
       pend: this.pend ? { by: this.pend.by, target: this.pend.target } : null,
       total: this.total,
       target: this.target,
