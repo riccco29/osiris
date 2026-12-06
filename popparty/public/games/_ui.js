@@ -44,9 +44,14 @@ injectCSS('ui', `
 .u-it.on{border-color:var(--yel);transform:translateY(-.3rem);background:#ffd16622}.u-it.dim{opacity:.35}.u-it.clk{cursor:pointer}
 .u.ph .u-it{font-size:2rem;min-width:3.2rem;padding:.35rem .5rem}
 .u-its.sm .u-it{font-size:1.6rem;min-width:2.6rem;padding:.25rem .5rem}
+.u-its.huge .u-it{font-size:5rem;min-width:7rem;padding:.2rem 1rem;background:none;border-color:transparent}
+.u.ph .u-its.huge .u-it{font-size:3.3rem;min-width:4rem;padding:0}
+.u:not(.ph) .u-its.huge .u-it{font-size:8rem;min-width:11rem}
 .u-its.big .u-it{font-size:3.6rem;min-width:6.2rem;padding:.5rem 1rem}
 .u.ph .u-its.big .u-it{font-size:2.8rem;min-width:4.6rem;padding:.4rem .7rem}
 .u:not(.ph) .u-b{font-size:1.5rem;padding:1.1rem .6rem}.u:not(.ph) .u-bs{width:min(100%,60rem)}
+.u-bs.dense .u-b{flex-direction:row;justify-content:flex-start;text-align:left;gap:.6rem;padding:.4rem .7rem;font-size:1rem}.u-bs.dense .u-b .e{font-size:1.5rem}
+.u:not(.ph) .u-bs.dense .u-b{font-size:1.4rem;padding:.6rem .9rem}
 .u-bs{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:.6rem;width:min(100%,38rem)}
 .u-b{border:0;border-radius:1rem;padding:.8rem .4rem;color:#fff;background:var(--c,#4cc9f0);font-weight:900;font-size:1.1rem;box-shadow:0 .3rem 0 #0006;display:flex;flex-direction:column;align-items:center;gap:.15rem;line-height:1.1}
 .u-b .e{font-size:2.1rem}.u-b.off{opacity:.35}.u-b.sel{outline:.25rem solid #fff}.u-b.ink{color:#14143c}
@@ -69,9 +74,39 @@ injectCSS('ui', `
 .u-log{width:min(40rem,100%);display:flex;flex-direction:column;gap:.2rem;font-size:1rem;opacity:.9;text-align:center}
 .u.ph .u-log{font-size:.85rem}
 .u-tm{width:min(34rem,90%);text-align:center}.u-tm .cd{font-size:1.3rem;font-weight:900}.u-tm .timebar{margin-top:.2rem}
+.u-rows{display:flex;flex-direction:column;gap:.35rem;width:min(54rem,100%)}
+.u-rows.two{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .8rem;width:min(78rem,100%)}
+.u-row{display:flex;align-items:center;gap:.6rem;padding:.3rem .9rem .3rem .4rem;border-radius:99px;background:#ffffff14;border:.2rem solid transparent;font-weight:800;font-size:1.15rem}
+.u-row.win{border-color:var(--yel);background:#ffd16624}.u-row.dim{opacity:.62}
+.u-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.u-row .v{font-weight:900;color:#fff;white-space:nowrap}.u-row .tg{font-size:.9rem;opacity:.92;color:#c9d1ff;text-align:right}.u-row .gn{color:var(--yel);font-weight:900;margin-left:.2rem;white-space:nowrap}
+.u:not(.ph) .u-row{font-size:1.45rem}.u:not(.ph) .u-row .tg{font-size:1.1rem}
+.u.ph .u-row{font-size:.9rem;gap:.4rem;padding:.25rem .7rem .25rem .3rem}.u.ph .u-row .tg{font-size:.78rem}
+.u-spin{font-size:4rem;font-weight:900;color:#ffd166;text-shadow:0 0 1.5rem #ffd16688;font-variant-numeric:tabular-nums;line-height:1.1;text-align:center}
+.u-spin.run{color:#fff;filter:blur(.6px)}.u-spin.big{font-size:5.5rem}
+.u.ph .u-spin{font-size:2.6rem}.u.ph .u-spin.big{font-size:3.4rem}
 .u-gap{height:.3rem}
 @keyframes upulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.35)}}
 `);
+
+const spinSeen = new Map();
+let spinT = 0;
+const rand = (s) => s.replace(/\d/g, () => String(Math.floor(Math.random() * 10)));
+function spinTick() {
+  const els = root ? [...root.querySelectorAll('.u-spin[data-run="1"]')] : [];
+  const now = performance.now();
+  for (const el of els) {
+    if (now >= Number(el.dataset.until)) {
+      el.textContent = el.dataset.final;
+      el.dataset.run = '0';
+      el.classList.remove('run');
+    } else el.textContent = rand(el.dataset.final);
+  }
+  if (!els.length) {
+    clearInterval(spinT);
+    spinT = 0;
+  }
+}
 
 let root = null;
 let cur = null; // contexte courant (envoi des messages, vibrations)
@@ -127,7 +162,7 @@ function render(c, role, v, pm) {
         .map((x, i) => `<div class="u-it ${x.on ? 'on' : ''} ${x.dim ? 'dim' : ''} ${phone && c.click && !x.off ? 'clk' : ''}" data-ik="${x.k ?? i}" style="${x.bg ? `--bg:${x.bg}` : ''}">${esc(x.e ?? x.t ?? '')}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</div>`)
         .join('')}</div>`;
     case 'btns':
-      return `<div class="u-bs" style="--n:${c.cols ?? Math.min(c.items.length, 3)}">${c.items
+      return `<div class="u-bs ${c.dense ? 'dense' : ''}" style="--n:${c.cols ?? Math.min(c.items.length, 3)}">${c.items
         .map((x) => `<button class="u-b ${x.off ? 'off' : ''} ${x.sel ? 'sel' : ''} ${x.ink ? 'ink' : ''}" data-bk="${esc(String(x.k))}" ${x.off || !phone ? 'disabled' : ''} style="--c:${x.c ?? '#4cc9f0'}">${x.e ? `<span class="e">${esc(x.e)}</span>` : ''}${x.t ? `<span>${esc(x.t)}</span>` : ''}</button>`)
         .join('')}</div>`;
     case 'tiles':
@@ -148,6 +183,21 @@ function render(c, role, v, pm) {
       return v.deadline && v.phase !== 'over' ? `<div class="u-tm">${cdHTML(v.deadline)}${barHTML(v.t0, v.deadline)}</div>` : '';
     case 'gap':
       return '<div class="u-gap"></div>';
+    case 'rows':
+      return `<div class="u-rows ${c.cols === 2 ? 'two' : ''}">${c.rows
+        .map((r) => `<div class="u-row ${r.win ? 'win' : ''} ${r.dim ? 'dim' : ''}">${r.id && pm[r.id] ? avatarHTML(pm[r.id], 'sm') : ''}<span class="nm">${esc(r.id ? (pm[r.id]?.name ?? '?') : (r.a ?? ''))}</span><span class="v">${esc(r.b ?? '')}</span>${r.tag ? `<span class="tg">${esc(r.tag)}</span>` : ''}${r.gain !== undefined ? `<span class="gn">${r.gain > 0 ? '+' : ''}${esc(String(r.gain))}</span>` : ''}</div>`)
+        .join('')}</div>`;
+    case 'spin': {
+      const key = String(c.key ?? c.v);
+      const ms = c.ms ?? 1200;
+      if (!spinSeen.has(key)) {
+        if (spinSeen.size > 200) spinSeen.clear();
+        spinSeen.set(key, performance.now());
+      }
+      const first = spinSeen.get(key);
+      const run = performance.now() - first < ms;
+      return `<div class="u-spin ${run ? 'run' : ''} ${c.size ?? ''}" data-final="${esc(String(c.v))}" data-run="${run ? 1 : 0}" data-until="${first + ms}">${esc(run ? rand(String(c.v)) : String(c.v))}</div>`;
+    }
     default:
       return '';
   }
@@ -159,6 +209,7 @@ function paint(v, ctx) {
   const role = ctx.role;
   const html = `<div class="u ${role === 'phone' ? 'ph' : ''}">${(v.ui ?? []).map((c) => render(c, role, v, ctx.pmap)).join('')}</div>`;
   setHTML(root, html);
+  if (!spinT && root.querySelector('.u-spin[data-run="1"]')) spinT = setInterval(spinTick, 70);
 }
 
 function onClick(e) {

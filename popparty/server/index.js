@@ -223,7 +223,7 @@ setInterval(() => {
 
 server.listen(PORT, '0.0.0.0', () => {
   const lan = lanAddresses();
-  console.log('\n  🎉  POP PARTY — 81 mini-jeux, la TV affiche, les téléphones jouent\n');
+  console.log('\n  🎉  POP PARTY — 82 mini-jeux, la TV affiche, les téléphones jouent\n');
   console.log(`  📺  Écran TV (à ouvrir dans le navigateur de la TV / du PC) :`);
   console.log(`      http://localhost:${PORT}/tv`);
   for (const ip of lan) console.log(`      http://${ip}:${PORT}/tv`);

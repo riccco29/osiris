@@ -6,6 +6,7 @@ import { Hex, Pentago, Quixo, Moulin, Halma } from './board3.js';
 import { Rpsls, Pig, GuessNum, D421 } from './choice1.js';
 import { Wordle, Hangman, Anagram, QuizDuel, TrueFalse } from './word1.js';
 import { Snake, Flappy, Dodge, Coins, Stack, Archery, Fishing, Rhythm } from './arcade1.js';
+import JustePrix from './justeprix.js';
 import Estim from './estim.js';
 import Bluff from './bluff.js';
 import Quip from './quip.js';
@@ -76,9 +77,10 @@ const ALL = [
   Rpsls, Pig, GuessNum, D421,
   Wordle, Hangman, Anagram, QuizDuel, TrueFalse,
   Snake, Flappy, Dodge, Coins, Stack, Archery, Fishing, Rhythm,
+  JustePrix,
 ];
 
-// Catalogue plafonné (81 jeux).
+// Catalogue plafonné (82 jeux).
 const MAX_GAMES = 150;
 const LIST = ALL.slice(0, MAX_GAMES);
 

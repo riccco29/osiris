@@ -1,6 +1,6 @@
 # 🎉 Pop Party
 
-**81 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
+**82 mini-jeux : la TV affiche, les smartphones (Android et iPhone) sont les manettes.**
 Prévu pour jouer **à deux** (avec des **robots** qui complètent s'il faut plus de joueurs, ou si tu es seul), jusqu'à 12 joueurs pour les jeux de groupe.
 Tout tourne **en local sur ton ordinateur** : aucune application à installer, aucun compte, aucune connexion Internet nécessaire.
 
@@ -52,7 +52,7 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 - **⚡ Mode léger** (télés à peu de mémoire) : plus de 3D (Burger Rush et Jeu de l'Oie en 2D), effets réduits, musique coupée par défaut. L'appli Android TV l'active toute seule si la télé a moins de 1,5 Go de RAM ; touche `L` (ou bouton ⚡) pour le basculer à la main.
 - **🔁 Zéro répétition** : dans un même salon, une question, un mot ou un défi déjà sorti ne revient qu'une fois toute la banque épuisée (d'un jeu à l'autre aussi).
 
-## Les 81 jeux
+## Les 82 jeux
 
 🤖 = **tous les jeux se lancent dès 1 joueur** et se jouent à 2 : des robots complètent automatiquement jusqu'au nombre de joueurs requis (réglable : 0 à 3 robots en plus). Les règles s'affichent 30 s sur la TV (on peut passer).
 
@@ -109,6 +109,24 @@ Le lanceur installe ce qu'il faut, démarre le serveur et **ouvre l'écran TV** 
 | 🎡 | **Roulette des Gages 18+** | 🤖 1–4 | Fais tourner la roue : gage, vérité ou petite surprise coquine. |
 | 🎳 | **Bowling Duel** | 🤖 1–2 | Vise, dose ta puissance, fais tomber toutes les quilles ! |
 | 🚂 | **Le Train des Révélations** | 🤖 1–8 | Un voyage en train, des questions « profondes » sur vous et beaucoup d'humour (voir ci-dessous). |
+| 💰 | **Le Juste Prix** | 🤖 1–12 | L'émission culte : devine les prix sans jamais les dépasser (8 types de manches, un animateur, un Final à points doubles). |
+
+### 💰 Le Juste Prix (2 à 12 joueurs, robots inclus)
+
+Le jeu télé du Juste Prix, en version complète : un **animateur** à l'humour de plateau télé, **134 produits** (courses, high-tech, maison, mode, loisirs, voyages, voitures, immobilier…) aux prix moyens réalistes, et **8 types de manches** qui s'enchaînent (5, 8 ou 12 selon la durée choisie, sans répétition de produit dans un salon) :
+
+| Manche | Principe |
+|---|---|
+| 🎯 **Le Juste Prix** | Tape le prix du produit : le plus proche **sans dépasser** gagne 1000 pts (600, 400… ensuite). Pile le bon prix = +500 ! Si tout le monde dépasse, le moins pire garde 500. |
+| ↕️ **Le Plus ou Moins** | Chacun cherche le prix exact en même temps : « c'est plus » / « c'est moins » à chaque essai. Les premiers à trouver marquent 1000, 700, 500… |
+| ✅ **Le Bon Prix** | Trois étiquettes, une seule est la bonne : 500 pts + bonus de vitesse. |
+| 💸 **Le Plus Cher** | Trois produits : lequel est le plus cher (ou le moins cher) ? |
+| 🔢 **Dans le bon ordre** | Range quatre produits du moins cher au plus cher : 200 pts par produit bien placé, +400 si c'est parfait. |
+| 🛒 **Le Caddie** | Remplis ton caddie pour t'approcher du budget **sans le dépasser** (1000 pts, +300 si le budget tombe pile). |
+| 🎡 **La Grande Roue** | Un ou deux lancers : le plus près de 100 sans dépasser gagne ; 100 pile = jackpot. |
+| 🏆 **Le Juste Prix Final** | Un gros produit (voiture, voyage, appartement…) et des **points doublés**. |
+
+Les robots jouent à leur niveau (facile : des prix fantaisistes, difficile : un flair redoutable et la recherche dichotomique au Plus ou Moins). À la fin, l'animateur sacre le gagnant, chaque joueur a son étiquette (🏆 Roi du Juste Prix, 🛒 Panier percé…) et un titre spécial (🎯 Prix pile, 🛒 Roi du caddie, ⚡ Rapide comme l'éclair…). Les prix sont des ordres de grandeur arrondis : on joue sur le flair, pas sur le centime.
 
 ### 🆕 30 jeux à deux (+ robots, sons et musiques)
 
@@ -200,7 +218,7 @@ npm test
 
 `npm test` vérifie aussi les banques de questions (format, doublons, séparation 18+), le transfert du VIP, l'anti-répétition et l'absence de regex Unicode côté serveur (inutilisables sur Android).
 
-Le test de fumée démarre le serveur et lance **chacun des 81 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
+Le test de fumée démarre le serveur et lance **chacun des 82 jeux** (avec plusieurs joueurs, et seul contre des robots pour les jeux concernés), leur envoie des messages aléatoires ou malformés, simule une déconnexion/reconnexion, puis vérifie le retour au menu et l'absence d'erreur interne.
 
 ## Architecture
 
@@ -211,7 +229,7 @@ popparty/
 │  ├─ index.js        serveur HTTP (fichiers statiques, /qr) + WebSocket
 │  ├─ room.js         salons : joueurs, robots, VIP, mode 18+, menu, intro, podium
 │  ├─ game.js         classe de base des jeux (minuteurs sécurisés, scores, robots, événements)
-│  ├─ games/*.js      les 81 jeux (règles + état + IA des robots côté serveur)
+│  ├─ games/*.js      les 82 jeux (règles + état + IA des robots côté serveur)
 │  └─ data/*.js       questions, mots, cartes, contenus 18+ (en français)
 └─ public/
    ├─ tv.html · js/tv.js       écran partagé (menu, intro, podium, aide de diffusion)

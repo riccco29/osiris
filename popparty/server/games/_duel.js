@@ -20,6 +20,10 @@ export const U = {
   input: (o) => ({ t: 'input', ...o }),
   bar: (pct, c) => ({ t: 'bar', pct, c }),
   log: (lines) => ({ t: 'log', lines }),
+  /** Lignes de résultats : [{ id (joueur), a (texte si pas de joueur), b (valeur), tag, gain, win, dim }]. */
+  rows: (rows, o = {}) => ({ t: 'rows', rows, ...o }),
+  /** Nombre qui « défile » puis s'arrête sur v (révélation d'un prix, tirage d'une roue). */
+  spin: (v, o = {}) => ({ t: 'spin', v, ...o }),
   timer: () => ({ t: 'timer' }),
   gap: () => ({ t: 'gap' }),
 };
